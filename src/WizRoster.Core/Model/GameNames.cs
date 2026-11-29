@@ -50,6 +50,36 @@ public static class GameNames
     /// <summary>モンスターの特殊能力のビット(SPPC)。</summary>
     public static readonly string[] MonsterSpecials = ["石化", "毒", "麻痺", "クリティカル", "眠る", "逃げる", "仲間を呼ぶ"];
 
+    /// <summary>
+    /// アイテムの特殊な力(SPECIAL、1〜30)。0 と −1 は「なし」。
+    /// Apple II 版 #1〜#3 の逆アセンブルで確認(docs/analysis/04-items-and-spells.md 1.1)。
+    /// </summary>
+    public static string ItemSpecial(int value) => value switch
+    {
+        <= 0 => "なし",
+        >= 1 and <= 6 => $"{Attributes[value - 1]} +1",
+        >= 7 and <= 12 => $"{Attributes[value - 7]} −1",
+        13 => "1 歳若返る",
+        14 => "1 歳年を取る",
+        15 => "侍に転職",
+        16 => "君主に転職",
+        17 => "忍者に転職",
+        18 => "ゴールド +50,000",
+        19 => "経験値 +50,000",
+        20 => "消失(LOST)",
+        21 => "本人を全快",
+        22 => "最大 HP +1",
+        23 => "全員の HP を回復",
+        24 => "侍・君主・忍者に転職(乱数)",
+        25 => "基本職に転職して死亡",
+        26 => "呪文の回数を 9 に",
+        27 => "呪文の回数を 9 にして呪文を忘れる",
+        28 => "善のクリスタル(#3)",
+        29 => "悪のクリスタル(#3)",
+        30 => "水晶占い(#3)",
+        _ => $"不明({value})",
+    };
+
     public static string Lookup(string[] names, int value) =>
         value >= 0 && value < names.Length ? names[value] : $"不明({value})";
 

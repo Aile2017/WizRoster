@@ -274,7 +274,7 @@ internal sealed class ItemListEditor : UserControl
                       $"追加攻撃 {item.ExtraSwings}  クリティカル {(item.CriticalHit ? "あり" : "なし")}");
         string spell = item.SpellPower > 0 ? _scenario.FindSpell(item.SpellPower)?.Name ?? $"#{item.SpellPower}" : "-";
         sb.AppendLine($"装備できる職業 {item.ClassUseText(_scenario.Names.Classes)}");
-        sb.Append($"呪文 {spell}  HP 回復 {item.HealPoints}  変化先 {item.ChangeTo}({item.ChangeChance}%)  特殊 {item.Special}");
+        sb.Append($"呪文 {spell}  HP 回復 {item.HealPoints}  変化先 {item.ChangeTo}({item.ChangeChance}%)  特殊 {GameNames.ItemSpecial(item.Special)}");
         if (item.NameNote != null)
             sb.AppendLine().Append(item.NameNote);
         if (_scenario.IsFlaggedItemNumber(number))

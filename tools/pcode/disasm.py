@@ -76,8 +76,11 @@ def decode(code: bytes, pc: int):
         lo, hi = struct.unpack_from('<hh', code, pc)
         pc += 4
         pc += 2  # UJP sb(表の範囲外)
-        pc += 2 * (hi - lo + 1)
-        return pc, f'XJP {lo}..{hi}'
+        cases = []
+        for k in range(hi - lo + 1):  # 各ワードは自分の位置から後ろへの距離
+            cases.append(f'{lo + k}->{pc - struct.unpack_from("<h", code, pc)[0]}')
+            pc += 2
+        return pc, f'XJP {lo}..{hi} [' + ' '.join(cases) + ']'
     if op in OPS:
         name, spec = OPS[op]
         args = []

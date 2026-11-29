@@ -11,9 +11,9 @@ Wizardry のソースの型名は TOBJREC。名前なしの版(46 バイト)は�
 | +32 | +0 | OBJTYPE | 種類: 0 武器、1 鎧、2 盾、3 兜、4 小手、5 特殊(巻物・薬など)、6 その他(指輪・護符など) | 確認(データ) |
 | +34 | +2 | ALIGN | 属性(0 = なし、1〜3 = 専用の属性。違う属性で装備すると呪われる) | 確認(データ) |
 | +36 | +4 | CURSED | 呪われたアイテム(BOOLEAN) | 確認(データ) |
-| +38 | +6 | SPECIAL | 特殊な力 | 推測 |
-| +40 | +8 | CHANGETO | 使うと変わる先のアイテム | 推測 |
-| +42 | +10 | CHGCHANC | 変わる確率(%) | 推測 |
+| +38 | +6 | SPECIAL | 特殊な力(下の 1.1) | 確認(プログラム) |
+| +40 | +8 | CHANGETO | 使うと変わる先のアイテム(0 = BROKEN ITEM) | 確認(プログラム。特殊な力) |
+| +42 | +10 | CHGCHANC | 変わる確率(%) | 確認(プログラム。特殊な力) |
 | +44 | +12 | PRICE | 価格 TWIZLONG | 確認(データ) |
 | +50 | +18 | BOLTACXX | ボルタック商店の在庫数(−1 = 無限、0 = 店に並ばない)。売買でゲームが増減して書き戻す([06-game-program.md](06-game-program.md) 3.6) | 確認(データ、プログラム) |
 | +52 | +20 | SPELLPWR | 使うと唱える呪文の番号(キャラクタの呪文のビットと同じ番号。例: ROD OF FLAME = 7 = MAHALITO) | 確認(データ) |
@@ -27,6 +27,41 @@ Wizardry のソースの型名は TOBJREC。名前なしの版(46 バイト)は�
 | +72 | +40 | XTRASWNG | 追加の攻撃回数 | 推測 |
 | +74 | +42 | CRITHITM | クリティカル(首をはねる) | 推測 |
 | +76 | +44 | WEPVSTYP | 倍打の対象のビット列 | 推測 |
+
+### 1.1 特殊な力(SPECIAL)
+
+Apple II 版 #1〜#3 の UTILITIE を逆アセンブルして確かめた(#1・#2 は p26・p27、#3 は p21。2026-11-29)。
+
+- 持ち物を順に見て、SPECIAL > 0 で、その職業が装備できるアイテムについて `WILL YOU INVOKE THE SPECIAL POWER OF YOUR …(Y/N)` と聞く。0 と −1 は「なし」。
+- Y なら、まず `乱数 mod 100 < CHGCHANC` のとき、その持ち物を CHANGETO のアイテムに置き換える(0 なら BROKEN ITEM。#3 は CHANGETO + 1000 を書く)。そのあと効果が起きる。
+- case 文の範囲は #1 が 13〜23、#2 が 13〜27、#3 が 13〜30。1〜12 は case の前で処理する。番号の意味は 3 作で同じ。
+
+| 番号 | 効果 | 使っているアイテム |
+|---:|---|---|
+| 1〜6 | 特性値 +1(1 力、2 知恵、3 信仰心、4 生命力、5 素早さ、6 運)。結果が 3〜18 に収まるときだけ変わる | MURASAMA BLADE(1)、MIND STONE(2)、STONE OF PIETY(3)、THIEF'S PICK(5)、BLARNEY STONE・RABBIT'S FOOT(6) |
+| 7〜12 | 特性値 −1(7 力、8 知恵、9 信仰心、10 生命力、11 素早さ、12 運)。同じく 3〜18 の範囲 | #3 BAG OF EMERALDS(7)、#3 ORB OF MHUUZFES・BOOK OF DEMONS(9) |
+| 13 | 1 歳若返る(年齢 −52 週。20 歳 = 1040 週より上のときだけ) | STONE OF YOUTH |
+| 14 | 1 歳年を取る(年齢 +52 週) | #3 BAG OF GARNETS |
+| 15 | 侍に転職 | − |
+| 16 | 君主に転職 | METAMORPH RING |
+| 17 | 忍者に転職 | THIEVES DAGGER、BUTTERFLY KNIFE |
+| 18 | ゴールド +50,000 | − |
+| 19 | 経験値 +50,000 | AMULET OF SKILL(120 番) |
+| 20 | 状態を LOST(消失)にする | DAMIEN STONE、AMULET OF SKILL(121 番) |
+| 21 | 本人を全快(状態を OK、HP を最大、毒を 0) | − |
+| 22 | 最大 HP +1 | SHURIKEN |
+| 23 | パーティー全員の HP を最大に(状態は変えない) | LORDS GARB、STAFF OF CURING、WERDNA'S AMULET |
+| 24 | 侍・君主・忍者のどれかに転職(乱数) | COIN OF POWER(115 番) |
+| 25 | 戦士・魔術師・僧侶・盗賊・司教のどれかに転職(乱数)し、状態を DEAD、HP を 0 にする | COIN OF POWER(123 番) |
+| 26 | 呪文の回数(魔術師・僧侶の各レベル)をすべて 9 にする | WAND OF MAGES(114 番) |
+| 27 | 26 と同じことをしたあと、覚えている呪文をすべて忘れる | WAND OF MAGES(122 番) |
+| 28 | (#3)善のクリスタル。下の文 | CRYSTAL OF GOOD |
+| 29 | (#3)悪のクリスタル。下の文 | CRYSTAL OF EVIL |
+| 30 | (#3)迷宮で `SCRYING`(水晶占い)。城では `* NO POWER IN CASTLE *`、何もなければ `*** FOUND NOTHING! ***` | ORB OF EARITHIN |
+
+- 28・29 は同じ手続き(#3 UTILITIE p26)を、(1, 3, 本人の属性)・(3, 1, 本人の属性)で呼ぶ。パーティーが両方のクリスタルを持っていれば 2 つを 1 つのアイテムに替える(`NOR GOOD NOR EVIL ALONE, … TO TRIUMPH, HAVE THE TWAIN.`)。反対の属性の者が使うと、本人の状態を ASHES(レベル 5 以上)か LOST にし、パーティー全員にも何かが起きる(`… SHALL PERISH IN FLAME!`)。そうでなければ `POWER SPRINGS FROM BOTH EXTREMES, …` と出る。分岐の細かい条件と、全員に起きることの中身は追っていない。
+- 30 の水晶占いで何が見つかるかは追っていない。
+- 呪文(SPELLPWR)を持つアイテムを使う処理は別。DAMIEN STONE・BOOK OF DEMONS のように両方を持つものもある。
 
 ## 2. 機種間の比較(#1)
 

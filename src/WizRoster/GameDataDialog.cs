@@ -133,6 +133,7 @@ internal sealed class GameDataDialog : Form
         AddColumn(g, "攻撃回数", typeof(int), right: true);
         AddColumn(g, "クリティカル", typeof(string));
         AddColumn(g, "呪文", typeof(string));
+        AddColumn(g, "特殊", typeof(string));
         AddColumn(g, "装備できる職業", typeof(string));
         g.Columns[6].DefaultCellStyle.Format = "N0";
 
@@ -150,6 +151,7 @@ internal sealed class GameDataDialog : Form
                 it.ExtraSwings,
                 it.CriticalHit ? "あり" : "",
                 SpellName(it.SpellPower),
+                it.Special > 0 ? GameNames.ItemSpecial(it.Special) : "",
                 it.ClassUseText(_scenario.Names.Classes));
             g.Rows[row].Tag = it.Index;
         }
@@ -178,7 +180,7 @@ internal sealed class GameDataDialog : Form
         string change = it.ChangeChance > 0 || it.ChangeTo > 0
             ? $"{(_scenario.FindItem(it.ChangeTo) is { } to ? $"{to.Index:D3} {to.Name}" : it.ChangeTo.ToString())}({it.ChangeChance}%)"
             : "なし";
-        sb.AppendLine($"呪文 {(it.SpellPower > 0 ? SpellName(it.SpellPower) : "なし")}  使ったあとの変化 {change}  特殊 {it.Special}");
+        sb.AppendLine($"呪文 {(it.SpellPower > 0 ? SpellName(it.SpellPower) : "なし")}  使ったあとの変化 {change}  特殊 {GameNames.ItemSpecial(it.Special)}");
         if (it.NameNote != null)
             sb.AppendLine(it.NameNote);
         return sb.ToString();
