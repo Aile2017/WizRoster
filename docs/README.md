@@ -33,3 +33,5 @@ UCSD p-System 版 Wizardry #1〜#3(PC-98・PC-DOS・MSX2・Apple II・PC-8801)�
 ## 調査用のスクリプト
 
 `tools/pcode/`: ゲーム本体の p-code を逆アセンブルする Python スクリプト([説明](../tools/pcode/README.md))。
+
+`tools/msxpics/`: MSX2 版のモンスターの絵を PC-98・PC-8801 版のイメージに移すツール([説明](../tools/msxpics/README.md))。

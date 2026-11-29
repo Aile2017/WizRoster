@@ -46,3 +46,4 @@ dotnet run --project src/WizRoster -- <イメージのパス>
 - `src/WizRoster`: WinForms の画面
 - `tests/WizRoster.Tests`: xUnit のテスト(手元の実イメージがあれば使う)
 - `tools/pcode`: ゲーム本体の p-code を調べる Python スクリプト
+- `tools/msxpics`: MSX2 版のモンスターの絵を PC-98・PC-8801 版のイメージに移すツール
