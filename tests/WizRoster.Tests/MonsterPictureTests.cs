@@ -44,6 +44,25 @@ public class MonsterPictureTests
     }
 
     [Theory]
+    [InlineData(@"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry2.FDI", "400.MONSTERS")]
+    [InlineData(@"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry3.FDI", "400.MONSTERS")]
+    [InlineData(@"C:\usr\games\ROMS\NEC PC-8801\PC88_Wizardry II - Knight of Diamonds.D88", "200.MONSTERS")]
+    [InlineData(@"C:\usr\games\ROMS\NEC PC-8801\PC88_Wizardry III - Legacy of Llylgamyn.D88", "200.MONSTERS")]
+    public void AsciiPorts_Scenario2And3_Read41Pictures(string path, string file)
+    {
+        // 30 枚目以降の区切りの残りは ff a5 ではなく 0
+        if (!File.Exists(path))
+            return;
+        var doc = RosterDocument.Open(path);
+        var pictures = doc.MonsterPictures;
+        Assert.NotNull(pictures);
+        Assert.Equal(file, pictures!.Source);
+        Assert.Equal(41, pictures.Count);
+        Assert.All(doc.Scenario.Monsters, m => Assert.NotNull(pictures.Get(m.Picture)));
+        Assert.True(pictures.Get(41)!.Pixels.Count(p => p != 0) > 200);
+    }
+
+    [Theory]
     [InlineData(@"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry I 2.dsk", 20, 50)]
     [InlineData(@"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry II 2.dsk", 30, 50)]
     [InlineData(@"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry III 2.dsk", 30, 48)] // 文字で組んだ絵

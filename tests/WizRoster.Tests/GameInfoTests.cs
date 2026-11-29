@@ -36,7 +36,7 @@ public class GameInfoTests
     [InlineData(Msx1 + "(Game Disk).dsk", "MSX2", 1)]
     [InlineData(Msx1 + "(User Disk).dsk", "MSX2", 1)]
     [InlineData(Msx2 + "(Game Disk).dsk", "MSX2", 2)]
-    [InlineData(Msx2 + "(User Disk).dsk", "MSX2", 3)] // フォルダは #2 だが、中身は #3
+    [InlineData(Msx2 + "(User Disk).dsk", "MSX2", 2)] // 2026-11-29 にゲームで作り直した(前は中身が #3 だった)
     [InlineData(Msx3 + "(Game Disk).dsk", "MSX2", 3)]
     [InlineData(Msx3 + "(User Disk).dsk", "MSX2", 3)]
     public void Identify_RealImages(string path, string platform, int scenario)

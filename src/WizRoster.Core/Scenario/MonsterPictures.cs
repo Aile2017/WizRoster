@@ -90,18 +90,22 @@ public sealed class MonsterPictures
 
         private static int DataLength(int tileHeight) => TilesAcross * TilesDown * Planes * tileHeight * 2;
 
-        /// <summary>各区切りの残りが ff a5 で埋まっていること(PC-DOS 版・MSX2 版の同名のファイルは別の形式)。</summary>
+        /// <summary>
+        /// 各区切りの残りが ff a5 の繰り返しか 0 で埋まっていて、1 枚目は ff a5 であること
+        /// (#2・#3 は 30 枚目以降の残りが 0。PC-DOS 版・MSX2 版の同名のファイルは別の形式)。
+        /// </summary>
         private static bool IsValid(byte[] data, int slot, int tileHeight)
         {
             if (data.Length == 0 || data.Length % slot != 0)
                 return false;
             for (int start = 0; start < data.Length; start += slot)
             {
-                for (int i = start + DataLength(tileHeight); i + 1 < start + slot; i += 2)
-                {
-                    if (data[i] != 0xFF || data[i + 1] != 0xA5)
-                        return false;
-                }
+                var rest = data.AsSpan(start + DataLength(tileHeight), slot - DataLength(tileHeight));
+                bool filler = true;
+                for (int i = 0; i + 1 < rest.Length; i += 2)
+                    filler &= rest[i] == 0xFF && rest[i + 1] == 0xA5;
+                if (!filler && (start == 0 || rest.ContainsAnyExcept((byte)0)))
+                    return false;
             }
             return true;
         }
