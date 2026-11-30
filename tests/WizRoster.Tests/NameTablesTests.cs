@@ -5,7 +5,7 @@ namespace WizRoster.Tests;
 /// <summary>種族・職業・状態・属性の名前をディスクから読むこと(読み込みだけ)。</summary>
 public class NameTablesTests
 {
-    private const string Pc98 = @"C:\usr\games\np21w\wizardry\Wizardry1-5\Wizardry1.FDI";
+    private const string Pc98 = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
     private const string Apple1 = @"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry I 2.dsk";
 
     /// <summary>

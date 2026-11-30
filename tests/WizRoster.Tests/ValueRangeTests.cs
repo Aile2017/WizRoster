@@ -6,7 +6,7 @@ namespace WizRoster.Tests;
 
 public class ValueRangeTests
 {
-    private const string Pc98 = @"C:\usr\games\np21w\wizardry\Wizardry1-5\Wizardry1.FDI";
+    private const string Pc98 = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
 
     private static CharacterFile.CharacterDto ValidDto() => CharacterFile.ToDto(Character.CreateNew("TEST"), null);
 

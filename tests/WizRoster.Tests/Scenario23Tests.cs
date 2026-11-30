@@ -8,7 +8,7 @@ public class Scenario23Tests
 {
     private const string Apple = @"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\";
     private const string Dos = @"C:\usr\games\ROMS\DOS\dsk\";
-    private const string Pc98 = @"C:\usr\games\np21w\wizardry\Wizardry1-5\";
+    private const string Pc98 = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\";
 
     /// <summary>呪文名の表を SCENARIO.DATA から読めること(Apple II #3 は表の位置が #1 と違う)。</summary>
     [Theory]

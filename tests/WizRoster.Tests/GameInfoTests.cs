@@ -7,7 +7,7 @@ namespace WizRoster.Tests;
 /// </summary>
 public class GameInfoTests
 {
-    private const string Pc98 = @"C:\usr\games\np21w\wizardry\Wizardry1-5\";
+    private const string Pc98 = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\";
     private const string Dos = @"C:\usr\games\ROMS\DOS\dsk\";
     private const string Apple = @"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\";
     private const string Pc88 = @"C:\usr\games\ROMS\NEC PC-8801\";

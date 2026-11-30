@@ -68,8 +68,8 @@ public class ExperienceTableTests
     }
 
     [Theory]
-    [InlineData(@"C:\usr\games\np21w\wizardry\Wizardry1-5\Wizardry1.FDI")]
-    [InlineData(@"C:\usr\games\np21w\wizardry\Wizardry1-5\Wizardry3.FDI")]
+    [InlineData(@"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI")]
+    [InlineData(@"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry3.FDI")]
     [InlineData(@"C:\usr\games\ROMS\DOS\dsk\SAVE1.DSK")]
     [InlineData(@"C:\usr\games\ROMS\DOS\dsk\SAVE3.DSK")]
     [InlineData(@"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry III 2.dsk")]

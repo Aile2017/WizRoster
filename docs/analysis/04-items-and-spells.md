@@ -38,7 +38,7 @@ Apple II 版 #1〜#3 の UTILITIE を逆アセンブルして確かめた(#1・#
 
 | 番号 | 効果 | 使っているアイテム |
 |---:|---|---|
-| 1〜6 | 特性値 +1(1 力、2 知恵、3 信仰心、4 生命力、5 素早さ、6 運)。結果が 3〜18 に収まるときだけ変わる | MURASAMA BLADE(1)、MIND STONE(2)、STONE OF PIETY(3)、THIEF'S PICK(5)、BLARNEY STONE・RABBIT'S FOOT(6) |
+| 1〜6 | 特性値 +1(1 力、2 知恵、3 信仰心、4 生命力、5 素早さ、6 運)。結果が 3〜18 に収まるときだけ変わる | MURAMASA BLADE(1)、MIND STONE(2)、STONE OF PIETY(3)、THIEF'S PICK(5)、BLARNEY STONE・RABBIT'S FOOT(6) |
 | 7〜12 | 特性値 −1(7 力、8 知恵、9 信仰心、10 生命力、11 素早さ、12 運)。同じく 3〜18 の範囲 | #3 BAG OF EMERALDS(7)、#3 ORB OF MHUUZFES・BOOK OF DEMONS(9) |
 | 13 | 1 歳若返る(年齢 −52 週。20 歳 = 1040 週より上のときだけ) | STONE OF YOUTH |
 | 14 | 1 歳年を取る(年齢 +52 週) | #3 BAG OF GARNETS |
@@ -68,7 +68,8 @@ Apple II 版 #1〜#3 の UTILITIE を逆アセンブルして確かめた(#1・#
 - 5 機種とも 101 件で、**名前以外の値(性能)は番号ごとに完全に一致した**(ボルタック商店の在庫数を除く)。
   キャラクタのレコードも同じ形式なので、同じシナリオどうしなら機種をまたいでキャラクタを移せる。
 - 名前は機種によって違うものがある(下の表で太字)。
-  - PC-98・MSX2・PC-8801 版の 86 番は `MURASAMA BLADE`(Apple II 版は `MURAMASA BLADE`)。
+  - PC-98・MSX2・PC-8801 版の 86 番は `MURASAMA BLADE`(Apple II 版は `MURAMASA BLADE`)。#2 では逆に Apple II 版だけが `MURASAMA BLADE`。
+    手元のイメージは `MURAMASA BLADE` に直した(2026-11-30。元は `*.before-muramasa-fix`。下の表は元のデータ)。
   - PC-DOS 版は `ASCII.KRN` の独自の名前(`POTION OF DIOS`、`COLD CHAIN MAIL`、`PRIESTS RING` など)。
 - #1・#2・#3 は、同じ番号でも別のアイテム。シナリオをまたいで移すと持ち物が別のものになる。
 
