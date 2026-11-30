@@ -70,6 +70,8 @@ public sealed class ScenarioFile
 
         Items = LoadItems(messages);
         Monsters = LoadMonsters(messages);
+        MazeLevels = LoadRecords(Zone.Maze, MazeLevel.RecordSize, (i, r) => MazeLevel.Parse(i, r));
+        Rewards = LoadRecords(Zone.Reward, RewardDef.RecordSize, (i, r) => RewardDef.Parse(i, r));
         (MageSpells, PriestSpells) = LoadSpells(messages);
         Experience = LoadExperience();
         Names = NameTables.Load(toc, messages);
@@ -108,6 +110,10 @@ public sealed class ScenarioFile
 
     /// <summary>モンスターの表。読めなければ空。</summary>
     public IReadOnlyList<MonsterDef> Monsters { get; }
+    /// <summary>迷宮の各階(モンスターの出現に関わるところ)。Level は 1 から。</summary>
+    public IReadOnlyList<MazeLevel> MazeLevels { get; }
+    /// <summary>宝の表。モンスターの REWARD1・REWARD2 が番号。</summary>
+    public IReadOnlyList<RewardDef> Rewards { get; }
     public IReadOnlyList<SpellDef> MageSpells { get; }
     public IReadOnlyList<SpellDef> PriestSpells { get; }
 
@@ -223,6 +229,33 @@ public sealed class ScenarioFile
             items.Add(ItemDef.ParseWithoutNames(i, r, name, unknown, note));
         }
         return items;
+    }
+
+    /// <summary>
+    /// 区分 zone のレコードを順に読む。目次の値がおかしいときや読めないときは、そこまで(またはなし)。
+    /// 迷宮は parse に階(1 から)、宝の表は番号(0 から)を渡す。
+    /// </summary>
+    private List<T> LoadRecords<T>(Zone zone, int size, Func<int, byte[], T> parse)
+    {
+        int z = (int)zone;
+        var list = new List<T>();
+        if (RecordsPerPage[z] <= 0 || RecordsPerPage[z] * size > PageSize || RecordCounts[z] is <= 0 or > 1000)
+            return list;
+        for (int i = 0; i < RecordCounts[z]; i++)
+        {
+            int offset = RecordOffset(zone, i, size);
+            if (offset + size > ByteLength)
+                break;
+            try
+            {
+                list.Add(parse(zone == Zone.Maze ? i + 1 : i, Read(offset, size)));
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                break;
+            }
+        }
+        return list;
     }
 
     /// <summary>

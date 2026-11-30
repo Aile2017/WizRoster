@@ -3,7 +3,7 @@
 オペランドの種類:
   ub = 符号なし 1 バイト、sb = 符号付き 1 バイト(ジャンプ)、
   b  = 1 バイト(<128)または 2 バイト(先頭の最上位ビットが立つ: ((b0&0x7f)<<8)|b1)、
-  db = 読み捨て 1 バイト、w = 2 バイト(リトルエンディアン)
+  db = レベル差 1 バイト(^n と表示)、w = 2 バイト(リトルエンディアン)
 """
 import struct
 
@@ -87,8 +87,8 @@ def decode(code: bytes, pc: int):
         for kind in spec.split():
             if kind == 'ub':
                 args.append(code[pc]); pc += 1
-            elif kind == 'db':
-                pc += 1
+            elif kind == 'db':  # LDA・LOD・STR のレベル差(何段外側の手続きか)。「^n」で表す
+                args.append(f'^{code[pc]}'); pc += 1
             elif kind == 'sb':
                 v = code[pc]; pc += 1
                 v = v - 256 if v >= 128 else v

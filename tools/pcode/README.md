@@ -17,6 +17,7 @@ python -I tools/pcode/d6502.py   <イメージ> <セグメント名> <開始バ�
 ```
 
 - PC-DOS 版の画面ドライバ(`SYSTEM.INTERP`、8086)は `ndisasm -b16` で読んだ(`docs/analysis/08-monsters.md` 3.5)。
+- `LOD ^1 5` の `^n` は、n 段外側の手続きの変数。case 文(`XJP`)は値ごとの飛び先も出す。
 - 読み込みだけで、イメージには書き込まない。
 - 対応: Apple II の DOS 3.3 順 `.dsk`(シナリオディスク)、PC-98 の FDI、生イメージ(PC-DOS、MSX2)。D88 は未対応。
 - アスキー移植版(PC-98 など)は文字列を `ASCII.KRN` のメッセージ番号で出すので、逆アセンブルに文字列は出ない。

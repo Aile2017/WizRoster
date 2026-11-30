@@ -72,7 +72,7 @@ def cmd_saves(code):
                 if t != 'IXP 3 5' or i < 2:
                     continue
                 base, idx = lines[i - 2][1], lines[i - 1][1]
-                if base not in ('INC 24', 'LDA 25'):
+                if base != 'INC 24' and not (base.startswith('LDA ') and base.endswith(' 25')):
                     continue
                 nxt = lines[i + 1][1]
                 print(f'  {name:8} p{p:2} @{pc:5} {base:7} 番号={idx:8} -> {nxt:6} {strings_of(lines)[:3]}')

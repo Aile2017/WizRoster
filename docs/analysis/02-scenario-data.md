@@ -23,9 +23,9 @@
 | 添字 | 区分 | 1 件の大きさ |
 |---:|---|---|
 | 0 | ZZERO(目次) | − |
-| 1 | ZMAZE(迷宮) | − |
+| 1 | ZMAZE(迷宮) | 894 バイト([09](09-encounters-and-rewards.md)) |
 | 2 | ZENEMY(モンスター) | − |
-| 3 | ZREWARD(宝) | − |
+| 3 | ZREWARD(宝) | 168 バイト([09](09-encounters-and-rewards.md)) |
 | 4 | ZOBJECT(アイテム) | 78 バイト(名前なしの版は 46 バイト) |
 | 5 | ZCHAR(キャラクタ) | 208 バイト |
 | 6 | ZSPCCHRS(特殊キャラクタ?) | − |

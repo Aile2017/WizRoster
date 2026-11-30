@@ -50,6 +50,12 @@ public static class GameNames
     /// <summary>モンスターの特殊能力のビット(SPPC)。</summary>
     public static readonly string[] MonsterSpecials = ["石化", "毒", "麻痺", "クリティカル", "眠る", "逃げる", "仲間を呼ぶ"];
 
+    /// <summary>宝箱の罠のビット(BTRAPTYP)。ビット 3 は 5 種類のどれか(REWARDS の罠を選ぶ処理)。</summary>
+    public static readonly string[] ChestTraps =
+    [
+        "罠なし", "毒針", "ガス爆弾", "クロスボウの矢・爆発する箱・木片・刃・スタナー", "テレポーター", "メイジブラスター", "プリーストブラスター", "警報",
+    ];
+
     /// <summary>
     /// アイテムの特殊な力(SPECIAL、1〜30)。0 と −1 は「なし」。
     /// Apple II 版 #1〜#3 の逆アセンブルで確認(docs/analysis/04-items-and-spells.md 1.1)。

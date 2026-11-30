@@ -206,6 +206,7 @@ internal sealed class GameDataDialog : Form
         AddColumn(g, "HP", typeof(string));
         AddColumn(g, "AC", typeof(int), right: true);
         AddColumn(g, "出現数", typeof(string));
+        AddColumn(g, "出現する階", typeof(string));
         AddColumn(g, "攻撃", typeof(string));
         AddColumn(g, "魔術師", typeof(int), right: true);
         AddColumn(g, "僧侶", typeof(int), right: true);
@@ -215,8 +216,9 @@ internal sealed class GameDataDialog : Form
         AddColumn(g, "特殊能力", typeof(string));
         AddColumn(g, "絵", typeof(int), right: true);
         g.Columns[4].ToolTipText = "HP のダイスの数(モンスターのレベルにあたる)。";
-        g.Columns[9].ToolTipText = "唱える魔術師の呪文のレベル(0 = 唱えない)。";
-        g.Columns[10].ToolTipText = "唱える僧侶の呪文のレベル(0 = 唱えない)。";
+        g.Columns[8].ToolTipText = "うろついて出会う階。「固定」は決まったマスの戦闘、「仲間のみ」はほかのモンスターの仲間としてだけ出る。";
+        g.Columns[10].ToolTipText = "唱える魔術師の呪文のレベル(0 = 唱えない)。";
+        g.Columns[11].ToolTipText = "唱える僧侶の呪文のレベル(0 = 唱えない)。";
 
         foreach (var m in _scenario.Monsters)
         {
@@ -224,6 +226,7 @@ internal sealed class GameDataDialog : Form
                 m.Index, m.Name, m.UnknownName,
                 GameNames.Lookup(GameNames.MonsterClasses, m.Class),
                 m.HitPoints.Count, m.HitPoints.ToString(), m.ArmorClass, m.GroupSize.ToString(),
+                EncounterInfo.LevelsText(_scenario, m.Index),
                 AttackText(m),
                 m.MageSpellLevel, m.PriestSpellLevel,
                 m.Breath == 0 ? "" : GameNames.Lookup(GameNames.Breaths, m.Breath),
@@ -318,7 +321,10 @@ internal sealed class GameDataDialog : Form
         sb.AppendLine($"抵抗 {GameNames.BitNames(m.ResistBits, GameNames.ResistBits)}");
         sb.AppendLine($"特殊能力 {GameNames.BitNames(m.SpecialBits, GameNames.MonsterSpecials)}");
         sb.AppendLine($"仲間 {(m.TeamPercent > 0 ? $"{MonsterName(m.Team)}({m.TeamPercent}%)" : "なし")}");
-        sb.AppendLine($"宝 徘徊 {m.Reward1}  玄室 {m.Reward2}(宝の表の番号)");
+        sb.Append(EncounterInfo.AppearanceText(_scenario, m.Index));
+        bool oldFormula = _doc.Game.Platform == "Apple II" && _doc.Game.Scenario == 1;
+        sb.Append("うろついているときの宝  ").Append(EncounterInfo.RewardText(_scenario, m.Reward1, oldFormula));
+        sb.Append("玄室の宝  ").Append(EncounterInfo.RewardText(_scenario, m.Reward2, oldFormula));
         sb.AppendLine($"経験値 {(m.Experience == 0 ? "0(データは 0。ゲームが計算していると思われる。未解析)" : m.Experience.ToString("N0"))}  絵の番号 {m.Picture}");
         return sb.ToString();
     }
