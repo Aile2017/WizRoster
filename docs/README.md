@@ -15,6 +15,7 @@ UCSD p-System 版 Wizardry #1〜#3(PC-98・PC-DOS・MSX2・Apple II・PC-8801)�
 | [07-verification.md](analysis/07-verification.md) | ゲームで確かめたこと、テストで確かめたこと、まだ分かっていないこと |
 | [08-monsters.md](analysis/08-monsters.md) | モンスターのレコード(158 / 94 バイト)、種族・特殊能力の番号、絵のファイルの形式 |
 | [09-encounters-and-rewards.md](analysis/09-encounters-and-rewards.md) | モンスターの出現(迷宮の各階の出現の範囲、決まったマスの戦闘)と宝の表(ゴールド・アイテム・罠) |
+| [10-maze.md](analysis/10-maze.md) | 迷宮の地図(壁・扉・玄室・特殊なマスの種類と AUX の意味) |
 
 確かさの表し方(各文書で共通):
 

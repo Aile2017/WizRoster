@@ -1,4 +1,5 @@
 using WizRoster.Core;
+using WizRoster.Core.Model;
 using WizRoster.Core.Scenario;
 
 namespace WizRoster.Tests;
@@ -64,5 +65,122 @@ public class EncounterTests
         var s = RosterDocument.Open(Apple1).Scenario;
         var items = s.Rewards[10].Entries[1].ItemChances(s.Items.Count, oldFormula: true);
         Assert.Equal(Enumerable.Range(3, 15), items.Select(x => x.Item));
+    }
+}
+
+/// <summary>迷宮の地図(docs/analysis/10-maze.md)。</summary>
+public class MazeTests
+{
+    private const string Pc98 = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
+
+    [Fact]
+    public void Scenario1_Level1_KnownSquares()
+    {
+        if (!File.Exists(Pc98))
+            return;
+        var s = RosterDocument.Open(Pc98).Scenario;
+        var l1 = s.MazeLevels[0];
+        Assert.Equal("城への上り階段", MazeInfo.SpecialText(s, l1, l1.SpecialAt(0, 0)));
+        Assert.Equal(MazeLevel.SquareStairs, l1.SquareType(l1.SpecialAt(0, 10)));
+        Assert.Equal(2, l1.Aux0(l1.SpecialAt(0, 10)));
+        Assert.Equal("エレベーター: 1〜4階", MazeInfo.SpecialText(s, l1, l1.SpecialAt(10, 8)));
+        // (0, 0) の西と南は壁(迷宮は端がつながっているので、外周がすべて壁とは限らない)
+        Assert.Equal(Wall.Wall, l1.WallAt(0, 0, Direction.West));
+        Assert.Equal(Wall.Wall, l1.WallAt(0, 0, Direction.South));
+    }
+
+    [Fact]
+    public void Walls_MatchFromBothSides()
+    {
+        if (!File.Exists(Pc98))
+            return;
+        // あるマスの東の壁と、東隣のマスの西の壁はほとんど同じ(違うのは一方通行など)
+        foreach (var level in RosterDocument.Open(Pc98).Scenario.MazeLevels)
+        {
+            int same = 0;
+            for (int x = 0; x < 20; x++)
+            {
+                for (int y = 0; y < 20; y++)
+                {
+                    if (level.WallAt(x, y, Direction.East) == level.WallAt((x + 1) % 20, y, Direction.West))
+                        same++;
+                    if (level.WallAt(x, y, Direction.North) == level.WallAt(x, (y + 1) % 20, Direction.South))
+                        same++;
+                }
+            }
+            Assert.True(same >= 760, $"{level.Level}階: {same}/800");
+        }
+    }
+}
+
+/// <summary>迷宮のメッセージ(docs/analysis/10-maze.md 2.2)。</summary>
+public class MazeMessageTests
+{
+    [Theory]
+    [InlineData(@"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI", "ASCII.KRN")]
+    [InlineData(@"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry I 2.dsk", "SCENARIO.MESGS")]
+    public void Scenario1_ReadsMessages(string path, string source)
+    {
+        if (!File.Exists(path))
+            return;
+        var doc = RosterDocument.Open(path);
+        Assert.NotNull(doc.MazeMessages);
+        Assert.Equal(source, doc.MazeMessages!.Source);
+        Assert.Equal("A LARGE SIGN ON THE WALL READS:", doc.MazeMessages.Get(0)[0]);
+        Assert.StartsWith("A STRANGE GLOW", doc.MazeMessages.Get(3)[0]);
+        Assert.DoesNotContain(doc.MazeMessages.Get(3), l => l.StartsWith('^'));
+        // 4 階の (10, 1) は BLUE RIBBON がないと通れない
+        var l4 = doc.Scenario.MazeLevels[3];
+        Assert.EndsWith("100 BLUE RIBBON を持っていないと通れない", MazeInfo.SpecialText(doc.Scenario, l4, l4.SpecialAt(10, 1)));
+    }
+}
+
+public class EncryptedMessageTests
+{
+    [Fact]
+    public void AppleScenario2_DecryptsMessages()
+    {
+        const string path = @"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry II 2.dsk";
+        if (!File.Exists(path))
+            return;
+        var messages = RosterDocument.Open(path).MazeMessages!;
+        Assert.Equal(["\"THE ARMOR YOU SEEK", "    TO BRING TO THE FRAY.", " LIES FOUR STEPS AHEAD,", "    BUT THREE STEPS AWAY.\""],
+            messages.Get(0));
+    }
+}
+
+public class JapaneseMessageTests
+{
+    [Fact]
+    public void Pc98Scenario1_ReadsKanjiAndKana()
+    {
+        const string path = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
+        if (!File.Exists(path))
+            return;
+        var messages = RosterDocument.Open(path).MazeMessages!;
+        Assert.Equal([MazeMessages.Kanji, MazeMessages.Kana, MazeMessages.English], messages.Languages);
+        Assert.StartsWith(" この部屋からは", messages.Get(3, MazeMessages.Kanji)[0]);
+        Assert.StartsWith(" このヘヤからは", messages.Get(3, MazeMessages.Kana)[0]);
+        Assert.StartsWith("A STRANGE GLOW", messages.Get(3)[0]);
+    }
+}
+
+public class ItemSourceTests
+{
+    [Fact]
+    public void Scenario1_FindsBattlesAndSquares()
+    {
+        const string path = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
+        if (!File.Exists(path))
+            return;
+        var s = RosterDocument.Open(path).Scenario;
+        // LONG SWORD は宝の表 10 の 10% の行(乱数 mod 100 ≤ 10 なので 11%)から 15 種類の 1 つ
+        Assert.Equal(0.11 / 15, EncounterInfo.ItemChance(s, s.Rewards[10], 1, false), 6);
+        // MURAMASA BLADE は宝の表 18・19 だけ
+        Assert.Equal([18, 19], s.Rewards.Where(r => EncounterInfo.ItemChance(s, r, 86, false) > 0).Select(r => r.Index));
+        // BLUE RIBBON は 4 階 (11, 10)、BRONZE KEY は 1 階 (13, 3)
+        Assert.Contains((4, 11, 10, "手に入れる"), EncounterInfo.ItemSquares(s, 100));
+        Assert.Contains(EncounterInfo.ItemSquares(s, 97), x => (x.Level, x.X, x.Y) == (1, 13, 3));
+        Assert.Contains("なし(戦闘では手に入らない)", EncounterInfo.ItemSourcesText(s, 97, false));
     }
 }

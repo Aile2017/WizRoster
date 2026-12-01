@@ -357,7 +357,7 @@ internal sealed class CharacterEditor : UserControl
 
     private void WireEvents()
     {
-        _name.TextChanged += (_, _) => Apply(c => c.Name = AsciiOnly(_name));
+        _name.TextChanged += (_, _) => Apply(c => c.Name = AllowKanjiNames ? ShiftJisOnly(_name) : AsciiOnly(_name));
         _password.TextChanged += (_, _) => Apply(c => c.Password = AsciiOnly(_password));
         _race.SelectedIndexChanged += (_, _) => Apply(c => c.Race = SelectedValue(_race));
         _class.SelectedIndexChanged += (_, _) => Apply(c => c.Class = SelectedValue(_class));
@@ -411,10 +411,43 @@ internal sealed class CharacterEditor : UserControl
         _rawGrid.CellValueChanged += OnRawCellValueChanged;
     }
 
+    /// <summary>名前に漢字・かな(シフト JIS)を使えるか。PC-98 版はゲームで漢字の名前を付けられる。</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public bool AllowKanjiNames { get; set; }
+
     /// <summary>名前・パスワードは ASCII だけ。それ以外の文字は取り除く。</summary>
-    private static string AsciiOnly(TextBox box)
+    private static string AsciiOnly(TextBox box) =>
+        Filter(box, new(box.Text.Where(ch => ch is >= ' ' and <= '~').ToArray()));
+
+    /// <summary>シフト JIS で書ける文字だけ、15 バイトまで(漢字は 2 バイト)。</summary>
+    private static string ShiftJisOnly(TextBox box)
     {
-        string filtered = new(box.Text.Where(ch => ch is >= ' ' and <= '~').ToArray());
+        var sjis = WizBytes.ShiftJis;
+        var sb = new System.Text.StringBuilder();
+        int bytes = 0;
+        foreach (char ch in box.Text)
+        {
+            if (char.IsControl(ch) || char.IsSurrogate(ch))
+                continue;
+            int n;
+            try
+            {
+                n = sjis.GetByteCount(ch.ToString());
+            }
+            catch (System.Text.EncoderFallbackException)
+            {
+                continue;
+            }
+            if (bytes + n > 15)
+                break;
+            bytes += n;
+            sb.Append(ch);
+        }
+        return Filter(box, sb.ToString());
+    }
+
+    private static string Filter(TextBox box, string filtered)
+    {
         if (filtered != box.Text)
         {
             int caret = Math.Max(0, box.SelectionStart - (box.Text.Length - filtered.Length));

@@ -13,9 +13,16 @@ public sealed record EncounterRange(int MinEnemy, int MultWorse, int Worse01, in
 /// </summary>
 public sealed record FixedEncounter(int MonsterBase, int Range, int Count, bool Search = false);
 
+/// <summary>壁(TWALL)。2 ビット。</summary>
+public enum Wall { Open = 0, Wall = 1, Door = 2, HiddenDoor = 3 }
+
+/// <summary>向き。ゲーム内の向きの番号と同じ(0 北、1 東、2 南、3 西)。</summary>
+public enum Direction { North = 0, East = 1, South = 2, West = 3 }
+
 /// <summary>
-/// 迷宮の 1 階(TMAZE。894 バイト)のうち、モンスターの出現に関わるところ。
+/// 迷宮の 1 階(TMAZE。894 バイト)。
 /// <list type="bullet">
+/// <item>+0 西、+120 南、+240 東、+360 北の壁(各 20 列 × 3 ワード、1 マス 2 ビット)。添字は [東西 x][南北 y]</item>
 /// <item>+480 FIGHTS: 玄室のマス(20×20 ビット)</item>
 /// <item>+560 SQREXTRA: マスごとの特殊の番号(20×20、4 ビット)</item>
 /// <item>+760 SQRETYPE: 特殊の種類(16 個、4 ビット)。11 = SCNMSG、12 = ENCOUNTE</item>
@@ -39,6 +46,15 @@ public sealed class MazeLevel
 
     /// <summary>出現の範囲 1〜3 が選ばれる確率(乱数 mod 4 = 2 のたびに次へ)。</summary>
     public static readonly double[] RangeChances = [0.75, 0.1875, 0.0625];
+
+    public const int Size = 20;
+    private const int FightsOffset = 480;
+
+    /// <summary>マスの種類(TSQUARE)。</summary>
+    public const int SquareStairs = 1, SquarePit = 2, SquareChute = 3, SquareSpinner = 4, SquareDark = 5, SquareTransfer = 6,
+        SquareOuchy = 7, SquareButtons = 8, SquareRock = 9, SquareFizzle = 10;
+
+    private byte[] _raw = [];
 
     /// <summary>階(1 から)。</summary>
     public required int Level { get; init; }
@@ -75,8 +91,29 @@ public sealed class MazeLevel
             else if (type == SquareTypeMessage && aux2 == MessageSearch && count > 0)
                 fixedEncounters.Add(new FixedEncounter(count, 1, -1, Search: true));
         }
-        return new MazeLevel { Level = level, Ranges = ranges, FixedEncounters = fixedEncounters };
+        return new MazeLevel { Level = level, Ranges = ranges, FixedEncounters = fixedEncounters, _raw = r[..RecordSize].ToArray() };
     }
+
+    /// <summary>マス (x, y) の dir 側の壁。x は東向き、y は北向き(0〜19)。</summary>
+    public Wall WallAt(int x, int y, Direction dir)
+    {
+        int base_ = dir switch { Direction.West => 0, Direction.South => 120, Direction.East => 240, _ => 360 };
+        int word = WizBytes.U16(_raw, base_ + x * 6 + y / 8 * 2);
+        return (Wall)(word >> (y % 8 * 2) & 3);
+    }
+
+    /// <summary>玄室のマスか(FIGHTS。20 列 × 2 ワード、1 ビット)。</summary>
+    public bool IsRoom(int x, int y) => (WizBytes.U16(_raw, FightsOffset + x * 4 + y / 16 * 2) >> (y % 16) & 1) != 0;
+
+    /// <summary>マスの特殊の番号(SQREXTRA。20 列 × 5 ワード、4 ビット)。0 = なし。</summary>
+    public int SpecialAt(int x, int y) => WizBytes.U16(_raw, SquareExtraOffset + x * 10 + y / 4 * 2) >> (y % 4 * 4) & 15;
+
+    /// <summary>特殊 k の種類(SQRETYPE)。</summary>
+    public int SquareType(int k) => WizBytes.U16(_raw, SquareTypeOffset + k / 4 * 2) >> (k % 4 * 4) & 15;
+
+    public int Aux0(int k) => WizBytes.S16(_raw, Aux0Offset + k * 2);
+    public int Aux1(int k) => WizBytes.S16(_raw, Aux1Offset + k * 2);
+    public int Aux2(int k) => WizBytes.S16(_raw, Aux2Offset + k * 2);
 
     /// <summary>この階をうろついて出会ったとき、先頭のモンスターが monster である確率。</summary>
     public double WanderingChance(int monster)

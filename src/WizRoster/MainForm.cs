@@ -99,6 +99,7 @@ internal sealed class MainForm : Form
         var view = new ToolStripMenuItem("表示(&V)");
         view.DropDownItems.Add(Item("アイテム一覧(&I)...", Keys.F7, (_, _) => ShowGameData(GameDataDialog.Page.Items)));
         view.DropDownItems.Add(Item("モンスター一覧(&M)...", Keys.F8, (_, _) => ShowGameData(GameDataDialog.Page.Monsters)));
+        view.DropDownItems.Add(Item("迷宮の地図(&Z)...", Keys.F9, (_, _) => ShowGameData(GameDataDialog.Page.Maze)));
 
         menu.Items.AddRange(file, chr, tools, view);
         MainMenuStrip = menu;
@@ -170,6 +171,20 @@ internal sealed class MainForm : Form
             OpenImage(dlg.FileName);
     }
 
+    /// <summary>
+    /// 迷宮のメッセージの言語。最初はその版のいちばん上(漢字、なければかな)。迷宮タブで選び直せる。
+    /// 同じファイルの別のディスクに切り替えたときは、前の選択を引き継ぐ。
+    /// </summary>
+    private static void ChooseMessageLanguage(RosterDocument doc, RosterDocument? previous)
+    {
+        var languages = doc.MazeMessages?.Languages ?? [];
+        if (languages.Count == 0)
+            return;
+        doc.MessageLanguage = previous != null && previous.FilePath == doc.FilePath && languages.Contains(previous.MessageLanguage)
+            ? previous.MessageLanguage
+            : languages[0];
+    }
+
     private void OpenImage(string path, int? diskIndex = null)
     {
         if (!ConfirmDiscard())
@@ -185,9 +200,11 @@ internal sealed class MainForm : Form
             return;
         }
 
+        ChooseMessageLanguage(doc, _doc);
         _doc = doc;
         _gameData?.Close(); // 前のディスクの一覧は閉じる
         _editor.SetScenario(doc.Scenario);
+        _editor.AllowKanjiNames = doc.Game.Platform == "PC-98";
 
         _tabs.SuspendLayout();
         _tabs.TabPages.Clear();

@@ -26,6 +26,7 @@ public sealed class KrnMessageFile
     public KrnMessageFile(byte[] data)
     {
         _data = data;
+        TextEncoding = Encoding.Latin1;
         if (data.Length < 8)
             throw new InvalidDataException($"{FileName} が短すぎます。");
         int indexBlock = WizBytes.U16(data, 0);
@@ -57,6 +58,19 @@ public sealed class KrnMessageFile
 
     public bool Has(int number) => Slot(number) >= 0;
 
+    /// <summary>本文の文字コード。ASCII.KRN は Latin-1、KANJI.KRN・KANA.KRN はシフト JIS。</summary>
+    public Encoding TextEncoding { get; init; }
+
+    /// <summary>
+    /// KANJI.KRN(漢字かなまじり)・KANA.KRN(かな)。ASCII.KRN と同じ形式・同じ暗号で、本文はシフト JIS。
+    /// 迷宮のメッセージ(15000 番台)などの日本語版が入っている(PC-98 版は両方、PC-8801・MSX2 版は KANA.KRN だけ)。
+    /// </summary>
+    public static KrnMessageFile Japanese(byte[] data)
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        return new KrnMessageFile(data) { TextEncoding = Encoding.GetEncoding(932) };
+    }
+
     /// <summary>メッセージを復号して返す(略記はそのまま)。ないときは null。</summary>
     public string? Get(int number)
     {
@@ -71,7 +85,7 @@ public sealed class KrnMessageFile
         int key = 67 * (number % 51);
         for (int i = 0; i < length; i++)
             text[i] = unchecked((byte)(_data[start + 1 + i] - 23 * (i + 1) - key));
-        return Encoding.Latin1.GetString(text);
+        return TextEncoding.GetString(text);
     }
 
     /// <summary>

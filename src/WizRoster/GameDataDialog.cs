@@ -11,7 +11,7 @@ namespace WizRoster;
 /// </summary>
 internal sealed class GameDataDialog : Form
 {
-    public enum Page { Items, Monsters }
+    public enum Page { Items, Monsters, Maze }
 
     private readonly RosterDocument _doc;
     private readonly ScenarioFile _scenario;
@@ -50,10 +50,16 @@ internal sealed class GameDataDialog : Form
 
         _tabs.TabPages.Add(MakePage($"アイテム({_scenario.Items.Count})", _itemGrid, _itemDetail));
         _tabs.TabPages.Add(MakePage($"モンスター({_scenario.Monsters.Count})", _monsterGrid, MonsterBottom()));
+        if (_scenario.MazeLevels.Count > 0)
+            _tabs.TabPages.Add(MazePage());
         Controls.Add(_tabs);
     }
 
-    public void ShowPage(Page page) => _tabs.SelectedIndex = (int)page;
+    public void ShowPage(Page page)
+    {
+        if ((int)page < _tabs.TabCount)
+            _tabs.SelectedIndex = (int)page;
+    }
 
     // ---- 部品 ----
 
@@ -183,6 +189,9 @@ internal sealed class GameDataDialog : Form
         sb.AppendLine($"呪文 {(it.SpellPower > 0 ? SpellName(it.SpellPower) : "なし")}  使ったあとの変化 {change}  特殊 {GameNames.ItemSpecial(it.Special)}");
         if (it.NameNote != null)
             sb.AppendLine(it.NameNote);
+        bool oldFormula = _doc.Game.Platform == "Apple II" && _doc.Game.Scenario == 1;
+        if (_scenario.Rewards.Count > 0)
+            sb.Append(EncounterInfo.ItemSourcesText(_scenario, it.Index, oldFormula));
         return sb.ToString();
     }
 
@@ -192,6 +201,69 @@ internal sealed class GameDataDialog : Form
         0 => "0(店に並ばない)",
         _ => stock.ToString(),
     };
+
+    // ---- 迷宮 ----
+
+    private TabPage MazePage()
+    {
+        var view = new MazeView { Margin = new Padding(8) };
+        var levels = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 100 };
+        foreach (var l in _scenario.MazeLevels)
+            levels.Items.Add($"地下 {l.Level} 階");
+        var legend = new Label
+        {
+            AutoSize = true,
+            Margin = new Padding(12, 6, 0, 0),
+            Text = "黒線 = 壁、青 = 扉、赤の破線 = 隠し扉、薄黄 = 玄室、灰 = 暗闇、茶 = 岩(入ると死ぬ)。" +
+                   "階 = 階段、穴 = 落とし穴、落 = シュート、回 = 回転床、移 = テレポート、痛 = OUCH、昇 = エレベーター、魔 = 呪文が効かない、文 = メッセージ、戦 = 決まった戦闘",
+        };
+        var square = new Label { AutoSize = true, MaximumSize = new Size(view.Width, 0), Margin = new Padding(8, 4, 0, 4), Font = new Font("BIZ UDゴシック", 10f), Text = " " };
+        var list = NewDetail();
+
+        // メッセージの言語(日本語の KRN があれば漢字・かな)
+        var languages = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 80, Margin = new Padding(12, 3, 0, 0) };
+        foreach (var language in _doc.MazeMessages?.Languages ?? [MazeMessages.English])
+            languages.Items.Add(language);
+        languages.SelectedIndex = Math.Max(0, languages.Items.IndexOf(_doc.MessageLanguage)); // 前に選んだ言語
+        string Language() => (string)languages.SelectedItem!;
+
+        void ShowLevel()
+        {
+            var level = _scenario.MazeLevels[levels.SelectedIndex];
+            view.Level = level;
+            list.Text = MazeInfo.LevelText(_scenario, level, _doc.MazeMessages, Language());
+        }
+        levels.SelectedIndexChanged += (_, _) => ShowLevel();
+        languages.SelectedIndexChanged += (_, _) =>
+        {
+            _doc.MessageLanguage = Language(); // 画面を開き直しても同じ言語にする
+            ShowLevel();
+        };
+        view.HoverChanged += h =>
+            square.Text = h is (int x, int y) && view.Level is { } lv
+                ? MazeInfo.SquareText(_scenario, lv, x, y, _doc.MazeMessages, Language())
+                : " ";
+        levels.SelectedIndex = 0;
+
+        var top = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
+        top.Controls.Add(levels);
+        top.Controls.Add(new Label { Text = "メッセージ", AutoSize = true, Margin = new Padding(12, 6, 0, 0) });
+        top.Controls.Add(languages);
+        top.Controls.Add(legend);
+        var left = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Dock = DockStyle.Fill };
+        left.Controls.Add(view);
+        left.Controls.Add(square);
+        var body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+        body.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        body.Controls.Add(left, 0, 0);
+        body.Controls.Add(list, 1, 0);
+
+        var page = new TabPage("迷宮");
+        page.Controls.Add(body);
+        page.Controls.Add(top);
+        return page;
+    }
 
     // ---- モンスター ----
 

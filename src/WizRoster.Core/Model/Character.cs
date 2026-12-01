@@ -51,10 +51,11 @@ public sealed class Character
     /// <summary>名前が空なら空きスロット。</summary>
     public bool IsEmpty => Raw[OffName] == 0;
 
+    /// <summary>名前(STRING[15])。シフト JIS として読み書きする(英数字は ASCII と同じ。PC-98 版は漢字の名前を付けられる)。</summary>
     public string Name
     {
-        get => WizBytes.PascalString(Raw, OffName, 15);
-        set => WizBytes.SetPascalString(Raw, OffName, 15, value);
+        get => WizBytes.PascalStringShiftJis(Raw, OffName, 15);
+        set => WizBytes.SetPascalStringShiftJis(Raw, OffName, 15, value);
     }
 
     public string Password

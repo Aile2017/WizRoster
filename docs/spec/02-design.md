@@ -19,11 +19,15 @@
 | | `D88Disk`、`D88Image` | D88 の解析と、ディスク 1 枚のブロックの読み書き |
 | | `ImageLoader` | 形式を判別し、`SCENARIO.DATA` を含むボリュームの候補を返す |
 | `Ucsd` | `UcsdDirectory` | ディレクトリ(ブロック 2〜5) |
-| `Krn` | `KrnMessageFile` | `ASCII.KRN` の索引と復号、略記の展開 |
+| `Krn` | `KrnMessageFile` | `ASCII.KRN` の索引と復号、略記の展開。`KANJI.KRN`・`KANA.KRN`(シフト JIS)も同じ形式で読む |
 | `Scenario` | `ScenarioFile` | 目次、レコードの位置、アイテム・呪文名・経験値の表・名前の読み込み、キャラクタの読み書き |
 | | `NameTables` | 種族・職業・状態・属性の名前(`ASCII.KRN` → 目次 → 既定) |
+| | `EncounterInfo` | モンスターの出現する階と宝、アイテムの入手先の説明 |
+| | `MazeInfo` | 迷宮のマスの説明(特殊なマスの種類、メッセージの種類) |
+| | `MazeMessages` | 迷宮のメッセージ(`SCENARIO.MESGS`、`ASCII.KRN`・`KANJI.KRN`・`KANA.KRN`) |
 | `Model` | `Character` | 208 バイトのレコード。値は `Raw` に直接読み書きする(不明な項目もそのまま残る) |
 | | `ItemDef`、`SpellDef` | アイテム・呪文の定義 |
+| | `MonsterDef`、`RewardDef`、`MazeLevel` | モンスター、宝の表、迷宮の 1 階(壁・玄室・特殊なマス・出現の範囲) |
 | | `ExperienceTable` | 経験値の表 |
 | | `CharacterRules` | 警告の判定 |
 | | `ValueRanges` | 入力の範囲(画面・JSON・警告で共通) |
@@ -33,7 +37,8 @@
 | | `GameInfo` | 機種とシナリオの判別 |
 
 画面(WizRoster): `MainForm`(メニュー・タブ・ステータスバー)、`CharacterEditor`(1 人分の編集。20 個のタブで 1 つを使い回す)、
-`ItemListEditor`(持ち物の一覧表)、`SlotPickerDialog`、`UiHelpers`。
+`ItemListEditor`(持ち物の一覧表)、`GameDataDialog`(アイテム・モンスター・迷宮のタブ)、`MazeView`(迷宮の地図)、
+`BoltacStockDialog`、`SlotPickerDialog`、`UiHelpers`。
 
 ## 3. 開くときの流れ
 

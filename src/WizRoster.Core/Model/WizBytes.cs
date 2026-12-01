@@ -23,6 +23,43 @@ public static class WizBytes
         return Encoding.Latin1.GetString(b.Slice(offset + 1, len));
     }
 
+    /// <summary>シフト JIS(PC-98 版などの名前。英数字は ASCII と同じ)。</summary>
+    public static Encoding ShiftJis
+    {
+        get
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            return Encoding.GetEncoding(932, EncoderFallback.ExceptionFallback, DecoderFallback.ReplacementFallback);
+        }
+    }
+
+    /// <summary>STRING[n] をシフト JIS として読む(キャラクタの名前。PC-98 版はゲームで漢字の名前を付けられる)。</summary>
+    public static string PascalStringShiftJis(ReadOnlySpan<byte> b, int offset, int maxLength)
+    {
+        int len = Math.Min(b[offset], maxLength);
+        return ShiftJis.GetString(b.Slice(offset + 1, len));
+    }
+
+    /// <summary>STRING[n] をシフト JIS で書く。n はバイト数(漢字は 2 バイト)。残りは 0 で埋める。</summary>
+    public static void SetPascalStringShiftJis(Span<byte> b, int offset, int maxLength, string value)
+    {
+        byte[] bytes;
+        try
+        {
+            bytes = ShiftJis.GetBytes(value);
+        }
+        catch (EncoderFallbackException)
+        {
+            throw new ArgumentException("シフト JIS で書けない文字があります。", nameof(value));
+        }
+        if (bytes.Length > maxLength)
+            throw new ArgumentException($"{maxLength} バイトまでです(漢字は 2 バイト)。", nameof(value));
+        var area = b.Slice(offset, maxLength + 1);
+        area.Clear();
+        area[0] = (byte)bytes.Length;
+        bytes.CopyTo(area[1..]);
+    }
+
     /// <summary>STRING[n] を書く。残りは 0 で埋める。</summary>
     public static void SetPascalString(Span<byte> b, int offset, int maxLength, string value)
     {

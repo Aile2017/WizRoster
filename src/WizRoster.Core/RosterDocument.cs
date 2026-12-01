@@ -46,6 +46,12 @@ public sealed class RosterDocument
     /// <summary>モンスターの絵(読める形式のときだけ)。</summary>
     public MonsterPictures? MonsterPictures { get; }
 
+    /// <summary>迷宮のメッセージ(読めるときだけ)。</summary>
+    public MazeMessages? MazeMessages { get; private init; }
+
+    /// <summary>迷宮のメッセージを出す言語(<see cref="MazeMessages.Languages"/> のどれか)。迷宮タブで選ぶ。</summary>
+    public string MessageLanguage { get; set; } = MazeMessages.English;
+
     /// <summary>機種とシナリオ。</summary>
     public GameInfo Game { get; }
 
@@ -102,7 +108,10 @@ public sealed class RosterDocument
         var game = GameInfo.Identify(chosen.Opened.Directory, chosen.Scenario);
         return new RosterDocument(path, chosen.Opened.Image, chosen.Scenario, chosen.Opened.Directory.VolumeName,
             chosen.Characters, disks, game,
-            MonsterPictures.Load(chosen.Opened.Directory, chosen.Opened.Image, chosen.Scenario, game));
+            MonsterPictures.Load(chosen.Opened.Directory, chosen.Opened.Image, chosen.Scenario, game))
+        {
+            MazeMessages = MazeMessages.Load(chosen.Opened.Directory, chosen.Opened.Image, LoadMessages(chosen.Opened)),
+        };
     }
 
     /// <summary>同じボリュームの ASCII.KRN(アスキー移植版のメッセージファイル)。なければ null。</summary>

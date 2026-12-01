@@ -89,6 +89,78 @@ public static class EncounterInfo
         return sb.ToString();
     }
 
+    /// <summary>宝の表 r で、1 回の戦闘でアイテム item が出る確率(行ごとの 乱数 mod 100 ≤ PERCENT と、範囲の中の確率)。</summary>
+    public static double ItemChance(ScenarioFile s, RewardDef r, int item, bool oldFormula) =>
+        r.Entries.Where(e => e.IsItem).Sum(e =>
+            Math.Clamp((e.Percent + 1) / 100.0, 0, 1) * e.ItemChances(s.Items.Count, oldFormula).FirstOrDefault(x => x.Item == item).Chance);
+
+    /// <summary>アイテムの入手先(宝の表ごとの戦闘と、迷宮のマス)の説明(複数行)。</summary>
+    public static string ItemSourcesText(ScenarioFile s, int item, bool oldFormula)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("入手できる戦闘(先頭のモンスターの宝。確率は 1 回の戦闘に勝ったとき)");
+        bool any = false;
+        foreach (var r in s.Rewards)
+        {
+            double chance = ItemChance(s, r, item, oldFormula);
+            if (chance <= 0)
+                continue;
+            any = true;
+            sb.AppendLine($"    宝の表 {r.Index}{(r.HasChest ? "(宝箱)" : "")}: 1 回の戦闘で {Percent(chance)}");
+            AppendMonsters(sb, "玄室", s.Monsters.Where(m => m.Reward2 == r.Index), s);
+            AppendMonsters(sb, "うろつき", s.Monsters.Where(m => m.Reward1 == r.Index), s);
+        }
+        if (!any)
+            sb.AppendLine("    なし(戦闘では手に入らない)");
+
+        var squares = ItemSquares(s, item).ToList();
+        if (squares.Count > 0)
+        {
+            sb.AppendLine("入手できるマス");
+            foreach (var (level, x, y, how) in squares)
+                sb.AppendLine($"    {level}階 ({x}, {y}): {how}");
+        }
+        return sb.ToString();
+    }
+
+    private static void AppendMonsters(StringBuilder sb, string label, IEnumerable<MonsterDef> monsters, ScenarioFile s)
+    {
+        var list = monsters.Select(m =>
+        {
+            string levels = LevelsText(s, m.Index);
+            return levels.Length == 0 ? m.Name : $"{m.Name}({levels})";
+        }).ToList();
+        if (list.Count > 0)
+            sb.AppendLine($"        {label}: {string.Join("、", list)}");
+    }
+
+    /// <summary>アイテムが手に入る迷宮のマス(メッセージのマスの種類 2「手に入れる」と 4「調べる」)。</summary>
+    public static IEnumerable<(int Level, int X, int Y, string How)> ItemSquares(ScenarioFile s, int item)
+    {
+        foreach (var level in s.MazeLevels)
+        {
+            for (int x = 0; x < MazeLevel.Size; x++)
+            {
+                for (int y = 0; y < MazeLevel.Size; y++)
+                {
+                    int k = level.SpecialAt(x, y);
+                    if (k == 0 || level.SquareType(k) != 11)
+                        continue;
+                    int a0 = level.Aux0(k), a2 = level.Aux2(k);
+                    string? how = a2 switch
+                    {
+                        2 when a0 == item => "手に入れる",
+                        4 when a0 <= -1000 && -a0 - 1000 == item => "調べると手に入る(何度でも)",
+                        4 when a0 is < 0 and > -1000 && -a0 == item => "調べると手に入る(1 回だけ)",
+                        _ => null,
+                    };
+                    if (how != null)
+                        yield return (level.Level, x, y, how);
+                }
+            }
+        }
+    }
+
     private static string ItemsText(ScenarioFile s, IReadOnlyList<(int Item, double Chance)> items)
     {
         string Name(int i) => s.FindItem(i) is { } it ? $"{i:D3} {it.Name}" : $"{i:D3}(ない番号)";
