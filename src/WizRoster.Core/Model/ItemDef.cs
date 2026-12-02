@@ -3,7 +3,7 @@ namespace WizRoster.Core.Model;
 /// <summary>
 /// アイテム表の 1 件(TOBJREC, 78 バイト)。
 /// </summary>
-public sealed class ItemDef
+public sealed record ItemDef
 {
     public const int RecordSize = 78;
 
@@ -80,6 +80,43 @@ public sealed class ItemDef
         CriticalHit = WizBytes.U16(b, 42) != 0,
         PurposedVs = WizBytes.U16(b, 44),
     };
+
+    /// <summary>
+    /// この定義の値のうち、current と違う項目だけを record(アイテム 1 件のバイト列)に書く。
+    /// 知らない項目のバイトや、同じ値のバイトは触らない。ボルタック商店の在庫(BoltacStock)は書かない(別の画面で編集する)。
+    /// 名前は名前付きのレコード(78 バイト)のときだけ書く。
+    /// </summary>
+    public void WriteChangesTo(Span<byte> record, bool hasNames, ItemDef current)
+    {
+        if (hasNames)
+        {
+            if (Name != current.Name)
+                WizBytes.SetPascalString(record, 0, 15, Name);
+            if (UnknownName != current.UnknownName)
+                WizBytes.SetPascalString(record, 16, 15, UnknownName);
+        }
+        var b = hasNames ? record[32..] : record;
+        if (Type != current.Type) WizBytes.SetU16(b, 0, Type);
+        if (Alignment != current.Alignment) WizBytes.SetU16(b, 2, Alignment);
+        if (Cursed != current.Cursed) WizBytes.SetU16(b, 4, Cursed ? 1 : 0);
+        if (Special != current.Special) WizBytes.SetU16(b, 6, Special);
+        if (ChangeTo != current.ChangeTo) WizBytes.SetU16(b, 8, ChangeTo);
+        if (ChangeChance != current.ChangeChance) WizBytes.SetU16(b, 10, ChangeChance);
+        if (Price != current.Price) WizBytes.SetWizLong(b, 12, Price);
+        if (SpellPower != current.SpellPower) WizBytes.SetU16(b, 20, SpellPower);
+        if (ClassUse != current.ClassUse) WizBytes.SetU16(b, 22, ClassUse);
+        if (HealPoints != current.HealPoints) WizBytes.SetU16(b, 24, HealPoints);
+        if (ProtectVs != current.ProtectVs) WizBytes.SetU16(b, 26, ProtectVs);
+        if (ResistVs != current.ResistVs) WizBytes.SetU16(b, 28, ResistVs);
+        if (ArmorMod != current.ArmorMod) WizBytes.SetU16(b, 30, ArmorMod);
+        if (HitMod != current.HitMod) WizBytes.SetU16(b, 32, HitMod);
+        if (DamageDice != current.DamageDice) WizBytes.SetU16(b, 34, DamageDice);
+        if (DamageSides != current.DamageSides) WizBytes.SetU16(b, 36, DamageSides);
+        if (DamageBonus != current.DamageBonus) WizBytes.SetU16(b, 38, DamageBonus);
+        if (ExtraSwings != current.ExtraSwings) WizBytes.SetU16(b, 40, ExtraSwings);
+        if (CriticalHit != current.CriticalHit) WizBytes.SetU16(b, 42, CriticalHit ? 1 : 0);
+        if (PurposedVs != current.PurposedVs) WizBytes.SetU16(b, 44, PurposedVs);
+    }
 
     /// <summary>装備できる職業の一覧。<paramref name="classNames"/> は職業の名前(ディスクにあるもの)。</summary>
     public string ClassUseText(IReadOnlyList<string> classNames)

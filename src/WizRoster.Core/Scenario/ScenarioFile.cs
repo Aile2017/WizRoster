@@ -68,8 +68,15 @@ public sealed class ScenarioFile
             ? ItemDef.RecordSizeWithoutNames
             : ItemDef.RecordSize;
 
-        Items = LoadItems(messages);
-        Monsters = LoadMonsters(messages);
+        bool hasNames = ItemRecordSize == ItemDef.RecordSize;
+        _items = new EditableRecords<ItemDef>(LoadItems(messages, out var itemRaw), itemRaw,
+            (i, raw, current) => hasNames ? ItemDef.Parse(i, raw) : ItemDef.ParseWithoutNames(i, raw, current.Name, current.UnknownName, current.NameNote),
+            (def, raw, current) => def.WriteChangesTo(raw, hasNames, current));
+        _monsters = new EditableRecords<MonsterDef>(LoadMonsters(messages, out var monsterRaw), monsterRaw,
+            (i, raw, current) => hasNames
+                ? MonsterDef.Parse(i, raw)
+                : MonsterDef.ParseWithoutNames(i, raw, current.UnknownName, current.UnknownNamePlural, current.Name, current.NamePlural),
+            (def, raw, current) => def.WriteChangesTo(raw, hasNames, current));
         MazeLevels = LoadRecords(Zone.Maze, MazeLevel.RecordSize, (i, r) => MazeLevel.Parse(i, r));
         Rewards = LoadRecords(Zone.Reward, RewardDef.RecordSize, (i, r) => RewardDef.Parse(i, r));
         (MageSpells, PriestSpells) = LoadSpells(messages);
@@ -106,10 +113,10 @@ public sealed class ScenarioFile
     public IReadOnlyList<int> RecordCounts { get; }
     public IReadOnlyList<int> BlockOffsets { get; }
 
-    public IReadOnlyList<ItemDef> Items { get; }
+    public IReadOnlyList<ItemDef> Items => _items.Defs;
 
     /// <summary>モンスターの表。読めなければ空。</summary>
-    public IReadOnlyList<MonsterDef> Monsters { get; }
+    public IReadOnlyList<MonsterDef> Monsters => _monsters.Defs;
     /// <summary>迷宮の各階(モンスターの出現に関わるところ)。Level は 1 から。</summary>
     public IReadOnlyList<MazeLevel> MazeLevels { get; }
     /// <summary>宝の表。モンスターの REWARD1・REWARD2 が番号。</summary>
@@ -146,6 +153,64 @@ public sealed class ScenarioFile
         int z = (int)zone;
         int perPage = RecordsPerPage[z];
         return BlockOffsets[z] * BlockImageExtensions.BlockSize + index / perPage * PageSize + index % perPage * recordSize;
+    }
+
+    // ---- アイテム・モンスターの編集 ----
+
+    /// <summary>アイテム index を def に変える(作業コピーだけ。<see cref="WriteRecordEdits"/> でイメージに書く)。</summary>
+    public void SetItem(int index, ItemDef def) => _items.Set(index, def);
+
+    public void SetMonster(int index, MonsterDef def) => _monsters.Set(index, def);
+
+    public bool IsItemDirty(int index) => _items.IsDirty(index);
+
+    public bool IsMonsterDirty(int index) => _monsters.IsDirty(index);
+
+    /// <summary>アイテム・モンスターに、まだ書いていない変更があるか。</summary>
+    public bool HasRecordEdits => _items.AnyDirty || _monsters.AnyDirty;
+
+    public void RevertItem(int index) => _items.Revert(index);
+
+    public void RevertMonster(int index) => _monsters.Revert(index);
+
+    public void RevertAllRecords()
+    {
+        _items.RevertAll();
+        _monsters.RevertAll();
+    }
+
+    /// <summary>名前がレコードの中にある版か(ない版の名前は ASCII.KRN にあり、編集できない)。</summary>
+    public bool RecordsHaveNames => ItemRecordSize == ItemDef.RecordSize;
+
+    private int MonsterRecordSize => RecordsHaveNames ? MonsterDef.RecordSize : MonsterDef.RecordSizeWithoutNames;
+
+    /// <summary>まだ書いていない変更(別のディスクに写すとき用)。</summary>
+    public IReadOnlyList<RecordPatch> RecordPatches() =>
+        [.. _items.Patches().Select(p => new RecordPatch(Zone.Item, p.Index, p.Offset, p.Data)),
+         .. _monsters.Patches().Select(p => new RecordPatch(Zone.Enemy, p.Index, p.Offset, p.Data))];
+
+    /// <summary>変更を作業コピーに当てる(同じシナリオの別のディスクへ写すとき)。</summary>
+    public void ApplyRecordPatches(IEnumerable<RecordPatch> patches)
+    {
+        foreach (var p in patches)
+        {
+            if (p.Zone == Zone.Item && p.Index < Items.Count)
+                _items.Apply(p.Index, p.Offset, p.Data);
+            else if (p.Zone == Zone.Enemy && p.Index < Monsters.Count)
+                _monsters.Apply(p.Index, p.Offset, p.Data);
+        }
+    }
+
+    /// <summary>変えたレコードの変えたバイトだけをイメージに書く。</summary>
+    public void WriteRecordEdits()
+    {
+        foreach (var p in RecordPatches())
+        {
+            int size = p.Zone == Zone.Item ? ItemRecordSize : MonsterRecordSize;
+            Write(RecordOffset(p.Zone, p.Index, size) + p.Offset, p.Data);
+        }
+        _items.MarkSaved();
+        _monsters.MarkSaved();
     }
 
     public Character ReadCharacter(int slot)
@@ -199,8 +264,13 @@ public sealed class ScenarioFile
         _image.WriteBytes(_startBlock, offset, data);
     }
 
-    private List<ItemDef> LoadItems(KrnMessageFile? messages)
+    private readonly EditableRecords<ItemDef> _items;
+    private readonly EditableRecords<MonsterDef> _monsters;
+
+    private List<ItemDef> LoadItems(KrnMessageFile? messages, out List<byte[]> rawRecords)
     {
+        rawRecords = [];
+        var rawList = rawRecords;
         bool hasNames = ItemRecordSize == ItemDef.RecordSize;
         if (!hasNames)
             ItemNameSource = messages != null ? KrnMessageFile.FileName : "(名前なし)";
@@ -213,6 +283,7 @@ public sealed class ScenarioFile
             if (offset + ItemRecordSize > ByteLength)
                 break;
             byte[] r = Read(offset, ItemRecordSize);
+            rawList.Add(r);
             if (hasNames)
             {
                 items.Add(ItemDef.Parse(i, r));
@@ -261,8 +332,10 @@ public sealed class ScenarioFile
     /// <summary>
     /// モンスターの表(区分 ZENEMY)。名前のない版(アイテムが 46 バイトの版)は 94 バイトで、名前は ASCII.KRN の 13000 + 4n から。
     /// </summary>
-    private List<MonsterDef> LoadMonsters(KrnMessageFile? messages)
+    private List<MonsterDef> LoadMonsters(KrnMessageFile? messages, out List<byte[]> rawRecords)
     {
+        rawRecords = [];
+        var rawList = rawRecords;
         bool hasNames = ItemRecordSize == ItemDef.RecordSize;
         int size = hasNames ? MonsterDef.RecordSize : MonsterDef.RecordSizeWithoutNames;
         int z = (int)Zone.Enemy;
@@ -276,6 +349,7 @@ public sealed class ScenarioFile
             if (offset + size > ByteLength)
                 break;
             byte[] r = Read(offset, size);
+            rawList.Add(r);
             if (hasNames)
             {
                 monsters.Add(MonsterDef.Parse(i, r));

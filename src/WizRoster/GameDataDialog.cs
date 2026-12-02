@@ -6,8 +6,9 @@ using WizRoster.Core.Scenario;
 namespace WizRoster;
 
 /// <summary>
-/// ディスクから読んだアイテム表・モンスター表を一覧で見る画面(読み取り専用)。
-/// 列の見出しで並べ替えができ、行を選ぶと下にすべての項目を出す。
+/// ディスクから読んだアイテム表・モンスター表・迷宮を見る画面。
+/// 列の見出しで並べ替えができ、行を選ぶと下に「編集」(フォーム)と「説明」を出す。
+/// アイテム・モンスターは編集でき、保存はメイン画面の保存で行う(迷宮は読み取り専用)。
 /// </summary>
 internal sealed class GameDataDialog : Form
 {
@@ -20,6 +21,8 @@ internal sealed class GameDataDialog : Form
     private readonly DataGridView _monsterGrid = NewGrid();
     private readonly TextBox _itemDetail = NewDetail();
     private readonly TextBox _monsterDetail = NewDetail();
+    private readonly ItemEditPanel _itemEdit;
+    private readonly MonsterEditPanel _monsterEdit;
     private readonly PictureBox _monsterPicture = new()
     {
         Size = new Size(PictureWidth, PictureHeight),
@@ -43,17 +46,46 @@ internal sealed class GameDataDialog : Form
         Size = new Size(1200, 800);
         MinimumSize = new Size(700, 450);
 
+        _itemEdit = new ItemEditPanel(_scenario);
+        _monsterEdit = new MonsterEditPanel(_scenario, pic => _doc.MonsterPictures?.Get(pic) != null || _doc.MonsterPictures == null);
         BuildItemGrid();
         BuildMonsterGrid();
-        _itemGrid.SelectionChanged += (_, _) => _itemDetail.Text = SelectedIndex(_itemGrid) is int i ? ItemText(_scenario.Items[i]) : "";
+        _itemGrid.SelectionChanged += (_, _) => ShowItem(SelectedIndex(_itemGrid));
         _monsterGrid.SelectionChanged += (_, _) => ShowMonster(SelectedIndex(_monsterGrid));
 
-        _tabs.TabPages.Add(MakePage($"アイテム({_scenario.Items.Count})", _itemGrid, _itemDetail));
+        _itemEdit.Commit = def =>
+        {
+            _scenario.SetItem(def.Index, def);
+            return _scenario.Items[def.Index];
+        };
+        _itemEdit.Edited += def =>
+        {
+            UpdateItemRow(def.Index);
+            _itemDetail.Text = ItemText(def);
+            RecordsEdited?.Invoke();
+        };
+        _monsterEdit.Commit = def =>
+        {
+            _scenario.SetMonster(def.Index, def);
+            return _scenario.Monsters[def.Index];
+        };
+        _monsterEdit.Edited += def =>
+        {
+            UpdateMonsterRow(def.Index);
+            ShowMonsterText(def);
+            RecordsEdited?.Invoke();
+        };
+
+        _tabs.TabPages.Add(MakePage($"アイテム({_scenario.Items.Count})", _itemGrid,
+            EditTabs(_itemEdit, _itemDetail, () => SelectedIndex(_itemGrid), RevertItem)));
         _tabs.TabPages.Add(MakePage($"モンスター({_scenario.Monsters.Count})", _monsterGrid, MonsterBottom()));
         if (_scenario.MazeLevels.Count > 0)
             _tabs.TabPages.Add(MazePage());
         Controls.Add(_tabs);
     }
+
+    /// <summary>アイテム・モンスターを編集または取り消したとき(メイン画面の変更の印・名前の表示を更新するため)。</summary>
+    public event Action? RecordsEdited;
 
     public void ShowPage(Page page)
     {
@@ -99,12 +131,44 @@ internal sealed class GameDataDialog : Form
             // 下の詳細欄は絵が収まる高さ(ウィンドウを開いた最初だけ合わせる)
             if (split.Tag == null && split.Height > 400)
             {
-                split.SplitterDistance = split.Height - (PictureHeight + 30);
+                split.SplitterDistance = split.Height - Math.Max(PictureHeight + 30, 380);
                 split.Tag = true;
             }
         };
         return page;
     }
+
+    private static readonly Color EditedRowColor = Color.FromArgb(255, 243, 205);
+
+    /// <summary>下の欄: 「編集」(フォームと元に戻すボタン)と「説明」の 2 つのタブ。</summary>
+    private Control EditTabs<T>(RecordEditPanel<T> form, Control detail, Func<int?> selected, Action<int?, bool> revert) where T : class
+    {
+        var revertOne = new Button { Text = "このレコードを元に戻す", AutoSize = true };
+        var revertAll = new Button { Text = "すべて元に戻す", AutoSize = true };
+        var note = new Label
+        {
+            AutoSize = true,
+            ForeColor = SystemColors.GrayText,
+            Margin = new Padding(12, 7, 0, 0),
+            Text = "変更はメイン画面の保存でディスクに書きます(保存前のバックアップあり)。",
+        };
+        revertOne.Click += (_, _) => revert(selected(), false);
+        revertAll.Click += (_, _) => revert(selected(), true);
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.LeftToRight };
+        buttons.Controls.AddRange([revertOne, revertAll, note]);
+
+        var editPage = new TabPage("編集");
+        editPage.Controls.Add(form);
+        editPage.Controls.Add(buttons);
+        var detailPage = new TabPage("説明");
+        detailPage.Controls.Add(detail);
+        var tabs = new TabControl { Dock = DockStyle.Fill };
+        tabs.TabPages.AddRange([editPage, detailPage]);
+        return tabs;
+    }
+
+    private static DataGridViewRow? RowOf(DataGridView grid, int index) =>
+        grid.Rows.Cast<DataGridViewRow>().FirstOrDefault(r => r.Tag is int i && i == index);
 
     private static void AddColumn(DataGridView grid, string header, Type type, bool right = false)
     {
@@ -145,23 +209,68 @@ internal sealed class GameDataDialog : Form
 
         foreach (var it in _scenario.Items)
         {
-            int row = g.Rows.Add(
-                it.Index, it.Name, it.UnknownName,
-                GameNames.Lookup(GameNames.ItemTypes, it.Type),
-                AlignmentName(it.Alignment),
-                it.Cursed ? "呪い" : "",
-                it.Price,
-                it.Index < _doc.BoltacStock.Length ? _doc.BoltacStock[it.Index] : it.BoltacStock,
-                it.ArmorMod, it.HitMod,
-                it.DamageDice > 0 ? new Dice(it.DamageDice, it.DamageSides, it.DamageBonus).ToString() : "",
-                it.ExtraSwings,
-                it.CriticalHit ? "あり" : "",
-                SpellName(it.SpellPower),
-                it.Special > 0 ? GameNames.ItemSpecial(it.Special) : "",
-                it.ClassUseText(_scenario.Names.Classes));
+            int row = g.Rows.Add(ItemRow(it));
             g.Rows[row].Tag = it.Index;
+            g.Rows[row].DefaultCellStyle.BackColor = _scenario.IsItemDirty(it.Index) ? EditedRowColor : SystemColors.Window;
         }
         g.Columns[8].ToolTipText = "装備すると AC がこの値だけ下がる(良くなる)。";
+    }
+
+    private object[] ItemRow(ItemDef it) =>
+    [
+        it.Index, it.Name, it.UnknownName,
+        GameNames.Lookup(GameNames.ItemTypes, it.Type),
+        AlignmentName(it.Alignment),
+        it.Cursed ? "呪い" : "",
+        it.Price,
+        it.Index < _doc.BoltacStock.Length ? _doc.BoltacStock[it.Index] : it.BoltacStock,
+        it.ArmorMod, it.HitMod,
+        it.DamageDice > 0 ? new Dice(it.DamageDice, it.DamageSides, it.DamageBonus).ToString() : "",
+        it.ExtraSwings,
+        it.CriticalHit ? "あり" : "",
+        SpellName(it.SpellPower),
+        it.Special > 0 ? GameNames.ItemSpecial(it.Special) : "",
+        it.ClassUseText(_scenario.Names.Classes),
+    ];
+
+    private void UpdateItemRow(int index)
+    {
+        if (RowOf(_itemGrid, index) is not { } row)
+            return;
+        row.SetValues(ItemRow(_scenario.Items[index]));
+        row.DefaultCellStyle.BackColor = _scenario.IsItemDirty(index) ? EditedRowColor : SystemColors.Window;
+    }
+
+    private void ShowItem(int? index)
+    {
+        var item = index is int i ? _scenario.Items[i] : null;
+        _itemDetail.Text = item == null ? "" : ItemText(item);
+        _itemEdit.Load(item);
+    }
+
+    private void RevertItem(int? index, bool all)
+    {
+        if (all)
+        {
+            _scenario.RevertAllRecords();
+            RefreshAllRows();
+        }
+        else if (index is int i)
+        {
+            _scenario.RevertItem(i);
+            UpdateItemRow(i);
+        }
+        ShowItem(SelectedIndex(_itemGrid));
+        ShowMonster(SelectedIndex(_monsterGrid));
+        RecordsEdited?.Invoke();
+    }
+
+    private void RefreshAllRows()
+    {
+        foreach (var it in _scenario.Items)
+            UpdateItemRow(it.Index);
+        foreach (var m in _scenario.Monsters)
+            UpdateMonsterRow(m.Index);
     }
 
     private string AlignmentName(int value) => value == 0 ? "" : _scenario.Names.Alignment(value);
@@ -294,19 +403,49 @@ internal sealed class GameDataDialog : Form
 
         foreach (var m in _scenario.Monsters)
         {
-            int row = g.Rows.Add(
-                m.Index, m.Name, m.UnknownName,
-                GameNames.Lookup(GameNames.MonsterClasses, m.Class),
-                m.HitPoints.Count, m.HitPoints.ToString(), m.ArmorClass, m.GroupSize.ToString(),
-                EncounterInfo.LevelsText(_scenario, m.Index),
-                AttackText(m),
-                m.MageSpellLevel, m.PriestSpellLevel,
-                m.Breath == 0 ? "" : GameNames.Lookup(GameNames.Breaths, m.Breath),
-                m.SpellResistance, m.LevelDrain,
-                m.SpecialBits == 0 ? "" : GameNames.BitNames(m.SpecialBits, GameNames.MonsterSpecials),
-                m.Picture);
+            int row = g.Rows.Add(MonsterRow(m));
             g.Rows[row].Tag = m.Index;
+            g.Rows[row].DefaultCellStyle.BackColor = _scenario.IsMonsterDirty(m.Index) ? EditedRowColor : SystemColors.Window;
         }
+    }
+
+    private object[] MonsterRow(MonsterDef m) =>
+    [
+        m.Index, m.Name, m.UnknownName,
+        GameNames.Lookup(GameNames.MonsterClasses, m.Class),
+        m.HitPoints.Count, m.HitPoints.ToString(), m.ArmorClass, m.GroupSize.ToString(),
+        EncounterInfo.LevelsText(_scenario, m.Index),
+        AttackText(m),
+        m.MageSpellLevel, m.PriestSpellLevel,
+        m.Breath == 0 ? "" : GameNames.Lookup(GameNames.Breaths, m.Breath),
+        m.SpellResistance, m.LevelDrain,
+        m.SpecialBits == 0 ? "" : GameNames.BitNames(m.SpecialBits, GameNames.MonsterSpecials),
+        m.Picture,
+    ];
+
+    private void UpdateMonsterRow(int index)
+    {
+        if (RowOf(_monsterGrid, index) is not { } row)
+            return;
+        row.SetValues(MonsterRow(_scenario.Monsters[index]));
+        row.DefaultCellStyle.BackColor = _scenario.IsMonsterDirty(index) ? EditedRowColor : SystemColors.Window;
+    }
+
+    private void RevertMonster(int? index, bool all)
+    {
+        if (all)
+        {
+            _scenario.RevertAllRecords();
+            RefreshAllRows();
+        }
+        else if (index is int i)
+        {
+            _scenario.RevertMonster(i);
+            UpdateMonsterRow(i);
+        }
+        ShowItem(SelectedIndex(_itemGrid));
+        ShowMonster(SelectedIndex(_monsterGrid));
+        RecordsEdited?.Invoke();
     }
 
     private Control MonsterBottom()
@@ -317,23 +456,37 @@ internal sealed class GameDataDialog : Form
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        layout.Controls.Add(_monsterDetail, 0, 0);
+        // 絵は「編集」「説明」のどちらのタブでも右に見えるように、タブの外に置く
+        layout.Controls.Add(EditTabs(_monsterEdit, _monsterDetail, () => SelectedIndex(_monsterGrid), RevertMonster), 0, 0);
         layout.Controls.Add(right, 1, 0);
         return layout;
     }
 
     private void ShowMonster(int? index)
     {
+        if (index is not int i)
+        {
+            ShowMonsterText(null);
+            _monsterEdit.Load(null);
+            return;
+        }
+        var m = _scenario.Monsters[i];
+        ShowMonsterText(m);
+        _monsterEdit.Load(m);
+    }
+
+    /// <summary>モンスターの説明と絵を更新する。</summary>
+    private void ShowMonsterText(MonsterDef? m)
+    {
         var old = _monsterPicture.Image;
         _monsterPicture.Image = null;
         old?.Dispose();
-        if (index is not int i)
+        if (m == null)
         {
             _monsterDetail.Text = "";
             _pictureNote.Text = "";
             return;
         }
-        var m = _scenario.Monsters[i];
         _monsterDetail.Text = MonsterText(m);
         if (_doc.MonsterPictures is not { } pictures)
         {

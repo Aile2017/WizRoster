@@ -21,6 +21,7 @@
 | `Ucsd` | `UcsdDirectory` | ディレクトリ(ブロック 2〜5) |
 | `Krn` | `KrnMessageFile` | `ASCII.KRN` の索引と復号、略記の展開。`KANJI.KRN`・`KANA.KRN`(シフト JIS)も同じ形式で読む |
 | `Scenario` | `ScenarioFile` | 目次、レコードの位置、アイテム・呪文名・経験値の表・名前の読み込み、キャラクタの読み書き |
+| | `EditableRecords<T>` | アイテム表・モンスター表の編集用の作業コピー。変えた項目のバイトだけを書き、保存では保存時と違うバイトだけをイメージに書く(`ScenarioFile.SetItem`・`SetMonster`・`WriteRecordEdits`) |
 | | `NameTables` | 種族・職業・状態・属性の名前(`ASCII.KRN` → 目次 → 既定) |
 | | `EncounterInfo` | モンスターの出現する階と宝、アイテムの入手先の説明 |
 | | `MazeInfo` | 迷宮のマスの説明(特殊なマスの種類、メッセージの種類) |
@@ -38,7 +39,7 @@
 
 画面(WizRoster): `MainForm`(メニュー・タブ・ステータスバー)、`CharacterEditor`(1 人分の編集。20 個のタブで 1 つを使い回す)、
 `ItemListEditor`(持ち物の一覧表)、`GameDataDialog`(アイテム・モンスター・迷宮のタブ)、`MazeView`(迷宮の地図)、
-`BoltacStockDialog`、`SlotPickerDialog`、`UiHelpers`。
+`RecordEditPanel<T>`・`ItemEditPanel`・`MonsterEditPanel`(アイテム・モンスター 1 件の編集フォーム)、`BoltacStockDialog`、`SlotPickerDialog`、`UiHelpers`。
 
 ## 3. 開くときの流れ
 

@@ -134,7 +134,10 @@ public sealed class RosterDocument
 
     public bool IsStockDirty => !BoltacStock.AsSpan().SequenceEqual(_savedStock);
 
-    public bool IsAnyDirty => IsStockDirty || Enumerable.Range(0, Characters.Length).Any(IsDirty);
+    /// <summary>アイテム表・モンスター表に、まだ保存していない変更があるか。</summary>
+    public bool IsScenarioDirty => Scenario.HasRecordEdits;
+
+    public bool IsAnyDirty => IsStockDirty || IsScenarioDirty || Enumerable.Range(0, Characters.Length).Any(IsDirty);
 
     /// <summary>スロットの編集を取り消して、最後に保存(または読み込み)した内容に戻す。</summary>
     public void Revert(int slot) => _saved[slot].Raw.CopyTo(Characters[slot].Raw, 0);
@@ -158,7 +161,8 @@ public sealed class RosterDocument
     /// </summary>
     /// <returns>作ったバックアップのパス(作らなかったときは null)。</returns>
     /// <exception cref="InvalidOperationException">書き込み禁止のディスクのとき。</exception>
-    public string? Save(string? path = null, bool backup = true)
+    /// <param name="allDisks">同じファイルの別のディスク(D88 のデュプリケイトとマスターなど)にも、アイテム・モンスターの変更を写す。書き込み禁止のディスクには写さない。</param>
+    public string? Save(string? path = null, bool backup = true, bool allDisks = false)
     {
         if (IsReadOnly)
             throw new InvalidOperationException(
@@ -171,6 +175,9 @@ public sealed class RosterDocument
             if (BoltacStock[i] != _savedStock[i])
                 Scenario.WriteBoltacStock(i, BoltacStock[i]);
         }
+
+        var recordPatches = Scenario.RecordPatches();
+        Scenario.WriteRecordEdits();
 
         string? backupPath = null;
         if (backup && File.Exists(path))
@@ -187,6 +194,21 @@ public sealed class RosterDocument
             Characters[i].Raw.CopyTo(_saved[i].Raw, 0);
         BoltacStock.CopyTo(_savedStock, 0);
         FilePath = path;
+
+        if (allDisks && recordPatches.Count > 0)
+            ApplyRecordPatchesToOtherDisks(path, recordPatches);
         return backupPath;
+    }
+
+    /// <summary>同じファイルの別のディスクに、アイテム・モンスターの変更を書く(書き込み禁止のディスクは除く)。</summary>
+    private void ApplyRecordPatchesToOtherDisks(string path, IReadOnlyList<RecordPatch> patches)
+    {
+        foreach (var disk in Disks.Where(d => d.Index != Image.DiskIndex && !d.IsWriteProtected))
+        {
+            var other = Open(path, disk.Index);
+            other.Scenario.ApplyRecordPatches(patches);
+            other.Scenario.WriteRecordEdits();
+            File.WriteAllBytes(path, other.Image.FileBytes);
+        }
     }
 }

@@ -274,9 +274,24 @@ internal sealed class MainForm : Form
             path = dlg.FileName;
         }
 
+        // アイテム・モンスターの変更は、同じファイルの別のディスクにも写せる(D88 のデュプリケイトとマスターなど)
+        bool allDisks = false;
+        var others = _doc.Disks.Where(d => d.Index != _doc!.Image.DiskIndex && !d.IsWriteProtected).ToList();
+        if (_doc.IsScenarioDirty && others.Count > 0)
+        {
+            var answer = MessageBox.Show(this,
+                "アイテム・モンスターの変更を、同じファイルの次のディスクにも書きますか?\n" +
+                string.Join("\n", others.Select(d => $"  ・{d.Label}")) +
+                "\n\n[はい] 同じ変更を書く  [いいえ] 開いているディスクだけ",
+                AppTitle, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            if (answer == DialogResult.Cancel)
+                return;
+            allDisks = answer == DialogResult.Yes;
+        }
+
         try
         {
-            string? backup = _doc.Save(path);
+            string? backup = _doc.Save(path, allDisks: allDisks);
             _statusPath.Text = _doc.FilePath;
             RefreshTitles();
             string msg = backup != null ? $"保存しました。元のファイルは次の名前で残しました。\n{backup}" : "保存しました。";
@@ -500,6 +515,17 @@ internal sealed class MainForm : Form
     }
 
     /// <summary>アイテム・モンスターの一覧(読み取り専用)。開いたまま編集を続けられる。</summary>
+    /// <summary>アイテム・モンスターを編集したとき: 変更の印を出し、キャラクタの画面のアイテム名などを更新する。</summary>
+    private void OnScenarioRecordsEdited()
+    {
+        if (_doc == null)
+            return;
+        _editor.SetScenario(_doc.Scenario);
+        _editor.Reload();
+        RefreshTitles();
+        UpdateCommandState();
+    }
+
     private void ShowGameData(GameDataDialog.Page page)
     {
         if (_doc == null)
@@ -507,6 +533,7 @@ internal sealed class MainForm : Form
         if (_gameData == null || _gameData.IsDisposed)
         {
             _gameData = new GameDataDialog(_doc) { Owner = this };
+            _gameData.RecordsEdited += OnScenarioRecordsEdited;
             _gameData.FormClosed += (_, _) => _gameData = null;
             _gameData.Show();
         }

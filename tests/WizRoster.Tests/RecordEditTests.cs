@@ -1,0 +1,169 @@
+using WizRoster.Core;
+using WizRoster.Core.Model;
+
+namespace WizRoster.Tests;
+
+/// <summary>アイテム・モンスターの編集と保存。手元の実イメージのコピーで確かめる(なければ何もせずに通す)。</summary>
+public class RecordEditTests
+{
+    private const string Pc98 = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
+    private const string PcDos = @"C:\usr\games\ROMS\DOS\dsk\WIZ1.DSK";
+
+    private static string? Copy(string path)
+    {
+        if (!File.Exists(path))
+            return null;
+        string temp = Path.Combine(Path.GetTempPath(), $"wizroster_{Guid.NewGuid():N}{Path.GetExtension(path)}");
+        File.Copy(path, temp);
+        File.SetAttributes(temp, FileAttributes.Normal); // 元が読み取り専用でも消せるように
+        return temp;
+    }
+
+    private static int DifferentBytes(string a, string b)
+    {
+        byte[] x = File.ReadAllBytes(a), y = File.ReadAllBytes(b);
+        Assert.Equal(x.Length, y.Length);
+        return Enumerable.Range(0, x.Length).Count(i => x[i] != y[i]);
+    }
+
+    [Fact]
+    public void EditItem_SavesOnlyTheChangedBytes()
+    {
+        string? temp = Copy(Pc98);
+        if (temp == null)
+            return;
+        try
+        {
+            var doc = RosterDocument.Open(temp);
+            var item = doc.Scenario.Items[86];
+            Assert.False(doc.IsAnyDirty);
+
+            doc.Scenario.SetItem(86, item with { Price = 12345, Name = "MURAMASA BLADE", DamageSides = 12, Cursed = true });
+            Assert.True(doc.Scenario.IsItemDirty(86));
+            Assert.True(doc.IsAnyDirty);
+            Assert.Equal(12345, doc.Scenario.Items[86].Price);
+
+            doc.Save(backup: false);
+            Assert.False(doc.IsAnyDirty);
+
+            var again = RosterDocument.Open(temp).Scenario.Items[86];
+            Assert.Equal((12345L, 12, true), (again.Price, again.DamageSides, again.Cursed));
+            Assert.Equal(item.ArmorMod, again.ArmorMod);
+            Assert.Equal(item.SpellPower, again.SpellPower);
+            // 価格(最大 6 バイト)・面数 2 バイト・呪い 2 バイトのうち、値が変わったバイトだけ
+            Assert.InRange(DifferentBytes(Pc98, temp), 1, 8);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
+    }
+
+    [Fact]
+    public void EditMonster_AttacksAndRewards()
+    {
+        string? temp = Copy(Pc98);
+        if (temp == null)
+            return;
+        try
+        {
+            var doc = RosterDocument.Open(temp);
+            var maelific = doc.Scenario.Monsters.First(m => m.Name == "MAELIFIC");
+            Assert.Equal(new Dice(1, 0, 1), maelific.Attacks[1]); // フリーズの原因の 1d0+1
+
+            var dice = maelific.AttackDice.ToArray();
+            dice[1] = new Dice(1, 4, 0);
+            doc.Scenario.SetMonster(maelific.Index, maelific with { AttackDice = dice, Reward2 = 17 });
+            doc.Save(backup: false);
+
+            var again = RosterDocument.Open(temp).Scenario.Monsters[maelific.Index];
+            Assert.Equal(new Dice(1, 4, 0), again.Attacks[1]);
+            Assert.Equal(17, again.Reward2);
+            Assert.Equal(maelific.HitPoints, again.HitPoints);
+            Assert.Equal(maelific.Name, again.Name);
+
+            // 攻撃を 3 回にすると、使うのは先頭の 3 つ(残りのダイスは元の値のまま)
+            doc = RosterDocument.Open(temp);
+            doc.Scenario.SetMonster(maelific.Index, again with { AttackCount = 3 });
+            Assert.Equal(3, doc.Scenario.Monsters[maelific.Index].Attacks.Count);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
+    }
+
+    [Fact]
+    public void Revert_RestoresTheSavedRecord()
+    {
+        string? temp = Copy(Pc98);
+        if (temp == null)
+            return;
+        try
+        {
+            var doc = RosterDocument.Open(temp);
+            var item = doc.Scenario.Items[1];
+            doc.Scenario.SetItem(1, item with { Price = 1 });
+            doc.Scenario.SetMonster(0, doc.Scenario.Monsters[0] with { ArmorClass = -5 });
+            Assert.True(doc.IsScenarioDirty);
+
+            doc.Scenario.RevertItem(1);
+            Assert.Equal(item.Price, doc.Scenario.Items[1].Price);
+            Assert.True(doc.IsScenarioDirty); // モンスターの変更が残っている
+            doc.Scenario.RevertAllRecords();
+            Assert.False(doc.IsAnyDirty);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
+    }
+
+    [Fact]
+    public void RecordsWithoutNames_KeepNamesFromKrn_AndDoNotWriteThem()
+    {
+        string? temp = Copy(PcDos);
+        if (temp == null)
+            return;
+        try
+        {
+            var doc = RosterDocument.Open(temp);
+            Assert.False(doc.Scenario.RecordsHaveNames);
+            var item = doc.Scenario.Items[86];
+            // 名前を変えても、名前のない版ではレコードに書かれない(変更なし)
+            doc.Scenario.SetItem(86, item with { Name = "OTHER" });
+            Assert.False(doc.Scenario.IsItemDirty(86));
+            doc.Scenario.SetItem(86, item with { Price = item.Price + 1 });
+            doc.Save(backup: false);
+            Assert.Equal(item.Price + 1, RosterDocument.Open(temp).Scenario.Items[86].Price);
+            Assert.Equal(item.Name, RosterDocument.Open(temp).Scenario.Items[86].Name);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
+    }
+
+    [Fact]
+    public void BoltacStockEdits_AreNotOverwrittenByRecordSave()
+    {
+        string? temp = Copy(Pc98);
+        if (temp == null)
+            return;
+        try
+        {
+            var doc = RosterDocument.Open(temp);
+            int before = doc.BoltacStock[1];
+            doc.BoltacStock[1] = before == 7 ? 8 : 7;
+            doc.Scenario.SetItem(1, doc.Scenario.Items[1] with { Price = 99 });
+            doc.Save(backup: false);
+            var again = RosterDocument.Open(temp);
+            Assert.Equal(before == 7 ? 8 : 7, again.BoltacStock[1]);
+            Assert.Equal(99, again.Scenario.Items[1].Price);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
+    }
+}
