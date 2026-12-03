@@ -60,6 +60,70 @@ public class RecordEditTests
     }
 
     [Fact]
+    public void EditReward_SavesOnlyTheChangedBytes()
+    {
+        string? temp = Copy(Pc98);
+        if (temp == null)
+            return;
+        try
+        {
+            var doc = RosterDocument.Open(temp);
+            var reward = doc.Scenario.Rewards.First(r => r.Entries.Any(e => e.IsItem));
+            int row = reward.Entries.ToList().FindIndex(e => e.IsItem);
+
+            // 同じ内容で置き換えても変更にならない
+            doc.Scenario.SetReward(reward.Index, reward with { Entries = reward.Entries.ToArray() });
+            Assert.False(doc.IsAnyDirty);
+
+            var entries = reward.Entries.ToArray();
+            entries[row] = entries[row] with { Percent = entries[row].Percent ^ 1 };
+            doc.Scenario.SetReward(reward.Index, reward with { Entries = entries, TrapBits = reward.TrapBits ^ 2 });
+            Assert.True(doc.Scenario.IsRewardDirty(reward.Index));
+            Assert.True(doc.IsAnyDirty);
+            doc.Save(backup: false);
+            Assert.False(doc.IsAnyDirty);
+
+            var again = RosterDocument.Open(temp).Scenario.Rewards[reward.Index];
+            Assert.Equal(entries, again.Entries);
+            Assert.Equal(reward.TrapBits ^ 2, again.TrapBits);
+            Assert.Equal(2, DifferentBytes(Pc98, temp));
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
+    }
+
+    [Fact]
+    public void EditReward_AddAndRemoveRows()
+    {
+        string? temp = Copy(Pc98);
+        if (temp == null)
+            return;
+        try
+        {
+            var doc = RosterDocument.Open(temp);
+            var reward = doc.Scenario.Rewards.First(r => r.Entries.Count is > 0 and < RewardDef.MaxEntries);
+            var added = new RewardEntry(50, true, 5, 1, 2, 3, 10, 0, 0);
+            doc.Scenario.SetReward(reward.Index, reward with { Entries = [.. reward.Entries, added] });
+            doc.Save(backup: false);
+
+            var again = RosterDocument.Open(temp);
+            var longer = again.Scenario.Rewards[reward.Index];
+            Assert.Equal(reward.Entries.Count + 1, longer.Entries.Count);
+            Assert.Equal(added, longer.Entries[^1]);
+
+            again.Scenario.SetReward(reward.Index, longer with { Entries = reward.Entries });
+            again.Save(backup: false);
+            Assert.Equal(reward.Entries, RosterDocument.Open(temp).Scenario.Rewards[reward.Index].Entries);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
+    }
+
+    [Fact]
     public void EditMonster_AttacksAndRewards()
     {
         string? temp = Copy(Pc98);

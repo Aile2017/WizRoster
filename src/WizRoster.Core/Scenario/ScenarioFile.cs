@@ -78,7 +78,16 @@ public sealed class ScenarioFile
                 : MonsterDef.ParseWithoutNames(i, raw, current.UnknownName, current.UnknownNamePlural, current.Name, current.NamePlural),
             (def, raw, current) => def.WriteChangesTo(raw, hasNames, current));
         MazeLevels = LoadRecords(Zone.Maze, MazeLevel.RecordSize, (i, r) => MazeLevel.Parse(i, r));
-        Rewards = LoadRecords(Zone.Reward, RewardDef.RecordSize, (i, r) => RewardDef.Parse(i, r));
+        var rewardRaw = new List<byte[]>();
+        var rewards = LoadRecords(Zone.Reward, RewardDef.RecordSize, (i, r) =>
+        {
+            var def = RewardDef.Parse(i, r);
+            rewardRaw.Add(r);
+            return def;
+        });
+        _rewards = new EditableRecords<RewardDef>(rewards, rewardRaw,
+            (i, raw, current) => RewardDef.Parse(i, raw),
+            (def, raw, current) => def.WriteChangesTo(raw, current));
         (MageSpells, PriestSpells) = LoadSpells(messages);
         Experience = LoadExperience();
         Names = NameTables.Load(toc, messages);
@@ -120,7 +129,7 @@ public sealed class ScenarioFile
     /// <summary>迷宮の各階(モンスターの出現に関わるところ)。Level は 1 から。</summary>
     public IReadOnlyList<MazeLevel> MazeLevels { get; }
     /// <summary>宝の表。モンスターの REWARD1・REWARD2 が番号。</summary>
-    public IReadOnlyList<RewardDef> Rewards { get; }
+    public IReadOnlyList<RewardDef> Rewards => _rewards.Defs;
     public IReadOnlyList<SpellDef> MageSpells { get; }
     public IReadOnlyList<SpellDef> PriestSpells { get; }
 
@@ -155,19 +164,25 @@ public sealed class ScenarioFile
         return BlockOffsets[z] * BlockImageExtensions.BlockSize + index / perPage * PageSize + index % perPage * recordSize;
     }
 
-    // ---- アイテム・モンスターの編集 ----
+    // ---- アイテム・モンスター・宝の表の編集 ----
 
     /// <summary>アイテム index を def に変える(作業コピーだけ。<see cref="WriteRecordEdits"/> でイメージに書く)。</summary>
     public void SetItem(int index, ItemDef def) => _items.Set(index, def);
 
     public void SetMonster(int index, MonsterDef def) => _monsters.Set(index, def);
 
+    public void SetReward(int index, RewardDef def) => _rewards.Set(index, def);
+
+    public bool IsRewardDirty(int index) => _rewards.IsDirty(index);
+
+    public void RevertReward(int index) => _rewards.Revert(index);
+
     public bool IsItemDirty(int index) => _items.IsDirty(index);
 
     public bool IsMonsterDirty(int index) => _monsters.IsDirty(index);
 
-    /// <summary>アイテム・モンスターに、まだ書いていない変更があるか。</summary>
-    public bool HasRecordEdits => _items.AnyDirty || _monsters.AnyDirty;
+    /// <summary>アイテム・モンスター・宝の表に、まだ書いていない変更があるか。</summary>
+    public bool HasRecordEdits => _items.AnyDirty || _monsters.AnyDirty || _rewards.AnyDirty;
 
     public void RevertItem(int index) => _items.Revert(index);
 
@@ -177,6 +192,7 @@ public sealed class ScenarioFile
     {
         _items.RevertAll();
         _monsters.RevertAll();
+        _rewards.RevertAll();
     }
 
     /// <summary>名前がレコードの中にある版か(ない版の名前は ASCII.KRN にあり、編集できない)。</summary>
@@ -187,7 +203,8 @@ public sealed class ScenarioFile
     /// <summary>まだ書いていない変更(別のディスクに写すとき用)。</summary>
     public IReadOnlyList<RecordPatch> RecordPatches() =>
         [.. _items.Patches().Select(p => new RecordPatch(Zone.Item, p.Index, p.Offset, p.Data)),
-         .. _monsters.Patches().Select(p => new RecordPatch(Zone.Enemy, p.Index, p.Offset, p.Data))];
+         .. _monsters.Patches().Select(p => new RecordPatch(Zone.Enemy, p.Index, p.Offset, p.Data)),
+         .. _rewards.Patches().Select(p => new RecordPatch(Zone.Reward, p.Index, p.Offset, p.Data))];
 
     /// <summary>変更を作業コピーに当てる(同じシナリオの別のディスクへ写すとき)。</summary>
     public void ApplyRecordPatches(IEnumerable<RecordPatch> patches)
@@ -198,6 +215,8 @@ public sealed class ScenarioFile
                 _items.Apply(p.Index, p.Offset, p.Data);
             else if (p.Zone == Zone.Enemy && p.Index < Monsters.Count)
                 _monsters.Apply(p.Index, p.Offset, p.Data);
+            else if (p.Zone == Zone.Reward && p.Index < Rewards.Count)
+                _rewards.Apply(p.Index, p.Offset, p.Data);
         }
     }
 
@@ -206,11 +225,17 @@ public sealed class ScenarioFile
     {
         foreach (var p in RecordPatches())
         {
-            int size = p.Zone == Zone.Item ? ItemRecordSize : MonsterRecordSize;
+            int size = p.Zone switch
+            {
+                Zone.Item => ItemRecordSize,
+                Zone.Reward => RewardDef.RecordSize,
+                _ => MonsterRecordSize,
+            };
             Write(RecordOffset(p.Zone, p.Index, size) + p.Offset, p.Data);
         }
         _items.MarkSaved();
         _monsters.MarkSaved();
+        _rewards.MarkSaved();
     }
 
     public Character ReadCharacter(int slot)
@@ -266,6 +291,7 @@ public sealed class ScenarioFile
 
     private readonly EditableRecords<ItemDef> _items;
     private readonly EditableRecords<MonsterDef> _monsters;
+    private readonly EditableRecords<RewardDef> _rewards;
 
     private List<ItemDef> LoadItems(KrnMessageFile? messages, out List<byte[]> rawRecords)
     {

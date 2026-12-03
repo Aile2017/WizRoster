@@ -6,13 +6,13 @@ using WizRoster.Core.Scenario;
 namespace WizRoster;
 
 /// <summary>
-/// ディスクから読んだアイテム表・モンスター表・迷宮を見る画面。
+/// ディスクから読んだアイテム表・モンスター表・迷宮・宝の表を見る画面。
 /// 列の見出しで並べ替えができ、行を選ぶと下に「編集」(フォーム)と「説明」を出す。
-/// アイテム・モンスターは編集でき、保存はメイン画面の保存で行う(迷宮は読み取り専用)。
+/// アイテム・モンスター・宝の表は編集でき、保存はメイン画面の保存で行う(迷宮は読み取り専用)。
 /// </summary>
 internal sealed class GameDataDialog : Form
 {
-    public enum Page { Items, Monsters, Maze }
+    public enum Page { Items, Monsters, Maze, Rewards }
 
     private readonly RosterDocument _doc;
     private readonly ScenarioFile _scenario;
@@ -23,6 +23,10 @@ internal sealed class GameDataDialog : Form
     private readonly TextBox _monsterDetail = NewDetail();
     private readonly ItemEditPanel _itemEdit;
     private readonly MonsterEditPanel _monsterEdit;
+    private readonly DataGridView _rewardGrid = NewGrid();
+    private readonly TextBox _rewardDetail = NewDetail();
+    private readonly RewardEditPanel _rewardEdit;
+    private TabPage? _rewardPage;
     private readonly PictureBox _monsterPicture = new()
     {
         Size = new Size(PictureWidth, PictureHeight),
@@ -48,8 +52,23 @@ internal sealed class GameDataDialog : Form
 
         _itemEdit = new ItemEditPanel(_scenario);
         _monsterEdit = new MonsterEditPanel(_scenario, pic => _doc.MonsterPictures?.Get(pic) != null || _doc.MonsterPictures == null);
+        _rewardEdit = new RewardEditPanel(_scenario);
         BuildItemGrid();
         BuildMonsterGrid();
+        BuildRewardGrid();
+        _rewardGrid.SelectionChanged += (_, _) => ShowReward(SelectedIndex(_rewardGrid));
+        _rewardEdit.Commit = def =>
+        {
+            _scenario.SetReward(def.Index, def);
+            return _scenario.Rewards[def.Index];
+        };
+        _rewardEdit.Edited += def =>
+        {
+            UpdateRewardRow(def.Index);
+            _rewardDetail.Text = RewardDetailText(def.Index);
+            RefreshRewardUsers();
+            RecordsEdited?.Invoke();
+        };
         _itemGrid.SelectionChanged += (_, _) => ShowItem(SelectedIndex(_itemGrid));
         _monsterGrid.SelectionChanged += (_, _) => ShowMonster(SelectedIndex(_monsterGrid));
 
@@ -62,6 +81,7 @@ internal sealed class GameDataDialog : Form
         {
             UpdateItemRow(def.Index);
             _itemDetail.Text = ItemText(def);
+            _rewardDetail.Text = RewardDetailText(SelectedIndex(_rewardGrid));
             RecordsEdited?.Invoke();
         };
         _monsterEdit.Commit = def =>
@@ -73,6 +93,7 @@ internal sealed class GameDataDialog : Form
         {
             UpdateMonsterRow(def.Index);
             ShowMonsterText(def);
+            RefreshRewardUsers(); // 宝の表を使うモンスターが変わることがある
             RecordsEdited?.Invoke();
         };
 
@@ -81,14 +102,26 @@ internal sealed class GameDataDialog : Form
         _tabs.TabPages.Add(MakePage($"モンスター({_scenario.Monsters.Count})", _monsterGrid, MonsterBottom()));
         if (_scenario.MazeLevels.Count > 0)
             _tabs.TabPages.Add(MazePage());
+        if (_scenario.Rewards.Count > 0)
+        {
+            _rewardPage = MakePage($"宝の表({_scenario.Rewards.Count})", _rewardGrid,
+                EditTabs(_rewardEdit, _rewardDetail, () => SelectedIndex(_rewardGrid), RevertReward));
+            _tabs.TabPages.Add(_rewardPage);
+        }
         Controls.Add(_tabs);
     }
 
-    /// <summary>アイテム・モンスターを編集または取り消したとき(メイン画面の変更の印・名前の表示を更新するため)。</summary>
+    /// <summary>アイテム・モンスター・宝の表を編集または取り消したとき(メイン画面の変更の印・名前の表示を更新するため)。</summary>
     public event Action? RecordsEdited;
 
     public void ShowPage(Page page)
     {
+        if (page == Page.Rewards)
+        {
+            if (_rewardPage != null)
+                _tabs.SelectedTab = _rewardPage;
+            return;
+        }
         if ((int)page < _tabs.TabCount)
             _tabs.SelectedIndex = (int)page;
     }
@@ -260,9 +293,7 @@ internal sealed class GameDataDialog : Form
             _scenario.RevertItem(i);
             UpdateItemRow(i);
         }
-        ShowItem(SelectedIndex(_itemGrid));
-        ShowMonster(SelectedIndex(_monsterGrid));
-        RecordsEdited?.Invoke();
+        ReloadSelected();
     }
 
     private void RefreshAllRows()
@@ -271,6 +302,131 @@ internal sealed class GameDataDialog : Form
             UpdateItemRow(it.Index);
         foreach (var m in _scenario.Monsters)
             UpdateMonsterRow(m.Index);
+        foreach (var r in _scenario.Rewards)
+            UpdateRewardRow(r.Index);
+    }
+
+    /// <summary>元に戻したあと、選んでいる行の欄と説明を読み直す。</summary>
+    private void ReloadSelected()
+    {
+        ShowItem(SelectedIndex(_itemGrid));
+        _monsterEdit.RefreshRewardLabels();
+        ShowMonster(SelectedIndex(_monsterGrid));
+        RefreshRewardUsers();
+        ShowReward(SelectedIndex(_rewardGrid));
+        RecordsEdited?.Invoke();
+    }
+
+    // ---- 宝の表 ----
+
+    private bool OldItemFormula => _doc.Game.Platform == "Apple II" && _doc.Game.Scenario == 1;
+
+    private void BuildRewardGrid()
+    {
+        var g = _rewardGrid;
+        AddColumn(g, "番号", typeof(int), right: true);
+        AddColumn(g, "宝箱", typeof(string));
+        AddColumn(g, "罠の候補", typeof(string));
+        AddColumn(g, "中身(確率)", typeof(string));
+        AddColumn(g, "うろつきで使う", typeof(int), right: true);
+        AddColumn(g, "玄室で使う", typeof(int), right: true);
+        g.Columns[4].ToolTipText = "この表を「うろつき」の宝にしているモンスターの数。";
+        g.Columns[5].ToolTipText = "この表を「玄室」の宝にしているモンスターの数。";
+        foreach (var r in _scenario.Rewards)
+        {
+            int row = g.Rows.Add(RewardRow(r));
+            g.Rows[row].Tag = r.Index;
+            g.Rows[row].DefaultCellStyle.BackColor = _scenario.IsRewardDirty(r.Index) ? EditedRowColor : SystemColors.Window;
+        }
+    }
+
+    private object[] RewardRow(RewardDef r) =>
+    [
+        r.Index,
+        r.HasChest ? "あり" : "",
+        r.HasChest ? GameNames.BitNames(r.TrapBits, GameNames.ChestTraps) : "",
+        string.Join(" / ", r.Entries.Select(EntrySummary)),
+        _scenario.Monsters.Count(m => m.Reward1 == r.Index),
+        _scenario.Monsters.Count(m => m.Reward2 == r.Index),
+    ];
+
+    private static string EntrySummary(RewardEntry e)
+    {
+        string what;
+        if (e.IsItem)
+        {
+            long last = e.A + (long)e.B * Math.Max(e.C, 0) + Math.Max(e.D, 1) - 1;
+            what = last > e.A ? $"アイテム {e.A}〜{last}" : $"アイテム {e.A}";
+        }
+        else
+        {
+            var (min, max) = e.GoldRange();
+            what = min == max ? $"{min:N0}G" : $"{min:N0}〜{max:N0}G";
+        }
+        return $"{what}({Math.Clamp(e.Percent, 0, 100)}%)";
+    }
+
+    private void UpdateRewardRow(int index)
+    {
+        if (RowOf(_rewardGrid, index) is not { } row)
+            return;
+        row.SetValues(RewardRow(_scenario.Rewards[index]));
+        row.DefaultCellStyle.BackColor = _scenario.IsRewardDirty(index) ? EditedRowColor : SystemColors.Window;
+    }
+
+    /// <summary>宝の表かモンスターが変わったとき、互いを参照している表示を更新する。</summary>
+    private void RefreshRewardUsers()
+    {
+        foreach (var r in _scenario.Rewards)
+            UpdateRewardRow(r.Index);
+        _rewardDetail.Text = RewardDetailText(SelectedIndex(_rewardGrid));
+        if (SelectedIndex(_monsterGrid) is int m)
+        {
+            _monsterEdit.RefreshRewardLabels();
+            ShowMonster(m);
+        }
+        if (SelectedIndex(_itemGrid) is int i)
+            _itemDetail.Text = ItemText(_scenario.Items[i]);
+    }
+
+    private void ShowReward(int? index)
+    {
+        _rewardDetail.Text = RewardDetailText(index);
+        _rewardEdit.Load(index is int i ? _scenario.Rewards[i] : null);
+    }
+
+    private string RewardDetailText(int? index)
+    {
+        if (index is not int i)
+            return "";
+        var sb = new StringBuilder(EncounterInfo.RewardText(_scenario, i, OldItemFormula));
+        foreach (var (label, users) in new[]
+        {
+            ("玄室", _scenario.Monsters.Where(m => m.Reward2 == i).ToList()),
+            ("うろつき", _scenario.Monsters.Where(m => m.Reward1 == i).ToList()),
+        })
+        {
+            sb.AppendLine();
+            sb.AppendLine($"{label}の宝にしているモンスター({users.Count})");
+            foreach (var m in users)
+                sb.AppendLine($"    {m.Index:D3} {m.Name}");
+        }
+        return sb.ToString();
+    }
+
+    private void RevertReward(int? index, bool all)
+    {
+        if (all)
+        {
+            _scenario.RevertAllRecords();
+            RefreshAllRows();
+        }
+        else if (index is int i)
+        {
+            _scenario.RevertReward(i);
+            UpdateRewardRow(i);
+        }
+        ReloadSelected();
     }
 
     private string AlignmentName(int value) => value == 0 ? "" : _scenario.Names.Alignment(value);
@@ -443,9 +599,7 @@ internal sealed class GameDataDialog : Form
             _scenario.RevertMonster(i);
             UpdateMonsterRow(i);
         }
-        ShowItem(SelectedIndex(_itemGrid));
-        ShowMonster(SelectedIndex(_monsterGrid));
-        RecordsEdited?.Invoke();
+        ReloadSelected();
     }
 
     private Control MonsterBottom()

@@ -100,6 +100,7 @@ internal sealed class MainForm : Form
         view.DropDownItems.Add(Item("アイテム一覧(&I)...", Keys.F7, (_, _) => ShowGameData(GameDataDialog.Page.Items)));
         view.DropDownItems.Add(Item("モンスター一覧(&M)...", Keys.F8, (_, _) => ShowGameData(GameDataDialog.Page.Monsters)));
         view.DropDownItems.Add(Item("迷宮の地図(&Z)...", Keys.F9, (_, _) => ShowGameData(GameDataDialog.Page.Maze)));
+        view.DropDownItems.Add(Item("宝の表(&T)...", Keys.F10, (_, _) => ShowGameData(GameDataDialog.Page.Rewards)));
 
         menu.Items.AddRange(file, chr, tools, view);
         MainMenuStrip = menu;

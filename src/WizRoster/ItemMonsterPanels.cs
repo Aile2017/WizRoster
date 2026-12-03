@@ -88,6 +88,8 @@ internal sealed class ItemEditPanel : RecordEditPanel<ItemDef>
 /// <summary>モンスター 1 件の編集フォーム。</summary>
 internal sealed class MonsterEditPanel : RecordEditPanel<MonsterDef>
 {
+    private readonly ComboBox _reward1;
+    private readonly ComboBox _reward2;
     private readonly ScenarioFile _scenario;
     private readonly Func<int, bool> _pictureExists;
 
@@ -147,9 +149,9 @@ internal sealed class MonsterEditPanel : RecordEditPanel<MonsterDef>
             d => d.Team, (d, v) => d with { Team = v }, unconfirmed: true, width: 220);
         AddNumber("確率 %", 0, 100, d => d.TeamPercent, (d, v) => d with { TeamPercent = (int)v }, unconfirmed: true, width: 56);
         var rewards = scenario.Rewards.Select(r => new ValueItem(r.Index, RewardLabel(r))).ToList();
-        AddCombo("宝(うろつき)", rewards, d => d.Reward1, (d, v) => d with { Reward1 = v }, width: 250,
+        _reward1 = AddCombo("宝(うろつき)", rewards, d => d.Reward1, (d, v) => d with { Reward1 = v }, width: 250,
             tip: "うろついていて出会ったとき(玄室でないマスなど)の宝の表。");
-        AddCombo("宝(玄室)", rewards, d => d.Reward2, (d, v) => d with { Reward2 = v }, width: 250,
+        _reward2 = AddCombo("宝(玄室)", rewards, d => d.Reward2, (d, v) => d with { Reward2 = v }, width: 250,
             tip: "玄室・決まったマスの戦闘の宝の表。");
 
     }
@@ -172,6 +174,18 @@ internal sealed class MonsterEditPanel : RecordEditPanel<MonsterDef>
             yield return $"仲間のモンスター {d.Team} はありません。";
         if (!_pictureExists(d.Picture))
             yield return $"絵の番号 {d.Picture} の絵はありません。";
+    }
+
+    /// <summary>宝の表を編集したあと、選ぶ欄の説明を作り直す(あとで Load して選び直すこと)。</summary>
+    public void RefreshRewardLabels()
+    {
+        // 読み込んでいない状態にしてから差し替える(差し替えで定義を変えないように)
+        Load(null);
+        foreach (var combo in new[] { _reward1, _reward2 })
+        {
+            for (int i = 0; i < combo.Items.Count && i < _scenario.Rewards.Count; i++)
+                combo.Items[i] = new ValueItem(i, RewardLabel(_scenario.Rewards[i]));
+        }
     }
 
     private static string RewardLabel(RewardDef r)

@@ -187,7 +187,7 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
     }
 
     /// <summary>ダイス「個数 d 面数 + 加算」。</summary>
-    protected void AddDice(string label, Func<T, Dice> get, Func<T, Dice, T> set, bool unconfirmed = false, Func<T, bool>? enabled = null)
+    protected Control AddDice(string label, Func<T, Dice> get, Func<T, Dice, T> set, bool unconfirmed = false, Func<T, bool>? enabled = null)
     {
         var count = Num(0, 32767, 56);
         var sides = Num(0, 32767, 56);
@@ -205,8 +205,11 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
         count.ValueChanged += (_, _) => Edit();
         sides.ValueChanged += (_, _) => Edit();
         bonus.ValueChanged += (_, _) => Edit();
-        Field(label, unconfirmed, null, count, Label("d"), sides, Label("+"), bonus);
+        return Field(label, unconfirmed, null, count, Label("d"), sides, Label("+"), bonus);
     }
+
+    /// <summary>定義を読むたびに呼ぶ処理(欄の表示・非表示など)。</summary>
+    protected void OnLoad(Action<T> action) => _loaders.Add(action);
 
     /// <summary>ビット列。名前のあるビットだけチェックボックスにし、ほかのビットは元のまま残す。</summary>
     /// <param name="perRow">1 行に並べる数(0 なら幅で折り返す)。</param>

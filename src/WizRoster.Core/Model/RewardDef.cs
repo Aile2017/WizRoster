@@ -19,6 +19,29 @@ public sealed record RewardEntry(int Percent, bool IsItem, int A, int B, int C, 
         WizBytes.S16(b, offset + 10), WizBytes.S16(b, offset + 12), WizBytes.S16(b, offset + 14),
         WizBytes.S16(b, offset + 16));
 
+    /// <summary>この行の位置 b[offset..] に、current と違う項目だけを書く。current が null(新しい行)ならすべて書く。</summary>
+    public void WriteChangesTo(Span<byte> b, int offset, RewardEntry? current)
+    {
+        void Word(Span<byte> r, int index, int value, int? old)
+        {
+            if (value != old)
+                WizBytes.SetU16(r, offset + index * 2, value);
+        }
+        Word(b, 0, Percent, current?.Percent);
+        if (IsItem != current?.IsItem)
+            WizBytes.SetU16(b, offset + 2, IsItem ? 1 : 0);
+        Word(b, 2, A, current?.A);
+        Word(b, 3, B, current?.B);
+        Word(b, 4, C, current?.C);
+        Word(b, 5, D, current?.D);
+        Word(b, 6, E, current?.E);
+        Word(b, 7, F, current?.F);
+        Word(b, 8, G, current?.G);
+    }
+
+    /// <summary>行を増やしたときの初めの値(ゴールド 1)。</summary>
+    public static RewardEntry Default { get; } = new(0, false, 1, 1, 0, 1, 1, 1, 0);
+
     /// <summary>ゴールドの最小・最大。</summary>
     public (long Min, long Max) GoldRange()
     {
@@ -59,7 +82,7 @@ public sealed record RewardEntry(int Percent, bool IsItem, int A, int B, int C, 
 /// <summary>
 /// 宝の表(TREWARD。168 バイト): 宝箱か(BCHEST)、罠のビット(BTRAPTYP)、行の数(REWRDCNT)、行 9 つ。
 /// </summary>
-public sealed class RewardDef
+public sealed record RewardDef
 {
     public const int RecordSize = 168;
     public const int MaxEntries = 9;
@@ -69,6 +92,21 @@ public sealed class RewardDef
     /// <summary>罠のビット(ビット n = <see cref="GameNames.ChestTraps"/>[n])。</summary>
     public required int TrapBits { get; init; }
     public required IReadOnlyList<RewardEntry> Entries { get; init; }
+
+    /// <summary>current と違う項目のバイトだけを record に書く。</summary>
+    public void WriteChangesTo(Span<byte> record, RewardDef current)
+    {
+        if (Entries.Count > MaxEntries)
+            throw new ArgumentException($"宝の表の行は {MaxEntries} までです。");
+        if (HasChest != current.HasChest)
+            WizBytes.SetU16(record, 0, HasChest ? 1 : 0);
+        if (TrapBits != current.TrapBits)
+            WizBytes.SetU16(record, 2, TrapBits);
+        if (Entries.Count != current.Entries.Count)
+            WizBytes.SetU16(record, 4, Entries.Count);
+        for (int i = 0; i < Entries.Count; i++)
+            Entries[i].WriteChangesTo(record, 6 + i * RewardEntry.Words * 2, i < current.Entries.Count ? current.Entries[i] : null);
+    }
 
     public static RewardDef Parse(int index, ReadOnlySpan<byte> r)
     {
