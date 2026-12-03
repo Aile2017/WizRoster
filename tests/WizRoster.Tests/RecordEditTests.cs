@@ -133,7 +133,7 @@ public class RecordEditTests
         {
             var doc = RosterDocument.Open(temp);
             var maelific = doc.Scenario.Monsters.First(m => m.Name == "MAELIFIC");
-            Assert.Equal(new Dice(1, 0, 1), maelific.Attacks[1]); // フリーズの原因の 1d0+1
+            Assert.NotEqual(new Dice(1, 4, 0), maelific.Attacks[1]); // 元の値は手元のイメージによって違う
 
             var dice = maelific.AttackDice.ToArray();
             dice[1] = new Dice(1, 4, 0);

@@ -6,6 +6,7 @@ namespace WizRoster.Tests;
 
 /// <summary>
 /// 手元の実イメージで確かめるテスト。イメージがなければ何もせずに通す。
+/// 手元のイメージは遊んだり編集したりすると変わるので、キャラクタの名前や値は固定の値と比べない。
 /// 場所は環境変数 WIZROSTER_PC98 / WIZROSTER_APPLE2 で変えられる。
 /// </summary>
 public class ImageTests : IDisposable
@@ -160,8 +161,7 @@ public class ImageTests : IDisposable
         Assert.Equal("KADORTO", s.PriestSpells[28].Name);
         Assert.Equal(7, s.PriestSpells[28].Level);
 
-        Assert.Equal("F1", doc.Characters[0].Name);
-        Assert.Equal(107, doc.Characters[0].Gold);
+        Assert.False(doc.Characters[0].IsEmpty);
     }
 
     [Fact]
@@ -219,7 +219,7 @@ public class ImageTests : IDisposable
         Assert.Equal(29, s.PriestSpells.Count);
         Assert.Equal("HALITO", s.MageSpells[0].Name);
         Assert.Equal("MOGREF", s.MageSpells[1].Name);
-        Assert.Equal("NINJA TURTLE", doc.Characters[0].Name);
+        Assert.False(doc.Characters[0].IsEmpty);
 
         doc.Characters[0].Gold = 4321;
         doc.Save(backup: false);
@@ -271,7 +271,7 @@ public class ImageTests : IDisposable
         Assert.False(doc.Disks[1].HasCharacters);
         Assert.True(doc.Disks[1].IsWriteProtected);
 
-        Assert.Equal(new[] { "FIG1", "FIG2", "PRI1", "THI1", "MAG1", "THI2" }, doc.Characters.Take(6).Select(c => c.Name));
+        Assert.False(doc.Characters[0].IsEmpty);
         Assert.Equal(101, doc.Scenario.Items.Count);
         Assert.Equal("LONG SWORD", doc.Scenario.Items[1].Name);
         Assert.Equal(21, doc.Scenario.MageSpells.Count);
@@ -287,6 +287,7 @@ public class ImageTests : IDisposable
         byte[] before = File.ReadAllBytes(path);
 
         var doc = RosterDocument.Open(path);
+        string name = doc.Characters[0].Name;
         doc.Characters[0].Gold = 13579;
         doc.Characters[0].SetAttribute(5, 16);
         doc.Save(backup: false);
@@ -298,7 +299,7 @@ public class ImageTests : IDisposable
         Assert.All(changed, i => Assert.True(i < before.Length / 2, "2 枚目のディスクが変わっています。"));
 
         var c = RosterDocument.Open(path).Characters[0];
-        Assert.Equal("FIG1", c.Name);
+        Assert.Equal(name, c.Name);
         Assert.Equal(13579, c.Gold);
         Assert.Equal(16, c.GetAttribute(5));
     }

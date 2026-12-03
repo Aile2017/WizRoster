@@ -8,7 +8,8 @@ namespace WizRoster.Tests;
 public class MonsterPictureTests
 {
     private const string Pc98 = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
-    private const string Pc88 = @"C:\usr\games\ROMS\NEC PC-8801\PC88_Wizardry I - Proving Grounds of the Mad Overlord.D88";
+    // 絵を差し替えていない原本のコピー(使っているディスクは tools/msxpics で絵を入れ替えることがある)
+    private const string Pc88 = @"C:\usr\games\ROMS\NEC PC-8801\BAK\PC88_Wizardry I - Proving Grounds of the Mad Overlord.D88";
     private const string PcDos = @"C:\usr\games\ROMS\DOS\dsk\SAVE1.DSK";
     private const string Msx = @"C:\usr\games\ROMS\MSX2\.MSX_Wizardry I - Proving Grounds of the Mad Overlord\MSX_Wizardry I - Proving Grounds of the Mad Overlord(User Disk).dsk";
 
