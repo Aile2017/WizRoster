@@ -40,9 +40,9 @@ internal sealed class ItemEditPanel : RecordEditPanel<ItemDef>
         AddNumber("命中", -32768, 32767, d => d.HitMod, (d, v) => d with { HitMod = (int)v });
         AddDice("ダメージ", d => new Dice(d.DamageDice, d.DamageSides, d.DamageBonus),
             (d, v) => d with { DamageDice = v.Count, DamageSides = v.Sides, DamageBonus = v.Bonus });
-        AddNumber("攻撃回数", 0, 32767, d => d.ExtraSwings, (d, v) => d with { ExtraSwings = (int)v }, unconfirmed: true, width: 56);
-        AddCheck("クリティカル", d => d.CriticalHit, (d, v) => d with { CriticalHit = v }, unconfirmed: true);
-        AddNumber("HP 回復", -32768, 32767, d => d.HealPoints, (d, v) => d with { HealPoints = (int)v }, unconfirmed: true,
+        AddNumber("攻撃回数", 0, 32767, d => d.ExtraSwings, (d, v) => d with { ExtraSwings = (int)v }, width: 56);
+        AddCheck("クリティカル", d => d.CriticalHit, (d, v) => d with { CriticalHit = v });
+        AddNumber("HP 回復", -32768, 32767, d => d.HealPoints, (d, v) => d with { HealPoints = (int)v },
             tip: "1 歩ごとの HP 回復(持っているだけで効く)。");
 
         Page("使ったときの効果");
@@ -60,9 +60,9 @@ internal sealed class ItemEditPanel : RecordEditPanel<ItemDef>
         Page("対象");
         Group("対象");
         // モンスターの種族は 7 つ(戦士〜神話)と 7 つ(竜〜魔法生物)の 2 段
-        AddBits("倍打", GameNames.MonsterClasses, d => d.PurposedVs, (d, v) => d with { PurposedVs = v }, unconfirmed: true, perRow: 7);
-        AddBits("防御", GameNames.MonsterClasses, d => d.ProtectVs, (d, v) => d with { ProtectVs = v }, unconfirmed: true, perRow: 7);
-        AddBits("抵抗", GameNames.ResistBits, d => d.ResistVs, (d, v) => d with { ResistVs = v }, unconfirmed: true, perRow: 4);
+        AddBits("倍打", GameNames.MonsterClasses, d => d.PurposedVs, (d, v) => d with { PurposedVs = v }, perRow: 7);
+        AddBits("防御", GameNames.MonsterClasses, d => d.ProtectVs, (d, v) => d with { ProtectVs = v }, perRow: 7);
+        AddBits("抵抗", GameNames.ResistBits, d => d.ResistVs, (d, v) => d with { ResistVs = v }, perRow: 4);
     }
 
     protected override IEnumerable<string> Warnings(ItemDef d)
@@ -134,7 +134,7 @@ internal sealed class MonsterEditPanel : RecordEditPanel<MonsterDef>
         AddNumber("呪文無効化 %", 0, 100, d => d.SpellResistance, (d, v) => d with { SpellResistance = (int)v }, width: 56);
 
         Group("そのほか");
-        AddNumber("レベル吸収", 0, 32767, d => d.LevelDrain, (d, v) => d with { LevelDrain = (int)v }, unconfirmed: true, width: 56);
+        AddNumber("レベル吸収", 0, 32767, d => d.LevelDrain, (d, v) => d with { LevelDrain = (int)v }, width: 56);
         AddNumber("HP 回復", -32768, 32767, d => d.HealPoints, (d, v) => d with { HealPoints = (int)v }, unconfirmed: true, width: 56);
         AddNumber("出現の上限", -32768, 32767, d => d.Unique, (d, v) => d with { Unique = (int)v }, unconfirmed: true, width: 64,
             tip: "-1 = 無制限。");

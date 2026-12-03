@@ -22,7 +22,7 @@
 | +82 | +18 | 2 | RECSN | 攻撃の回数 0〜7 | 確認(データ。下のダイスの数と一致) |
 | +84 | +20 | 42 | RECS | 攻撃ごとのダメージのダイス × 7 | 確認(データ) |
 | +126 | +62 | 6 | EXPAMT | 経験値 TWIZLONG。#1 のデータはすべて 0(ゲームが計算していると思われる。未解析) | 確認(データ) |
-| +132 | +68 | 2 | DRAINAMT | レベル吸収の段数(SHADE 1、VAMPIRE 2、VAMPIRE LORD・WERDNA 4) | 推測(データ) |
+| +132 | +68 | 2 | DRAINAMT | レベル吸収の段数(SHADE 1、VAMPIRE 2、VAMPIRE LORD・WERDNA 4)。処理は [06](06-game-program.md) 3.9 | 確認(プログラム) |
 | +134 | +70 | 2 | HEALPTS | HP 回復量(TROLL 3、WERDNA 5) | 推測(データ) |
 | +136 | +72 | 2 | REWARD1 | うろついていて出会ったとき(玄室でないマスなど)の宝(宝の表の番号) | 確認(プログラム。[09](09-encounters-and-rewards.md)) |
 | +138 | +74 | 2 | REWARD2 | 玄室・決まったマスの戦闘の宝(宝の表の番号) | 確認(プログラム。[09](09-encounters-and-rewards.md)) |
@@ -32,7 +32,7 @@
 | +146 | +82 | 2 | PRISPELS | 唱える僧侶の呪文のレベル | 確認(データ) |
 | +148 | +84 | 2 | UNIQUE | 出現の上限。−1 = 無制限 | 推測(データ。最後の 1 件だけ 0) |
 | +150 | +86 | 2 | BREATHE | ブレス 0〜5(なし・炎・冷気・毒・レベル吸収・石化) | 確認(データ。FIRE DRAGON 1、GAS DRAGON 3、GORGON 5) |
-| +152 | +88 | 2 | UNAFFCT | 呪文無効化率(%) | 推測(データ。WILL O' WISP 95、WERDNA 70) |
+| +152 | +88 | 2 | UNAFFCT | 呪文無効化率(%)。`乱数 mod 100` がこれより小さいと `IS UNAFFECTED!`(CASTASPE p3・p8) | 確認(プログラム。WILL O' WISP 95、WERDNA 70) |
 | +154 | +90 | 2 | WEPVSTY3 | 抵抗のビット列(下の表) | 確認(プログラム) |
 | +156 | +92 | 2 | SPPC | 特殊能力のビット列(下の表) | 確認(データ。MEDUSALIZARD = 石化、CREEPING CRUD = 毒、忍者 = クリティカル) |
 
