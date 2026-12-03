@@ -98,7 +98,7 @@ internal sealed class ItemListEditor : UserControl
     public void SetScenario(ScenarioFile scenario)
     {
         _scenario = scenario;
-        _choices = [new ValueItem(NoItem, "(なし)"), .. scenario.Items.Select(i => new ValueItem(i.Index, $"{i.Index:D3} {i.Name}"))];
+        _choices = [new ValueItem(NoItem, "(なし)"), .. scenario.Items.Select(i => new ValueItem(scenario.StoredItemNumber(i.Index), $"{i.Index:D3} {i.Name}"))];
     }
 
     /// <summary>キャラクタを表示する。行の選択は外し、詳細欄は空にする。</summary>
@@ -247,16 +247,11 @@ internal sealed class ItemListEditor : UserControl
         _detail.Text = r is int row ? DetailText(row) : "";
     }
 
-    /// <summary>アイテム表にない番号の表示名。1000 が足された番号なら元のアイテム名を出す。</summary>
-    private string ItemLabel(int number)
-    {
-        if (_scenario != null && _scenario.IsFlaggedItemNumber(number))
-        {
-            var item = _scenario.ResolveItem(number)!;
-            return $"{item.Index:D3} {item.Name} (+1000)";
-        }
-        return $"{number}: (不明な値)";
-    }
+    /// <summary>一覧にない番号の表示名。#3 で 1000 が足されていない番号なら、そのことを示す。</summary>
+    private string ItemLabel(int number) =>
+        _scenario is { ItemNumberBase: > 0 } && _scenario.FindItem(number) is { } item
+            ? $"{number}: {item.Name} (1000 なし)"
+            : $"{number}: (不明な値)";
 
     private string DetailText(int row)
     {
@@ -264,7 +259,9 @@ internal sealed class ItemListEditor : UserControl
             return $"持ち物 {row + 1}: (なし)";
         var item = _scenario.ResolveItem(number);
         if (item == null)
-            return $"持ち物 {row + 1}: アイテム表にない番号です。";
+            return _scenario.ItemNumberBase > 0 && _scenario.FindItem(number) != null
+                ? $"持ち物 {row + 1}: 番号 {number} に 1000 が足されていません。#3 ではアイテムとして扱われないので、一覧から選び直してください。"
+                : $"持ち物 {row + 1}: アイテム表にない番号です。";
 
         var sb = new StringBuilder();
         sb.AppendLine($"持ち物 {row + 1}: {item.Name}(未鑑定名 {item.UnknownName})");
@@ -277,8 +274,6 @@ internal sealed class ItemListEditor : UserControl
         sb.Append($"呪文 {spell}  HP 回復 {item.HealPoints}  変化先 {item.ChangeTo}({item.ChangeChance}%)  特殊 {GameNames.ItemSpecial(item.Special)}");
         if (item.NameNote != null)
             sb.AppendLine().Append(item.NameNote);
-        if (_scenario.IsFlaggedItemNumber(number))
-            sb.AppendLine().Append($"番号は {number}(アイテム {item.Index} に 1000 を足した形)。足す意味は未確認なので、そのまま残します。");
         return sb.ToString();
     }
 }

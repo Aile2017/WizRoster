@@ -45,7 +45,7 @@ public static class GameNames
     public static readonly string[] Breaths = ["なし", "炎", "冷気", "毒", "レベル吸収", "石化"];
 
     /// <summary>抵抗のビット(WEPVSTY3)。1〜5 はブレスと同じ番号。0 と 6 の意味は確かめていない。</summary>
-    public static readonly string[] ResistBits = ["ビット0(不明)", "炎", "冷気", "毒", "レベル吸収", "石化", "ビット6(呪文?)"];
+    public static readonly string[] ResistBits = ["無属性呪文", "炎", "冷気", "毒", "レベル吸収", "石化", "ビット6(不使用)"];
 
     /// <summary>モンスターの特殊能力のビット(SPPC)。</summary>
     public static readonly string[] MonsterSpecials = ["石化", "毒", "麻痺", "クリティカル", "眠る", "逃げる", "仲間を呼ぶ"];

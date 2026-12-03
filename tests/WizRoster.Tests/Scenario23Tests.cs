@@ -31,7 +31,7 @@ public class Scenario23Tests
         Assert.Equal(7, s.PriestSpells[^1].Level);
     }
 
-    /// <summary>#3 の「1000 + アイテム番号」の持ち物を解決できること(SAVE3 の 6502 は戦士の装備一式)。</summary>
+    /// <summary>#3 の持ち物は「1000 + アイテム番号」(SAVE3 の 6502 は戦士の装備一式)。</summary>
     [Fact]
     public void Wiz3_ResolvesItemNumbersPlus1000()
     {
@@ -45,14 +45,23 @@ public class Scenario23Tests
 
         var items = c.GetItems();
         Assert.Equal(1028, items[0].ItemIndex);
-        Assert.True(s.IsFlaggedItemNumber(1028));
+        Assert.Equal(1000, s.ItemNumberBase);
+        Assert.Equal(1028, s.StoredItemNumber(28));
         Assert.Equal("SALLET", s.ResolveItem(1028)!.Name);
         Assert.Equal(new[] { "SALLET", "HEATER+1", "BREASTPLATE+1", "BATTLE AXE+1", "GLOVES OF IRON" },
             items.Select(p => s.ResolveItem(p.ItemIndex)!.Name));
         Assert.All(items, p => Assert.True(s.ResolveItem(p.ItemIndex)!.CanBeUsedBy(c.Class)));
 
         Assert.DoesNotContain(CharacterRules.Check(c, s), w => w.Contains("アイテム表にありません"));
-        Assert.False(s.IsFlaggedItemNumber(28)); // 普通の番号はそのまま
+        // 1000 を足していない番号はアイテムではなく、警告を出す。読み込みでは 1000 を足す
+        Assert.Null(s.ResolveItem(28));
+        var plain = Character.CreateBlank();
+        plain.Name = "TEST";
+        plain.SetItems([new Possession(false, false, true, 28), new Possession(false, false, true, 1023)]);
+        Assert.Contains(CharacterRules.Check(plain, s), w => w.Contains("1000 が足されていません"));
+        Assert.Equal(1, s.NormalizeItemNumbers(plain));
+        Assert.Equal(new[] { 1028, 1023 }, plain.GetItems().Select(p => p.ItemIndex));
+        Assert.Equal(0, s.NormalizeItemNumbers(plain));
     }
 
     [Fact]
@@ -63,6 +72,7 @@ public class Scenario23Tests
             return;
         var doc = RosterDocument.Open(path);
         Assert.Equal(130, doc.Scenario.Items.Count);
+        Assert.Equal(0, doc.Scenario.ItemNumberBase);
         Assert.Equal("KOD'S ARMOR", doc.Scenario.Items[129].Name);
         var active = doc.Characters.Where(c => !c.IsEmpty && c.Status == 0).ToList();
         Assert.NotEmpty(active);

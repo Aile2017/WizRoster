@@ -106,7 +106,9 @@ public static class CharacterRules
             var item = scenario.ResolveItem(p.ItemIndex);
             if (item == null)
             {
-                w.Add($"持ち物 {i + 1}: アイテム番号 {p.ItemIndex} はアイテム表にありません。");
+                w.Add(scenario.ItemNumberBase > 0 && scenario.FindItem(p.ItemIndex) != null
+                    ? $"持ち物 {i + 1}: 番号 {p.ItemIndex} に 1000 が足されていません。#3 ではアイテムとして扱われないので、選び直してください。"
+                    : $"持ち物 {i + 1}: アイテム番号 {p.ItemIndex} はアイテム表にありません。");
                 continue;
             }
             if (!p.Equipped)

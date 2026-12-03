@@ -141,18 +141,32 @@ public sealed class ScenarioFile
     public ItemDef? FindItem(int index) => index >= 0 && index < Items.Count ? Items[index] : null;
 
     /// <summary>
-    /// #3 で、持ち物の番号に 1000 が足されていることがある(状態が消滅のキャラクタで見つかった。足す意味は未確認)。
-    /// 1000 を引いた番号のアイテムは職業と装備が合うので、そのアイテムとして扱う。
+    /// 持ち物の番号に足してある値。#3 は持ち物をすべて「1000 + アイテム番号」で記録する(1000 ちょうどは、なくなった持ち物)。
+    /// #1・#2 は 0。#3 のゲーム本体の逆アセンブルで確かめた(docs/analysis/06-game-program.md)。
     /// </summary>
-    public const int ItemNumberFlag = 1000;
+    public int ItemNumberBase => GameInfo.IdentifyScenario(this) == 3 ? 1000 : 0;
 
-    /// <summary>持ち物の番号からアイテムを引く。1000 が足された番号も解決する。</summary>
-    public ItemDef? ResolveItem(int number) =>
-        FindItem(number) ?? (number >= ItemNumberFlag ? FindItem(number - ItemNumberFlag) : null);
+    /// <summary>アイテム表の番号を、キャラクタの持ち物に書く番号にする。</summary>
+    public int StoredItemNumber(int index) => ItemNumberBase + index;
 
-    /// <summary>番号が「1000 + アイテム番号」の形か。</summary>
-    public bool IsFlaggedItemNumber(int number) =>
-        FindItem(number) == null && number >= ItemNumberFlag && FindItem(number - ItemNumberFlag) != null;
+    /// <summary>持ち物の番号からアイテムを引く。このシナリオの形でない番号なら null。</summary>
+    public ItemDef? ResolveItem(int number) => FindItem(number - ItemNumberBase);
+
+    /// <summary>
+    /// #3 で、持ち物の番号が 1000 を足していない形(0〜アイテム数−1)なら、1000 を足す。
+    /// 書き出したファイルを読み込むときに使う。直した件数を返す。
+    /// </summary>
+    public int NormalizeItemNumbers(Character c)
+    {
+        if (ItemNumberBase == 0)
+            return 0;
+        var items = c.GetItems();
+        var normalized = items.Select(p => FindItem(p.ItemIndex) != null ? p with { ItemIndex = StoredItemNumber(p.ItemIndex) } : p).ToList();
+        int count = items.Zip(normalized).Count(x => x.First != x.Second);
+        if (count > 0)
+            c.SetItems(normalized);
+        return count;
+    }
 
     public SpellDef? FindSpell(int bit) => AllSpells.FirstOrDefault(s => s.Bit == bit);
 

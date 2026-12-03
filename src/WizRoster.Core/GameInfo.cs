@@ -49,7 +49,7 @@ public sealed record GameInfo(string? Platform, string PlatformReason, int? Scen
     /// アイテム数で判別し、シナリオ名で確かめる。
     /// PC-98 版・PC-8801 版の #1 はシナリオ名の欄が書き換わっているので、アイテム数を優先する。
     /// </summary>
-    private static int? IdentifyScenario(ScenarioFile scenario)
+    internal static int? IdentifyScenario(ScenarioFile scenario)
     {
         int? byCount = scenario.RecordCounts[(int)Zone.Item] switch
         {

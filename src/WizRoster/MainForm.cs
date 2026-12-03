@@ -483,6 +483,7 @@ internal sealed class MainForm : Form
         {
             return;
         }
+        _doc.Scenario.NormalizeItemNumbers(loaded);
         _doc.Replace(CurrentSlot, loaded);
         AfterSlotChange();
     }
