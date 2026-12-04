@@ -27,20 +27,20 @@ internal sealed class BoltacStockDialog : Form
     public BoltacStockDialog(RosterDocument doc)
     {
         _doc = doc;
-        Text = "ボルタック商店の在庫";
+        Text = L.T("Boltac's Trading Post Stock");
         StartPosition = FormStartPosition.CenterParent;
         ShowInTaskbar = false;
         MinimizeBox = false;
         Size = new Size(760, 640);
         MinimumSize = new Size(560, 400);
 
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "番号", ReadOnly = true, FillWeight = 8 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "名前", ReadOnly = true, FillWeight = 30 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "種類", ReadOnly = true, FillWeight = 10 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "価格", ReadOnly = true, FillWeight = 14 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "呪い", ReadOnly = true, FillWeight = 7 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "在庫", FillWeight = 10 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "店に並ぶ", ReadOnly = true, FillWeight = 12 });
+        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = L.T("No."), ReadOnly = true, FillWeight = 8 });
+        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = L.T("Name"), ReadOnly = true, FillWeight = 30 });
+        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = L.T("Type"), ReadOnly = true, FillWeight = 10 });
+        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = L.T("Price"), ReadOnly = true, FillWeight = 14 });
+        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = L.T("Cursed"), ReadOnly = true, FillWeight = 7 });
+        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = L.T("Stock"), FillWeight = 10 });
+        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = L.T("In the shop"), ReadOnly = true, FillWeight = 12 });
         _grid.Columns[3].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
         _grid.Columns[ColStock].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
         _grid.Columns[ColStock].DefaultCellStyle.BackColor = SystemColors.Info;
@@ -52,7 +52,7 @@ internal sealed class BoltacStockDialog : Form
                 item.Name,
                 GameNames.Lookup(GameNames.ItemTypes, item.Type),
                 item.Price.ToString("N0"),
-                item.Cursed ? "呪い" : "",
+                item.Cursed ? L.T("Cursed") : "",
                 doc.BoltacStock[item.Index].ToString(),
                 "");
             UpdateShown(row);
@@ -69,12 +69,11 @@ internal sealed class BoltacStockDialog : Form
             AutoSize = true,
             Dock = DockStyle.Fill,
             ForeColor = SystemColors.GrayText,
-            Text = "在庫: −1 = 無限、0 = 店に並ばない。ゲームは買うと 1 減らし、売ると 1 増やす(無限はそのまま)。\n" +
-                   "呪われた品は在庫があっても店に並ばない。変更は「上書き保存」でディスクに書き込みます。",
+            Text = L.T("Stock: −1 = unlimited, 0 = not sold. The game takes 1 away when you buy and adds 1 when you sell (unlimited stays). Cursed items are not sold even with stock. The changes are written to the disk with Save."),
         };
 
         var ok = new Button { Text = "OK", AutoSize = true };
-        var cancel = new Button { Text = "キャンセル", DialogResult = DialogResult.Cancel, AutoSize = true };
+        var cancel = new Button { Text = L.T("Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true };
         ok.Click += (_, _) =>
         {
             if (!_grid.EndEdit())
@@ -108,7 +107,7 @@ internal sealed class BoltacStockDialog : Form
         if (e.ColumnIndex != ColStock)
             return;
         bool ok = ParseStock(e.FormattedValue) != null;
-        _grid.Rows[e.RowIndex].ErrorText = ok ? "" : $"−1〜{short.MaxValue} の数値を入れてください(−1 = 無限)。";
+        _grid.Rows[e.RowIndex].ErrorText = ok ? "" : L.F("Enter a number from −1 to {0} (−1 = unlimited).", short.MaxValue);
         e.Cancel = !ok;
     }
 
@@ -120,9 +119,9 @@ internal sealed class BoltacStockDialog : Form
         {
             null => "",
             0 => "",
-            _ when item.Cursed => "×(呪い)",
-            -1 => "○(無限)",
-            _ => "○",
+            _ when item.Cursed => L.T("No (cursed)"),
+            -1 => L.T("Yes (unlimited)"),
+            _ => L.IsJapanese ? "○" : "Yes", // l10n-ok
         };
         _grid.Rows[row].Cells[ColShown].Value = shown;
     }

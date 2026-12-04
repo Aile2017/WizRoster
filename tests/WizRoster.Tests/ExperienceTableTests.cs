@@ -45,15 +45,15 @@ public class ExperienceTableTests
             var doc = RosterDocument.Open(Apple1);
             var killer = doc.Characters[7];
             Assert.Equal("KILLER", killer.Name);
-            Assert.Contains(CharacterRules.Check(killer, doc.Scenario), w => w.Contains("Lv 13 相当"));
+            Assert.Contains(CharacterRules.Check(killer, doc.Scenario), w => w.Contains("(worth Lv 13)"));
         }
         if (File.Exists(Dos2))
         {
             var doc = RosterDocument.Open(Dos2);
             var caleb = doc.Characters[0];
             Assert.Equal("CALEB", caleb.Name);
-            Assert.DoesNotContain(CharacterRules.Check(caleb, doc.Scenario), w => w.Contains("相当"));
-            Assert.Equal("経験値は Lv 12 相当 / Lv 13 まであと 127,660",
+            Assert.DoesNotContain(CharacterRules.Check(caleb, doc.Scenario), w => w.Contains("worth Lv"));
+            Assert.Equal("Experience is worth Lv 12 / 127,660 more to Lv 13",
                 doc.Scenario.Experience!.Describe(caleb.Class, caleb.Level, caleb.Experience));
         }
     }
@@ -64,7 +64,7 @@ public class ExperienceTableTests
         if (!File.Exists(Dos2))
             return;
         var t = RosterDocument.Open(Dos2).Scenario.Experience!;
-        Assert.Equal("経験値は Lv 3 相当(宿屋でレベルが上がる見込み)", t.Describe(Fighter, 1, 1724));
+        Assert.Equal("Experience is worth Lv 3 (the level should go up at the inn)", t.Describe(Fighter, 1, 1724));
     }
 
     [Theory]

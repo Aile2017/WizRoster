@@ -38,10 +38,19 @@ English | [日本語](02-design.ja.md)
 | `IO` | `CharacterFile` | Exporting and importing `.wchr` / `.json` (range checks for JSON) |
 | (root) | `RosterDocument` | The editing state of one open image (working copies of the 20 characters, whether they changed, saving) |
 | | `GameInfo` | Identifies the platform and scenario |
+| `Localization` | `L` | Text in the screen language (`L.T("English")`, `L.F("... {0}", value)`). The English text itself is the key, and `Strings.ja.resx` gives the Japanese; text without a translation is shown in English |
 
 UI (WizRoster): `MainForm` (menus, tabs, status bar), `CharacterEditor` (editing one character; one instance is shared by the 20 tabs),
 `ItemListEditor` (the possessions list), `GameDataDialog` (tabs for items, monsters, the maze and reward tables), `MazeView` (the maze map),
-`RecordEditPanel<T>`, `ItemEditPanel`, `MonsterEditPanel`, `RewardEditPanel` (forms for editing one item, monster or reward table), `BoltacStockDialog`, `SlotPickerDialog`, `UiHelpers`.
+`RecordEditPanel<T>`, `ItemEditPanel`, `MonsterEditPanel`, `RewardEditPanel` (forms for editing one item, monster or reward table), `BoltacStockDialog`, `SlotPickerDialog`, `UiHelpers`,
+`AppSettings` and `SettingsDialog` (the language and font in `%AppData%\WizRoster\settings.json`; the environment variable `WIZROSTER_SETTINGS` points to another file).
+
+### 2.1 Screen text
+
+- All text on the screen goes through `L.T` / `L.F` with the English text written in the code. To add or change text, also add its Japanese to `src/WizRoster.Core/Localization/Strings.ja.resx` (the key is the English text, with the same `{0}` placeholders).
+- The language and font are chosen in `Program.Main` before any window is made (`L.Language`, `Application.SetDefaultFont`), and are not changed while running.
+- Language ids of the maze messages (`MazeMessages.English` / `Kanji` / `Kana`) are not translated; they are shown with `MazeMessages.DisplayName`.
+- `LocalizationTests` checks that every `L.T` / `L.F` text in `src` has a Japanese translation and that the placeholders match. The other tests run with the English text.
 
 ## 3. Opening a file
 
@@ -105,7 +114,7 @@ To build a single-file exe (the output folder `publish/` is excluded by `.gitign
 # With the .NET runtime included (about 49 MB; runs on any Windows)
 dotnet publish src/WizRoster -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o publish\standalone
 
-# Without the runtime (about 0.3 MB; needs the .NET 10 Desktop Runtime)
+# Without the runtime (about 0.6 MB; needs the .NET 10 Desktop Runtime)
 dotnet publish src/WizRoster -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o publish\runtime-required
 ```
 

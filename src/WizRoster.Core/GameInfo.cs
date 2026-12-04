@@ -9,12 +9,13 @@ namespace WizRoster.Core;
 /// <param name="Scenario">シナリオ番号(1〜3)。分からなければ null。</param>
 public sealed record GameInfo(string? Platform, string PlatformReason, int? Scenario)
 {
-    private static readonly string[] ScenarioNames = ["", "狂王の試練場", "ダイヤモンドの騎士", "リルガミンの遺産"];
+    private static string[] ScenarioNames =>
+        ["", L.T("Proving Grounds of the Mad Overlord"), L.T("The Knight of Diamonds"), L.T("Legacy of Llylgamyn")];
 
-    public string ScenarioName => Scenario is int n ? $"#{n} {ScenarioNames[n]}" : "シナリオ不明";
+    public string ScenarioName => Scenario is int n ? $"#{n} {ScenarioNames[n]}" : L.T("Unknown scenario");
 
     /// <summary>例: 「PC-DOS 版 #2 ダイヤモンドの騎士」。</summary>
-    public string DisplayName => $"{Platform ?? "機種不明"}{(Platform != null ? " 版" : "")} {ScenarioName}";
+    public string DisplayName => $"{(Platform != null ? L.F("{0} version", Platform) : L.T("Unknown platform"))} {ScenarioName}";
 
     /// <summary>
     /// ディレクトリのファイル構成と、SCENARIO.DATA の目次から判別する。
@@ -33,16 +34,16 @@ public sealed record GameInfo(string? Platform, string PlatformReason, int? Scen
         // 機種ごとにしかないファイル(#1〜#3 の全イメージで確認)。
         // DERF は MSX2 版と PC-DOS 版の #2/#3 の両方に、SYSTEM.INTERP は PC-98 版と PC-DOS 版の両方にあるので決め手にしない。
         if (Has("SYSTEM.8801"))
-            return ("PC-8801", "SYSTEM.8801 がある");
+            return ("PC-8801", L.F("{0} is present", "SYSTEM.8801"));
         if (Has("HAS.STROPS") || Has("HAS.CACHE"))
-            return ("PC-DOS", "HAS.STROPS / HAS.CACHE がある");
+            return ("PC-DOS", L.F("{0} is present", "HAS.STROPS / HAS.CACHE"));
         if (Has("NOFORMAT"))
-            return ("MSX2", "NOFORMAT がある");
+            return ("MSX2", L.F("{0} is present", "NOFORMAT"));
         if (Has("SCENARIO.MESGS") && !Has("ASCII.KRN"))
-            return ("Apple II", "SCENARIO.MESGS があり ASCII.KRN がない");
+            return ("Apple II", L.T("SCENARIO.MESGS is present and ASCII.KRN is not"));
         if (Has("SYSTEM.INTERP") && Has("KANJI.KRN"))
-            return ("PC-98", "SYSTEM.INTERP と KANJI.KRN がある");
-        return (null, "機種を示すファイルが見つからない");
+            return ("PC-98", L.F("{0} is present", "SYSTEM.INTERP / KANJI.KRN"));
+        return (null, L.T("No file that shows the platform was found"));
     }
 
     /// <summary>

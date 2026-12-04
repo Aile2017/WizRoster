@@ -54,8 +54,8 @@ public class PoisonTests
     public void RawFields_DescribePoisonAndLocation()
     {
         var f = RawFields.Extra.Single(r => r.Offset == 200);
-        Assert.Contains("毒", f.Description);
+        Assert.Contains("Poison", f.Description);
         Assert.True(f.Signed);
-        Assert.Contains("階", RawFields.Extra.Single(r => r.Offset == 204).Description);
+        Assert.Contains("Level", RawFields.Extra.Single(r => r.Offset == 204).Description);
     }
 }

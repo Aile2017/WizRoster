@@ -13,20 +13,20 @@ public static class ValueRanges
     public const int NameMaxLength = 15;
 
     /// <summary>0〜32,767 の項目(位置と名前)。範囲外の警告に使う。</summary>
-    public static readonly IReadOnlyList<(int Offset, string Name)> NonNegativeIntegers =
+    public static IReadOnlyList<(int Offset, string Name)> NonNegativeIntegers =>
     [
-        (Character.OffAge, "年齢"),
-        (Character.OffMaxLevel, "最高レベル"),
-        (Character.OffLevel, "レベル"),
+        (Character.OffAge, L.T("Age")),
+        (Character.OffMaxLevel, L.T("Max level")),
+        (Character.OffLevel, L.T("Level")),
         (Character.OffHp, "HP"),
-        (Character.OffHpMax, "最大 HP"),
+        (Character.OffHpMax, L.T("Max HP")),
     ];
 
     /// <summary>TWIZLONG の項目(位置と名前)。各ワードが 0〜9,999 でないと形式として正しくない。</summary>
-    public static readonly IReadOnlyList<(int Offset, string Name)> WizLongs =
+    public static IReadOnlyList<(int Offset, string Name)> WizLongs =>
     [
-        (Character.OffGold, "所持金"),
-        (Character.OffExp, "経験値"),
+        (Character.OffGold, L.T("Gold")),
+        (Character.OffExp, L.T("Experience")),
     ];
 
     /// <summary>TWIZLONG の 3 ワードが正しい形式か。</summary>

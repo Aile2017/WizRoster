@@ -38,7 +38,7 @@ public class EncounterTests
         var s = RosterDocument.Open(path).Scenario;
 
         // BUBBLY SLIME は 1 階だけ。1 階の 1 組目(0〜3 番)が 3/4 × 1/4、2 組目(1〜5 番)には入らない
-        Assert.Equal("1階", EncounterInfo.LevelsText(s, 0));
+        Assert.Equal("L1", EncounterInfo.LevelsText(s, 0));
         Assert.Equal(0.1875, s.MazeLevels[0].WanderingChance(0), 6);
 
         // WERDNA は 10 階の決まったマス、MURPHY'S GHOST は 1 階のマスを調べると出る
@@ -80,10 +80,10 @@ public class MazeTests
             return;
         var s = RosterDocument.Open(Pc98).Scenario;
         var l1 = s.MazeLevels[0];
-        Assert.Equal("城への上り階段", MazeInfo.SpecialText(s, l1, l1.SpecialAt(0, 0)));
+        Assert.Equal("Stairs up to the castle", MazeInfo.SpecialText(s, l1, l1.SpecialAt(0, 0)));
         Assert.Equal(MazeLevel.SquareStairs, l1.SquareType(l1.SpecialAt(0, 10)));
         Assert.Equal(2, l1.Aux0(l1.SpecialAt(0, 10)));
-        Assert.Equal("エレベーター: 1〜4階", MazeInfo.SpecialText(s, l1, l1.SpecialAt(10, 8)));
+        Assert.Equal("Elevator: levels 1–4", MazeInfo.SpecialText(s, l1, l1.SpecialAt(10, 8)));
         // (0, 0) の西と南は壁(迷宮は端がつながっているので、外周がすべて壁とは限らない)
         Assert.Equal(Wall.Wall, l1.WallAt(0, 0, Direction.West));
         Assert.Equal(Wall.Wall, l1.WallAt(0, 0, Direction.South));
@@ -131,7 +131,7 @@ public class MazeMessageTests
         Assert.DoesNotContain(doc.MazeMessages.Get(3), l => l.StartsWith('^'));
         // 4 階の (10, 1) は BLUE RIBBON がないと通れない
         var l4 = doc.Scenario.MazeLevels[3];
-        Assert.EndsWith("100 BLUE RIBBON を持っていないと通れない", MazeInfo.SpecialText(doc.Scenario, l4, l4.SpecialAt(10, 1)));
+        Assert.EndsWith(", cannot pass without 100 BLUE RIBBON", MazeInfo.SpecialText(doc.Scenario, l4, l4.SpecialAt(10, 1)));
     }
 }
 
@@ -179,8 +179,8 @@ public class ItemSourceTests
         // MURAMASA BLADE は宝の表 18・19 だけ
         Assert.Equal([18, 19], s.Rewards.Where(r => EncounterInfo.ItemChance(s, r, 86, false) > 0).Select(r => r.Index));
         // BLUE RIBBON は 4 階 (11, 10)、BRONZE KEY は 1 階 (13, 3)
-        Assert.Contains((4, 11, 10, "手に入れる"), EncounterInfo.ItemSquares(s, 100));
+        Assert.Contains((4, 11, 10, "Given"), EncounterInfo.ItemSquares(s, 100));
         Assert.Contains(EncounterInfo.ItemSquares(s, 97), x => (x.Level, x.X, x.Y) == (1, 13, 3));
-        Assert.Contains("なし(戦闘では手に入らない)", EncounterInfo.ItemSourcesText(s, 97, false));
+        Assert.Contains("None (not obtained in battle)", EncounterInfo.ItemSourcesText(s, 97, false));
     }
 }

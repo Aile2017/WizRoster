@@ -24,7 +24,7 @@ internal sealed class CharacterEditor : UserControl
     private readonly ComboBox _status = EnumCombo(GameNames.Statuses);
     private readonly NumericUpDown _age = Num(0, ValueRanges.IntegerMax);
     private readonly Label _ageYears = Label("");
-    private readonly CheckBox _inMaze = new() { Text = "迷宮内にいる", AutoSize = true };
+    private readonly CheckBox _inMaze = new() { Text = L.T("In the maze"), AutoSize = true };
     private readonly NumericUpDown _level = Num(0, ValueRanges.IntegerMax);
     private readonly NumericUpDown _maxLevel = Num(0, ValueRanges.IntegerMax);
     private readonly NumericUpDown _hp = Num(0, ValueRanges.IntegerMax);
@@ -34,7 +34,7 @@ internal sealed class CharacterEditor : UserControl
     private readonly Label _poisonNote = new() { AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 6, 3, 3) };
     private readonly NumericUpDown _gold = Num(0, WizBytes.WizLongMax, 140);
     private readonly NumericUpDown _exp = Num(0, WizBytes.WizLongMax, 140);
-    private readonly Button _expSync = new() { Text = "レベルに合わせる", AutoSize = true };
+    private readonly Button _expSync = new() { Text = L.T("Match level"), AutoSize = true };
     private readonly Label _expInfo = new() { AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 0, 3, 3) };
 
     private readonly NumericUpDown[] _attrs = Enumerable.Range(0, 6).Select(_ => Num(0, ValueRanges.Packed5Max, 60)).ToArray();
@@ -237,22 +237,22 @@ internal sealed class CharacterEditor : UserControl
     private Control BuildBasic()
     {
         var t = FormTable();
-        AddRow(t, "名前", _name);
-        AddRow(t, "パスワード", _password);
-        AddRow(t, "種族", _race);
-        AddRow(t, "職業", _class);
-        AddRow(t, "属性", _align);
-        AddRow(t, "状態", _status);
-        AddRow(t, "毒", _poison, _poisonNote);
-        AddRow(t, "年齢(週)", _age, _ageYears);
+        AddRow(t, L.T("Name"), _name);
+        AddRow(t, L.T("Password"), _password);
+        AddRow(t, L.T("Race"), _race);
+        AddRow(t, L.T("Class"), _class);
+        AddRow(t, L.T("Alignment"), _align);
+        AddRow(t, L.T("Status"), _status);
+        AddRow(t, L.T("Poison"), _poison, _poisonNote);
+        AddRow(t, L.T("Age (weeks)"), _age, _ageYears);
         AddRow(t, "", _inMaze);
-        AddRow(t, "レベル", _level, Label("最高"), _maxLevel);
+        AddRow(t, L.T("Level"), _level, Label(L.T("Max")), _maxLevel);
         AddRow(t, "HP", _hp, Label("/"), _hpMax);
         AddRow(t, "AC", _ac);
-        AddRow(t, "所持金", _gold);
-        AddRow(t, "経験値", _exp, _expSync);
+        AddRow(t, L.T("Gold"), _gold);
+        AddRow(t, L.T("Experience"), _exp, _expSync);
         AddRow(t, "", _expInfo);
-        return Group("基本", t);
+        return Group(L.T("Basic"), t);
     }
 
     private Control BuildAttributes()
@@ -266,7 +266,7 @@ internal sealed class CharacterEditor : UserControl
             t.Controls.Add(Label(GameNames.Attributes[i + 1]), 2, row);
             t.Controls.Add(_attrs[i + 1], 3, row);
         }
-        var attrGroup = Group("能力値(0〜31。ゲームの上限は 18)", t);
+        var attrGroup = Group(L.T("Attributes (0–31; the game's maximum is 18)"), t);
 
         var s = FormTable(4);
         for (int i = 0; i < 5; i++)
@@ -281,49 +281,49 @@ internal sealed class CharacterEditor : UserControl
             s.Controls.Add(label, i % 2 * 2, row);
             s.Controls.Add(_saves[i], i % 2 * 2 + 1, row);
         }
-        var saveGroup = Group("セービングスロー(小さいほど有利)", s);
+        var saveGroup = Group(L.T("Saving throws (lower is better)"), s);
         _tips.SetToolTip(saveGroup, GameNames.SavingThrowFormula);
         return Column(attrGroup, saveGroup);
     }
 
-    private Control BuildItems() => Group("持ち物(空けた欄は前に詰めます)", _items);
+    private Control BuildItems() => Group(L.T("Possessions (empty rows are moved up)"), _items);
 
     private Control BuildSpells()
     {
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top };
-        t.Controls.Add(Label("魔術師"), 0, 0);
-        t.Controls.Add(Label("僧侶"), 1, 0);
+        t.Controls.Add(Label(L.T("Mage")), 0, 0);
+        t.Controls.Add(Label(L.T("Priest")), 1, 0);
         t.Controls.Add(_mageSpells, 0, 1);
         t.Controls.Add(_priestSpells, 1, 1);
 
         var sp = new TableLayoutPanel { ColumnCount = 8, AutoSize = true, Dock = DockStyle.Top };
-        sp.Controls.Add(Label("回数"), 0, 0);
+        sp.Controls.Add(Label(L.T("Points")), 0, 0);
         for (int lv = 0; lv < 7; lv++)
             sp.Controls.Add(Label($"Lv{lv + 1}"), lv + 1, 0);
-        sp.Controls.Add(Label("魔術師"), 0, 1);
-        sp.Controls.Add(Label("僧侶"), 0, 2);
+        sp.Controls.Add(Label(L.T("Mage")), 0, 1);
+        sp.Controls.Add(Label(L.T("Priest")), 0, 2);
         // タブ順は追加した順になるので、魔術師の Lv1〜7 を先に、続けて僧侶の Lv1〜7
         for (int lv = 0; lv < 7; lv++)
             sp.Controls.Add(_mageSp[lv], lv + 1, 1);
         for (int lv = 0; lv < 7; lv++)
             sp.Controls.Add(_priestSp[lv], lv + 1, 2);
 
-        var note = Label("※ 回数はゲームが覚えている呪文とレベルから計算し直すことがあります。");
+        var note = Label(L.T("* The game may recalculate the points from the spells known and the level."));
         note.ForeColor = SystemColors.GrayText;
 
         var panel = new TableLayoutPanel { ColumnCount = 1, AutoSize = true, Dock = DockStyle.Top };
         panel.Controls.Add(t);
         panel.Controls.Add(sp);
         panel.Controls.Add(note);
-        return Group("呪文", panel);
+        return Group(L.T("Spells"), panel);
     }
 
     private Control BuildRight()
     {
-        _rawGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Offset", HeaderText = "位置", ReadOnly = true, FillWeight = 12 });
-        _rawGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Field", HeaderText = "名前", ReadOnly = true, FillWeight = 25 });
-        _rawGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Value", HeaderText = "値", FillWeight = 15 });
-        _rawGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Desc", HeaderText = "説明", ReadOnly = true, FillWeight = 48 });
+        _rawGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Offset", HeaderText = L.T("Offset"), ReadOnly = true, FillWeight = 12 });
+        _rawGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Field", HeaderText = L.T("Name"), ReadOnly = true, FillWeight = 25 });
+        _rawGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Value", HeaderText = L.T("Value"), FillWeight = 15 });
+        _rawGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Desc", HeaderText = L.T("Description"), ReadOnly = true, FillWeight = 48 });
         foreach (var f in RawFields.Extra)
         {
             int row = _rawGrid.Rows.Add($"+{f.Offset}", f.Name, "", f.Description);
@@ -331,14 +331,14 @@ internal sealed class CharacterEditor : UserControl
         }
 
         var tabs = new TabControl { Dock = DockStyle.Fill };
-        var rawPage = new TabPage("その他(生の値)");
+        var rawPage = new TabPage(L.T("Other (raw values)"));
         rawPage.Controls.Add(_rawGrid);
-        var hexPage = new TabPage("16 進(208 バイト)");
+        var hexPage = new TabPage(L.T("Hex (208 bytes)"));
         hexPage.Controls.Add(_hex);
         tabs.TabPages.Add(rawPage);
         tabs.TabPages.Add(hexPage);
 
-        var warnGroup = new GroupBox { Text = "警告(ゲームのルールに合わない点)", Dock = DockStyle.Fill };
+        var warnGroup = new GroupBox { Text = L.T("Warnings (things that break the game's rules)"), Dock = DockStyle.Fill };
         warnGroup.Controls.Add(_warnings);
 
         var split = new SplitContainer
@@ -491,7 +491,7 @@ internal sealed class CharacterEditor : UserControl
         int max = f.Signed ? short.MaxValue : ushort.MaxValue;
         if (!TryParseNumber(text, out int v) || v < min || v > max)
         {
-            _rawGrid.Rows[e.RowIndex].ErrorText = $"{min}〜{max} の数値を入れてください(16 進は 0x を付ける)。";
+            _rawGrid.Rows[e.RowIndex].ErrorText = L.F("Enter a number from {0} to {1} (prefix hex with 0x).", min, max);
             e.Cancel = true;
         }
         else
@@ -584,12 +584,12 @@ internal sealed class CharacterEditor : UserControl
         if (c == null)
             return;
 
-        _ageYears.Text = $"({c.Age / 52} 歳 {c.Age % 52} 週)";
+        _ageYears.Text = L.F("({0} years {1} weeks)", c.Age / 52, c.Age % 52);
 
         // 毒(+200)。迷宮に置き去りのときは同じ場所が位置なので編集させない(「その他」の欄で見られる)
         bool left = c.IsLeftInMaze;
         _poison.Enabled = !left;
-        _poisonNote.Text = left ? "(迷宮に置き去り中。+200〜+204 は位置)" : "(0 = なし。1 歩ごとに HP が減る)";
+        _poisonNote.Text = left ? L.T("(left in the maze; +200 to +204 are the position)") : L.T("(0 = none; HP goes down each step)");
         bool loadingBefore = _loading;
         _loading = true;
         SetNum(_poison, left ? 0 : Math.Max(0, c.Poison));
@@ -599,7 +599,7 @@ internal sealed class CharacterEditor : UserControl
         _expSync.Enabled = hasTable;
         _expInfo.Text = hasTable
             ? _scenario!.Experience!.Describe(c.Class, c.Level, c.Experience)
-            : "(経験値の表がないため、レベルとの対応は分かりません)";
+            : L.T("(there is no experience table, so the matching level is not known)");
 
         bool wasLoading = _loading;
         _loading = true;
@@ -626,7 +626,7 @@ internal sealed class CharacterEditor : UserControl
                 _warnings.Items.Add(w);
         }
         if (_warnings.Items.Count == 0)
-            _warnings.Items.Add("(なし)");
+            _warnings.Items.Add(L.T("(none)"));
         _warnings.EndUpdate();
     }
 

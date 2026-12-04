@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name=" (chest)" xml:space="preserve"><value>(宝箱)</value></data>
+  <data name=" (equal chances)" xml:space="preserve"><value>(同じ確率)</value></data>
+  <data name=" (has characters)" xml:space="preserve"><value>(キャラクタあり)</value></data>
+  <data name=" (higher numbers are rarer)" xml:space="preserve"><value>(番号の大きいものほど出にくい)</value></data>
+  <data name=" (no characters)" xml:space="preserve"><value>(キャラクタなし)</value></data>
+  <data name=" (no more)" xml:space="preserve"><value>(もう出ない)</value></data>
+  <data name=" (one of numbers {0}–{1})" xml:space="preserve"><value>(番号 {0}〜{1} のどれか)</value></data>
+  <data name=" (random arrival square)" xml:space="preserve"><value>(着く位置は乱数)</value></data>
+  <data name=" (type 7, value {0})" xml:space="preserve"><value>(種類 7、値 {0})</value></data>
+  <data name=" (type {0}, value {1})" xml:space="preserve"><value>(種類 {0}、値 {1})</value></data>
+  <data name=" (unconfirmed)" xml:space="preserve"><value>(未確認)</value></data>
+  <data name=" ({0} more times)" xml:space="preserve"><value>(あと {0} 回)</value></data>
+  <data name=" + {0} item rows" xml:space="preserve"><value> + アイテム {0} 行</value></data>
+  <data name=" [write-protected]" xml:space="preserve"><value> [書き込み禁止]</value></data>
+  <data name=" to {0}, one of them" xml:space="preserve"><value> 〜 {0} のどれか</value></data>
+  <data name="&quot;{0}&quot;" xml:space="preserve"><value>「{0}」</value></data>
+  <data name="&quot;{0}&quot; in Extra (allowed: {1})" xml:space="preserve"><value>Extra の「{0}」(使えるのは {1})</value></data>
+  <data name="&quot;{0}&quot; is not installed. &quot;{1}&quot; is used instead." xml:space="preserve"><value>「{0}」はインストールされていません。代わりに「{1}」を使います。</value></data>
+  <data name="&amp;Boltac's Trading Post Stock..." xml:space="preserve"><value>ボルタック商店の在庫(&amp;B)...</value></data>
+  <data name="&amp;Character" xml:space="preserve"><value>キャラクタ(&amp;C)</value></data>
+  <data name="&amp;Copy to Another Slot..." xml:space="preserve"><value>別のスロットへコピー(&amp;C)...</value></data>
+  <data name="&amp;Delete (Empty the Slot)" xml:space="preserve"><value>削除して空きにする(&amp;D)</value></data>
+  <data name="&amp;Export..." xml:space="preserve"><value>書き出し(&amp;E)...</value></data>
+  <data name="&amp;File" xml:space="preserve"><value>ファイル(&amp;F)</value></data>
+  <data name="&amp;Import..." xml:space="preserve"><value>読み込み(&amp;I)...</value></data>
+  <data name="&amp;Items..." xml:space="preserve"><value>アイテム一覧(&amp;I)...</value></data>
+  <data name="&amp;Monsters..." xml:space="preserve"><value>モンスター一覧(&amp;M)...</value></data>
+  <data name="&amp;New" xml:space="preserve"><value>新規作成(&amp;N)</value></data>
+  <data name="&amp;Open..." xml:space="preserve"><value>開く(&amp;O)...</value></data>
+  <data name="&amp;Revert This Slot" xml:space="preserve"><value>このスロットの変更を取り消す(&amp;R)</value></data>
+  <data name="&amp;Reward Tables..." xml:space="preserve"><value>宝の表(&amp;T)...</value></data>
+  <data name="&amp;Save" xml:space="preserve"><value>上書き保存(&amp;S)</value></data>
+  <data name="&amp;Tools" xml:space="preserve"><value>便利(&amp;T)</value></data>
+  <data name="&amp;View" xml:space="preserve"><value>表示(&amp;V)</value></data>
+  <data name="(0 = none; HP goes down each step)" xml:space="preserve"><value>(0 = なし。1 歩ごとに HP が減る)</value></data>
+  <data name="(empty)" xml:space="preserve"><value>(空き)</value></data>
+  <data name="(left in the maze; +200 to +204 are the position)" xml:space="preserve"><value>(迷宮に置き去り中。+200〜+204 は位置)</value></data>
+  <data name="(no names)" xml:space="preserve"><value>(名前なし)</value></data>
+  <data name="(no such number)" xml:space="preserve"><value>(ない番号)</value></data>
+  <data name="(none)" xml:space="preserve"><value>(なし)</value></data>
+  <data name="(there is no experience table, so the matching level is not known)" xml:space="preserve"><value>(経験値の表がないため、レベルとの対応は分かりません)</value></data>
+  <data name="({0} years {1} weeks)" xml:space="preserve"><value>({0} 歳 {1} 週)</value></data>
+  <data name="({0}, {1}) on this level" xml:space="preserve"><value>この階の ({0}, {1})</value></data>
+  <data name="({1}, {2}) on level {0}" xml:space="preserve"><value>{0}階の ({1}, {2})</value></data>
+  <data name="* The game may recalculate the points from the spells known and the level." xml:space="preserve"><value>※ 回数はゲームが覚えている呪文とレベルから計算し直すことがあります。</value></data>
+  <data name=", a fee of {0:N0} gold (FEE)" xml:space="preserve"><value>、料金 {0:N0} ゴールド(FEE)</value></data>
+  <data name=", a riddle (ANSWER ?)" xml:space="preserve"><value>、謎かけ(ANSWER ?)</value></data>
+  <data name=", alignments that may pass: {0} (sent back unless everyone is)" xml:space="preserve"><value>、通れる性格: {0}(全員がそうでないと戻される)</value></data>
+  <data name=", cannot pass without {0}" xml:space="preserve"><value>、{0} を持っていないと通れない</value></data>
+  <data name=", choose who wades into the water (WADE)" xml:space="preserve"><value>、誰が水に入るか選ぶ(WADE)</value></data>
+  <data name=", gives {0}" xml:space="preserve"><value>、{0} を手に入れる</value></data>
+  <data name=", lights go on" xml:space="preserve"><value>、明かりがつく</value></data>
+  <data name=", lights go out" xml:space="preserve"><value>、明かりが消える</value></data>
+  <data name=", places battles in the rooms within {0} squares" xml:space="preserve"><value>、周り {0} マスの玄室に戦闘を置く</value></data>
+  <data name=", searching it finds nothing (already taken)" xml:space="preserve"><value>、調べても何もない(もう取った)</value></data>
+  <data name=", searching it gives {0} (any number of times)" xml:space="preserve"><value>、調べると {0}(何度でも)</value></data>
+  <data name=", searching it gives {0} (only once)" xml:space="preserve"><value>、調べると {0}(1 回だけ)</value></data>
+  <data name=", searching it starts a battle with {0} (any number of times)" xml:space="preserve"><value>、調べると {0} と戦闘(何度でも)</value></data>
+  <data name=", sent back to the castle" xml:space="preserve"><value>、城に戻される</value></data>
+  <data name="-1 = no limit." xml:space="preserve"><value>-1 = 無制限。</value></data>
+  <data name="0 (not sold in the shop)" xml:space="preserve"><value>0(店に並ばない)</value></data>
+  <data name="0 (the data is 0; the game seems to calculate it; not analyzed)" xml:space="preserve"><value>0(データは 0。ゲームが計算していると思われる。未解析)</value></data>
+  <data name="1 year older" xml:space="preserve"><value>1 歳年を取る</value></data>
+  <data name="1 year younger" xml:space="preserve"><value>1 歳若返る</value></data>
+  <data name="A character file should be {0} bytes, but it is {1} bytes." xml:space="preserve"><value>キャラクタファイルは {0} バイトのはずですが、{1} バイトです。</value></data>
+  <data name="A character is {0} bytes." xml:space="preserve"><value>キャラクタは {0} バイトです。</value></data>
+  <data name="A reward table has up to {0} rows." xml:space="preserve"><value>宝の表の行は {0} までです。</value></data>
+  <data name="A {0} cannot be {1}." xml:space="preserve"><value>{0} は {1} にはなれません。</value></data>
+  <data name="AC mod" xml:space="preserve"><value>AC 補正</value></data>
+  <data name="AC mod {0} (AC {1} when equipped)  Hit {2}  Damage {3}  Swings {4}  Critical {5}" xml:space="preserve"><value>AC 補正 {0}(装備で AC {1})  命中 {2}  ダメージ {3}  攻撃回数 {4}  クリティカル {5}</value></data>
+  <data name="AC {0:+0;-0;0}  Hit {1:+0;-0;0}  Damage {2}d{3}{4:+0;-0;+0}  Extra swings {5}  Critical {6}" xml:space="preserve"><value>AC {0:+0;-0;0}  命中 {1:+0;-0;0}  ダメージ {2}d{3}{4:+0;-0;+0}  追加攻撃 {5}  クリティカル {6}</value></data>
+  <data name="AC {0} when equipped" xml:space="preserve"><value>装備で AC {0}</value></data>
+  <data name="Age" xml:space="preserve"><value>年齢</value></data>
+  <data name="Age (weeks)" xml:space="preserve"><value>年齢(週)</value></data>
+  <data name="Agility" xml:space="preserve"><value>素早さ</value></data>
+  <data name="Alarm" xml:space="preserve"><value>警報</value></data>
+  <data name="Alignment" xml:space="preserve"><value>属性</value></data>
+  <data name="All classes" xml:space="preserve"><value>全職業</value></data>
+  <data name="All files" xml:space="preserve"><value>すべてのファイル</value></data>
+  <data name="All mage spells" xml:space="preserve"><value>魔術師の呪文をすべて</value></data>
+  <data name="All priest spells" xml:space="preserve"><value>僧侶の呪文をすべて</value></data>
+  <data name="Also write the item and monster changes to these disks in the same file?" xml:space="preserve"><value>アイテム・モンスターの変更を、同じファイルの次のディスクにも書きますか?</value></data>
+  <data name="Animal" xml:space="preserve"><value>動物</value></data>
+  <data name="Appears as a partner of " xml:space="preserve"><value>仲間として出る </value></data>
+  <data name="Appears when a fixed square is searched" xml:space="preserve"><value>決まったマスを調べると出る</value></data>
+  <data name="Apple II (DOS 3.3 order .dsk)" xml:space="preserve"><value>Apple II (DOS 3.3 順 .dsk)</value></data>
+  <data name="Apple II (ProDOS order .po)" xml:space="preserve"><value>Apple II (ProDOS 順 .po)</value></data>
+  <data name="Armor" xml:space="preserve"><value>鎧</value></data>
+  <data name="As written in {0}: {1} / {2} (the expansion of abbreviations is a guess)" xml:space="preserve"><value>{0} の表記: {1} / {2}(略記の展開は推測)</value></data>
+  <data name="Attacks" xml:space="preserve"><value>攻撃</value></data>
+  <data name="Attacks {0}: {1}" xml:space="preserve"><value>攻撃 {0} 回: {1}</value></data>
+  <data name="Attribute {0}" xml:space="preserve"><value>能力値 {0}</value></data>
+  <data name="Attributes (0–31; the game's maximum is 18)" xml:space="preserve"><value>能力値(0〜31。ゲームの上限は 18)</value></data>
+  <data name="Award bits (marks for finishing and such; shown as symbols on the status screen)" xml:space="preserve"><value>称号のビット(クリアの印など。ステータス画面で記号になる)</value></data>
+  <data name="Basic" xml:space="preserve"><value>基本</value></data>
+  <data name="Battle copy of the protection bits (from +190 at the start of a battle)" xml:space="preserve"><value>防御の対象 ビット列の戦闘用の写し(戦闘の始めに +190 から)</value></data>
+  <data name="Battle copy of the resistance bits (from +194 at the start of a battle)" xml:space="preserve"><value>抵抗 ビット列の戦闘用の写し(戦闘の始めに +194 から)</value></data>
+  <data name="Battles that give it (the reward of the first monster; the chance is for one battle won)" xml:space="preserve"><value>入手できる戦闘(先頭のモンスターの宝。確率は 1 回の戦闘に勝ったとき)</value></data>
+  <data name="Become a basic class and die" xml:space="preserve"><value>基本職に転職して死亡</value></data>
+  <data name="Become a lord" xml:space="preserve"><value>君主に転職</value></data>
+  <data name="Become a ninja" xml:space="preserve"><value>忍者に転職</value></data>
+  <data name="Become a samurai" xml:space="preserve"><value>侍に転職</value></data>
+  <data name="Become a samurai, lord or ninja (random)" xml:space="preserve"><value>侍・君主・忍者に転職(乱数)</value></data>
+  <data name="Bit 6 (unused)" xml:space="preserve"><value>ビット6(不使用)</value></data>
+  <data name="Bit {0}" xml:space="preserve"><value>ビット{0}</value></data>
+  <data name="Black line = wall, blue = door, red dashes = secret door, light yellow = room, gray = darkness, brown = rock (entering kills). S = stairs, P = pit, C = chute, R = spinner, T = teleport, O = OUCH, E = elevator, F = spells do not work, M = message, B = fixed battle" xml:space="preserve"><value>黒線 = 壁、青 = 扉、赤の破線 = 隠し扉、薄黄 = 玄室、灰 = 暗闇、茶 = 岩(入ると死ぬ)。階 = 階段、穴 = 落とし穴、落 = シュート、回 = 回転床、移 = テレポート、痛 = OUCH、昇 = エレベーター、魔 = 呪文が効かない、文 = メッセージ、戦 = 決まった戦闘</value></data>
+  <data name="Block {0} + {1}" xml:space="preserve"><value>ブロック {0} + {1}</value></data>
+  <data name="Block {0} is outside the disk." xml:space="preserve"><value>ブロック {0} はディスクの範囲外です。</value></data>
+  <data name="Block {0} is outside the image." xml:space="preserve"><value>ブロック {0} はイメージの範囲外です。</value></data>
+  <data name="Boltac's Trading Post Stock" xml:space="preserve"><value>ボルタック商店の在庫</value></data>
+  <data name="Breath" xml:space="preserve"><value>ブレス</value></data>
+  <data name="Breath (half damage) and the gas bomb chest trap. Avoided if a random 0–19 is at least this value.&#xA;Class: thief −3, ninja −3. Race: dwarf −4" xml:space="preserve"><value>ブレス(ダメージ半減)と宝箱のガス爆弾。0〜19 の乱数がこの値以上なら避ける。
+職業: 盗賊 −3、忍者 −3。種族: ドワーフ −4</value></data>
+  <data name="Breath/gas" xml:space="preserve"><value>ブレス・ガス</value></data>
+  <data name="Built-in" xml:space="preserve"><value>既定</value></data>
+  <data name="Calls for help" xml:space="preserve"><value>仲間を呼ぶ</value></data>
+  <data name="Cancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Candidates" xml:space="preserve"><value>候補の数</value></data>
+  <data name="Chance %" xml:space="preserve"><value>確率 %</value></data>
+  <data name="Changes are written to the disk by Save in the main window (a backup is made before saving)." xml:space="preserve"><value>変更はメイン画面の保存でディスクに書きます(保存前のバックアップあり)。</value></data>
+  <data name="Changes into" xml:space="preserve"><value>変化先</value></data>
+  <data name="Character JSON" xml:space="preserve"><value>キャラクタ JSON</value></data>
+  <data name="Character raw data" xml:space="preserve"><value>キャラクタ 生データ</value></data>
+  <data name="Characters" xml:space="preserve"><value>キャラクタ</value></data>
+  <data name="Chest" xml:space="preserve"><value>宝箱</value></data>
+  <data name="Chest (possible traps: {0})" xml:space="preserve"><value>宝箱あり(罠の候補: {0})</value></data>
+  <data name="Chest and traps" xml:space="preserve"><value>宝箱と罠</value></data>
+  <data name="Chute: falls to {0}" xml:space="preserve"><value>シュート: {0} へ落ちる</value></data>
+  <data name="Class" xml:space="preserve"><value>職業</value></data>
+  <data name="Class {0}  Lv {1}  HP {2} ({3}–{4})  AC {5}  Group size {6} ({7}–{8})" xml:space="preserve"><value>種族 {0}  Lv {1}  HP {2}({3}〜{4})  AC {5}  出現数 {6}({7}〜{8})</value></data>
+  <data name="Classes that can equip" xml:space="preserve"><value>装備できる職業</value></data>
+  <data name="Classes that can equip {0}" xml:space="preserve"><value>装備できる職業 {0}</value></data>
+  <data name="Cold" xml:space="preserve"><value>冷気</value></data>
+  <data name="Contents (chance)" xml:space="preserve"><value>中身(確率)</value></data>
+  <data name="Copy the character in slot {0} to which slot?" xml:space="preserve"><value>スロット {0} のキャラクタをどこへコピーしますか?</value></data>
+  <data name="Copy to Another Slot" xml:space="preserve"><value>別のスロットへコピー</value></data>
+  <data name="Copy..." xml:space="preserve"><value>コピー...</value></data>
+  <data name="Could not import the file." xml:space="preserve"><value>読み込めませんでした。</value></data>
+  <data name="Could not open the file." xml:space="preserve"><value>開けませんでした。</value></data>
+  <data name="Could not save the settings." xml:space="preserve"><value>設定を保存できませんでした。</value></data>
+  <data name="Could not save. Check that no emulator has the image open." xml:space="preserve"><value>保存できませんでした。エミュレータがイメージを開いていないか確かめてください。</value></data>
+  <data name="Count" xml:space="preserve"><value>回数</value></data>
+  <data name="Create a character in this slot" xml:space="preserve"><value>このスロットにキャラクタを作る</value></data>
+  <data name="Critical" xml:space="preserve"><value>クリティカル</value></data>
+  <data name="Critical hit" xml:space="preserve"><value>クリティカル</value></data>
+  <data name="Critical hit (decapitation). On if not 0. From ninja and the equipped weapon" xml:space="preserve"><value>クリティカル(首をはねる)。0 以外で有効。忍者と、装備した武器から</value></data>
+  <data name="Crossbow bolt/exploding box/splinters/blades/stunner" xml:space="preserve"><value>クロスボウの矢・爆発する箱・木片・刃・スタナー</value></data>
+  <data name="Crystal of evil (#3)" xml:space="preserve"><value>悪のクリスタル(#3)</value></data>
+  <data name="Crystal of good (#3)" xml:space="preserve"><value>善のクリスタル(#3)</value></data>
+  <data name="Cursed" xml:space="preserve"><value>呪い</value></data>
+  <data name="D88 disk {0} &quot;{1}&quot; ({2})" xml:space="preserve"><value>D88 ディスク {0}「{1}」({2})</value></data>
+  <data name="D88 disk {0} has a track with a different sector size ({1} and {2}). Disks of this form are not supported." xml:space="preserve"><value>D88 ディスク {0} にセクタの大きさが違うトラックがあります({1} と {2})。この形のディスクには対応していません。</value></data>
+  <data name="D88 disk {0} has a track with two sectors of the same number. Disks of this form are not supported." xml:space="preserve"><value>D88 ディスク {0} に同じ番号のセクタが重なったトラックがあります。この形のディスクには対応していません。</value></data>
+  <data name="Damage" xml:space="preserve"><value>ダメージ</value></data>
+  <data name="Damage bonus (the weapon's value + the strength bonus)" xml:space="preserve"><value>ダメージ 加算(武器の値 + 力の補正)</value></data>
+  <data name="Darkness" xml:space="preserve"><value>暗闇</value></data>
+  <data name="Default font" xml:space="preserve"><value>既定のフォント</value></data>
+  <data name="Delete slot {0} ({1}) and leave it empty?&#xA;(The image does not change until you save.)" xml:space="preserve"><value>スロット {0}({1})を削除して空きにします。よろしいですか?
+(保存するまではイメージは変わりません)</value></data>
+  <data name="Demon" xml:space="preserve"><value>悪魔</value></data>
+  <data name="Description" xml:space="preserve"><value>説明</value></data>
+  <data name="Details" xml:space="preserve"><value>説明</value></data>
+  <data name="Disk images" xml:space="preserve"><value>ディスクイメージ</value></data>
+  <data name="Disk {0} &quot;{1}&quot;" xml:space="preserve"><value>ディスク {0}「{1}」</value></data>
+  <data name="Disk {0} cannot be opened." xml:space="preserve"><value>ディスク {0} は開けません。</value></data>
+  <data name="Dragon" xml:space="preserve"><value>竜</value></data>
+  <data name="E&amp;xit" xml:space="preserve"><value>終了(&amp;X)</value></data>
+  <data name="Edit" xml:space="preserve"><value>編集</value></data>
+  <data name="Effects when equipped" xml:space="preserve"><value>装備したときの効果</value></data>
+  <data name="Effects when used" xml:space="preserve"><value>使ったときの効果</value></data>
+  <data name="Elevator: levels {0}–{1}" xml:space="preserve"><value>エレベーター: {0}〜{1}階</value></data>
+  <data name="Enchanted" xml:space="preserve"><value>魔法生物</value></data>
+  <data name="Encounter limit" xml:space="preserve"><value>出現の上限</value></data>
+  <data name="English" xml:space="preserve"><value>英語</value></data>
+  <data name="Enter a number from {0} to {1} (prefix hex with 0x)." xml:space="preserve"><value>{0}〜{1} の数値を入れてください(16 進は 0x を付ける)。</value></data>
+  <data name="Enter a number from −1 to {0} (−1 = unlimited)." xml:space="preserve"><value>−1〜{0} の数値を入れてください(−1 = 無限)。</value></data>
+  <data name="Equipped" xml:space="preserve"><value>装備</value></data>
+  <data name="Equipping it lowers (improves) AC by this value." xml:space="preserve"><value>装備すると AC がこの値だけ下がる(良くなる)。</value></data>
+  <data name="Evil" xml:space="preserve"><value>悪</value></data>
+  <data name="Experience" xml:space="preserve"><value>経験値</value></data>
+  <data name="Experience +50,000" xml:space="preserve"><value>経験値 +50,000</value></data>
+  <data name="Experience is worth Lv {0} (the level should go up at the inn)" xml:space="preserve"><value>経験値は Lv {0} 相当(宿屋でレベルが上がる見込み)</value></data>
+  <data name="Experience is worth Lv {0} / {2:N0} more to Lv {1}" xml:space="preserve"><value>経験値は Lv {0} 相当 / Lv {1} まであと {2:N0}</value></data>
+  <data name="Experience {0}  Picture number {1}" xml:space="preserve"><value>経験値 {0}  絵の番号 {1}</value></data>
+  <data name="Export a character" xml:space="preserve"><value>キャラクタの書き出し</value></data>
+  <data name="Export..." xml:space="preserve"><value>書き出し...</value></data>
+  <data name="Fighter" xml:space="preserve"><value>戦士</value></data>
+  <data name="Fire" xml:space="preserve"><value>炎</value></data>
+  <data name="First item number" xml:space="preserve"><value>最初のアイテム番号</value></data>
+  <data name="Fixed battle: {0}{1} ({2})" xml:space="preserve"><value>決まった戦闘: {0}{1}({2})</value></data>
+  <data name="Fixed {0}" xml:space="preserve"><value>固定 {0}</value></data>
+  <data name="Fixed-square battle" xml:space="preserve"><value>決まったマスの戦闘</value></data>
+  <data name="Font" xml:space="preserve"><value>フォント</value></data>
+  <data name="Forget All Spells" xml:space="preserve"><value>呪文をすべて忘れる</value></data>
+  <data name="Found by searching (any number of times)" xml:space="preserve"><value>調べると手に入る(何度でも)</value></data>
+  <data name="Found by searching (only once)" xml:space="preserve"><value>調べると手に入る(1 回だけ)</value></data>
+  <data name="Full HP" xml:space="preserve"><value>HP 全回復</value></data>
+  <data name="Fully restores the user" xml:space="preserve"><value>本人を全快</value></data>
+  <data name="Game data" xml:space="preserve"><value>ゲームデータ</value></data>
+  <data name="Gas bomb" xml:space="preserve"><value>ガス爆弾</value></data>
+  <data name="Gauntlets" xml:space="preserve"><value>小手</value></data>
+  <data name="Giant" xml:space="preserve"><value>巨人</value></data>
+  <data name="Given" xml:space="preserve"><value>手に入れる</value></data>
+  <data name="Gold" xml:space="preserve"><value>所持金</value></data>
+  <data name="Gold +50,000" xml:space="preserve"><value>ゴールド +50,000</value></data>
+  <data name="Gold {0:N0}" xml:space="preserve"><value>ゴールド {0:N0}</value></data>
+  <data name="Gold {0:N0}–{1:N0}" xml:space="preserve"><value>ゴールド {0:N0}〜{1:N0}</value></data>
+  <data name="Good" xml:space="preserve"><value>善</value></data>
+  <data name="Group size" xml:space="preserve"><value>出現数</value></data>
+  <data name="HP regained" xml:space="preserve"><value>HP 回復</value></data>
+  <data name="HP regained per step (works just by carrying it)." xml:space="preserve"><value>1 歩ごとの HP 回復(持っているだけで効く)。</value></data>
+  <data name="HP regained per step in the maze (changed by the poison amount). The highest of the possessions" xml:space="preserve"><value>迷宮を 1 歩ごとの HP 回復量(毒の量を引いた分だけ増減)。持ち物の最大値</value></data>
+  <data name="HP regained {0} (per step; works just by carrying it)" xml:space="preserve"><value>HP 回復 {0}(1 歩ごと。持っているだけで効く)</value></data>
+  <data name="Has a chest" xml:space="preserve"><value>宝箱あり</value></data>
+  <data name="Helmet" xml:space="preserve"><value>兜</value></data>
+  <data name="Hex (208 bytes)" xml:space="preserve"><value>16 進(208 バイト)</value></data>
+  <data name="Hit" xml:space="preserve"><value>命中</value></data>
+  <data name="Hit bonus (calculated from class, level, strength and equipment)" xml:space="preserve"><value>命中の補正(職業・レベル・力と装備から計算)</value></data>
+  <data name="Humanoid" xml:space="preserve"><value>小人</value></data>
+  <data name="I.Q." xml:space="preserve"><value>知恵</value></data>
+  <data name="Identified" xml:space="preserve"><value>鑑定</value></data>
+  <data name="Identify and Uncurse All Possessions" xml:space="preserve"><value>持ち物をすべて鑑定し、呪いを解く</value></data>
+  <data name="Identify/uncurse" xml:space="preserve"><value>鑑定・呪い解除</value></data>
+  <data name="Import a character" xml:space="preserve"><value>キャラクタの読み込み</value></data>
+  <data name="Import from a file..." xml:space="preserve"><value>ファイルから読み込む...</value></data>
+  <data name="Import..." xml:space="preserve"><value>読み込み...</value></data>
+  <data name="In the maze" xml:space="preserve"><value>迷宮内にいる</value></data>
+  <data name="In the shop" xml:space="preserve"><value>店に並ぶ</value></data>
+  <data name="Insect" xml:space="preserve"><value>昆虫</value></data>
+  <data name="Item" xml:space="preserve"><value>アイテム</value></data>
+  <data name="Item names: {0}" xml:space="preserve"><value>アイテム名: {0}</value></data>
+  <data name="Item number of possession {0}" xml:space="preserve"><value>持ち物 {0} のアイテム番号</value></data>
+  <data name="Item {0}" xml:space="preserve"><value>アイテム {0}</value></data>
+  <data name="Items ({0})" xml:space="preserve"><value>アイテム({0})</value></data>
+  <data name="Items {0}–{1}" xml:space="preserve"><value>アイテム {0}〜{1}</value></data>
+  <data name="Kana" xml:space="preserve"><value>かな</value></data>
+  <data name="Kanji" xml:space="preserve"><value>漢字</value></data>
+  <data name="Language" xml:space="preserve"><value>言語</value></data>
+  <data name="Learn All Mage Spells" xml:space="preserve"><value>魔術師の呪文をすべて覚える</value></data>
+  <data name="Learn All Priest Spells" xml:space="preserve"><value>僧侶の呪文をすべて覚える</value></data>
+  <data name="Legacy of Llylgamyn" xml:space="preserve"><value>リルガミンの遺産</value></data>
+  <data name="Level" xml:space="preserve"><value>レベル</value></data>
+  <data name="Level drain" xml:space="preserve"><value>レベル吸収</value></data>
+  <data name="Level drain {0}  HP regained {1}  Encounter limit {2}" xml:space="preserve"><value>レベル吸収 {0}  HP 回復 {1}  出現の上限 {2}</value></data>
+  <data name="Level when left in the maze (not 0 means left behind; −1 = missing)" xml:space="preserve"><value>迷宮に置き去りのときの階(0 以外なら置き去り。−1 = 行方不明)</value></data>
+  <data name="Level {0}" xml:space="preserve"><value>地下 {0} 階</value></data>
+  <data name="Level {0} needs {1:N0} experience, but the experience is {2:N0} (worth Lv {3})." xml:space="preserve"><value>レベル {0} に必要な経験値は {1:N0} ですが、経験値は {2:N0}(Lv {3} 相当)です。</value></data>
+  <data name="Levels" xml:space="preserve"><value>出現する階</value></data>
+  <data name="Levels where it is met wandering. &quot;Fixed&quot; is a fixed-square battle; &quot;Partner only&quot; means it only appears as another monster's partner." xml:space="preserve"><value>うろついて出会う階。「固定」は決まったマスの戦闘、「仲間のみ」はほかのモンスターの仲間としてだけ出る。</value></data>
+  <data name="Lost (LOST)" xml:space="preserve"><value>消失(LOST)</value></data>
+  <data name="Luck" xml:space="preserve"><value>運</value></data>
+  <data name="L{0}" xml:space="preserve"><value>{0}階</value></data>
+  <data name="Ma&amp;ze Maps..." xml:space="preserve"><value>迷宮の地図(&amp;Z)...</value></data>
+  <data name="Mage" xml:space="preserve"><value>魔術師</value></data>
+  <data name="Mage blaster" xml:space="preserve"><value>メイジブラスター</value></data>
+  <data name="Mage spell Lv" xml:space="preserve"><value>魔術師の呪文 Lv</value></data>
+  <data name="Mage spell points Lv{0}" xml:space="preserve"><value>魔術師呪文の回数 Lv{0}</value></data>
+  <data name="Match Experience to Level" xml:space="preserve"><value>経験値をレベルに合わせる</value></data>
+  <data name="Match level" xml:space="preserve"><value>レベルに合わせる</value></data>
+  <data name="Max" xml:space="preserve"><value>最高</value></data>
+  <data name="Max HP" xml:space="preserve"><value>最大 HP</value></data>
+  <data name="Max HP +1" xml:space="preserve"><value>最大 HP +1</value></data>
+  <data name="Max level" xml:space="preserve"><value>最高レベル</value></data>
+  <data name="Max times" xml:space="preserve"><value>最大回数</value></data>
+  <data name="Maze" xml:space="preserve"><value>迷宮</value></data>
+  <data name="Message {0}" xml:space="preserve"><value>メッセージ {0}</value></data>
+  <data name="Messages" xml:space="preserve"><value>メッセージ</value></data>
+  <data name="Misc" xml:space="preserve"><value>その他</value></data>
+  <data name="Monster class" xml:space="preserve"><value>種族</value></data>
+  <data name="Monster {0}" xml:space="preserve"><value>モンスター {0}</value></data>
+  <data name="Monsters ({0})" xml:space="preserve"><value>モンスター({0})</value></data>
+  <data name="Monsters that use it as their room reward ({0})" xml:space="preserve"><value>玄室の宝にしているモンスター({0})</value></data>
+  <data name="Monsters that use it as their wandering reward ({0})" xml:space="preserve"><value>うろつきの宝にしているモンスター({0})</value></data>
+  <data name="More than one {0} is equipped." xml:space="preserve"><value>{0}を 2 つ以上装備しています。</value></data>
+  <data name="Mythical" xml:space="preserve"><value>神話</value></data>
+  <data name="Name" xml:space="preserve"><value>名前</value></data>
+  <data name="Name &quot;{0}&quot; (up to {1} letters, digits and symbols)" xml:space="preserve"><value>名前「{0}」({1} 文字までの英数字・記号)</value></data>
+  <data name="Names" xml:space="preserve"><value>名前</value></data>
+  <data name="Neutral" xml:space="preserve"><value>中立</value></data>
+  <data name="No" xml:space="preserve"><value>なし</value></data>
+  <data name="No (cursed)" xml:space="preserve"><value>×(呪い)</value></data>
+  <data name="No UCSD p-System volume containing SCENARIO.DATA was found. Choose a disk that holds the characters (the scenario disk or the user disk)." xml:space="preserve"><value>SCENARIO.DATA を含む UCSD p-System ボリュームが見つかりませんでした。キャラクタの入ったディスク(シナリオ/ユーザーディスク)を指定してください。</value></data>
+  <data name="No chest" xml:space="preserve"><value>宝箱なし</value></data>
+  <data name="No class can equip it (nobody can equip it)." xml:space="preserve"><value>装備できる職業がありません(だれも装備できません)。</value></data>
+  <data name="No file that shows the platform was found" xml:space="preserve"><value>機種を示すファイルが見つからない</value></data>
+  <data name="No trap" xml:space="preserve"><value>罠なし</value></data>
+  <data name="No." xml:space="preserve"><value>番号</value></data>
+  <data name="Non-elemental spells" xml:space="preserve"><value>無属性呪文</value></data>
+  <data name="None" xml:space="preserve"><value>なし</value></data>
+  <data name="None (not obtained in battle)" xml:space="preserve"><value>なし(戦闘では手に入らない)</value></data>
+  <data name="Not an Apple II 140 KB image." xml:space="preserve"><value>Apple II 140KB イメージではありません。</value></data>
+  <data name="Not used by any check (only the value is calculated).&#xA;Class: bishop −2, ninja −4. Race: elf −2" xml:space="preserve"><value>どの判定にも使われていない(値の計算だけはされる)。
+職業: 司教 −2、忍者 −4。種族: エルフ −2</value></data>
+  <data name="Number of damage dice (2 bare-handed; the weapon's value with a weapon)" xml:space="preserve"><value>ダメージ ダイスの数(素手は 2。武器を持つと武器の値)</value></data>
+  <data name="Number of possessions {0} (up to {1})" xml:space="preserve"><value>持ち物の数 {0}({1} 個まで)</value></data>
+  <data name="Number of swings (1–10). From class, level and equipment" xml:space="preserve"><value>攻撃回数(1〜10)。職業・レベルと装備から</value></data>
+  <data name="Numbers per upgrade" xml:space="preserve"><value>1 回で進む番号</value></data>
+  <data name="OUCH!: {0} damage unless avoided by agility" xml:space="preserve"><value>OUCH!: 素早さで避けられないと {0} の傷</value></data>
+  <data name="Offset" xml:space="preserve"><value>位置</value></data>
+  <data name="One of {0} to {1}" xml:space="preserve"><value>{0} 〜 {1} のどれか</value></data>
+  <data name="Open" xml:space="preserve"><value>開く</value></data>
+  <data name="Open a disk image" xml:space="preserve"><value>ディスクイメージを開く</value></data>
+  <data name="Other" xml:space="preserve"><value>そのほか</value></data>
+  <data name="Other (raw values)" xml:space="preserve"><value>その他(生の値)</value></data>
+  <data name="Outside SCENARIO.DATA." xml:space="preserve"><value>SCENARIO.DATA の範囲外です。</value></data>
+  <data name="Overwrite slot {0} ({1}) with a new character?" xml:space="preserve"><value>スロット {0}({1})を新しいキャラクタで上書きします。よろしいですか?</value></data>
+  <data name="Overwrite slot {0} ({1}) with the imported character?" xml:space="preserve"><value>スロット {0}({1})を読み込んだキャラクタで上書きします。よろしいですか?</value></data>
+  <data name="Overwrite slot {0} ({1})?" xml:space="preserve"><value>スロット {0}({1})を上書きします。よろしいですか?</value></data>
+  <data name="Paralyzes" xml:space="preserve"><value>麻痺</value></data>
+  <data name="Partner" xml:space="preserve"><value>仲間</value></data>
+  <data name="Partner only" xml:space="preserve"><value>仲間のみ</value></data>
+  <data name="Partner {0}" xml:space="preserve"><value>仲間 {0}</value></data>
+  <data name="Partners and rewards" xml:space="preserve"><value>仲間と宝</value></data>
+  <data name="Password" xml:space="preserve"><value>パスワード</value></data>
+  <data name="Password &quot;{0}&quot; (up to {1} letters, digits and symbols)" xml:space="preserve"><value>パスワード「{0}」({1} 文字までの英数字・記号)</value></data>
+  <data name="Picture" xml:space="preserve"><value>絵</value></data>
+  <data name="Picture number" xml:space="preserve"><value>絵の番号</value></data>
+  <data name="Picture {1} in {0} ({2}×{3})" xml:space="preserve"><value>{0} の絵 {1}({2}×{3})</value></data>
+  <data name="Piety" xml:space="preserve"><value>信仰心</value></data>
+  <data name="Pit: {0} damage unless avoided by agility" xml:space="preserve"><value>落とし穴: 素早さで避けられないと {0} の傷</value></data>
+  <data name="Platform: {0}&#xA;Scenario: {1} items in the table of contents / title &quot;{2}&quot;" xml:space="preserve"><value>機種: {0}
+シナリオ: 目次のアイテム数 {1} 件 / 題名「{2}」</value></data>
+  <data name="Plural" xml:space="preserve"><value>複数形</value></data>
+  <data name="Points" xml:space="preserve"><value>回数</value></data>
+  <data name="Poison" xml:space="preserve"><value>毒</value></data>
+  <data name="Poison amount (0 = none). When left in the maze, position X (−1 = missing)" xml:space="preserve"><value>毒の量(0 = なし)。迷宮に置き去りのときは位置 X(−1 = 行方不明)</value></data>
+  <data name="Poison needle" xml:space="preserve"><value>毒針</value></data>
+  <data name="Poison, paralysis and critical hits (instant death) from enemy hits. Avoided if a random 0–19 is greater than this value.&#xA;Class: fighter −3, samurai and lord −2, ninja −3. Race: human −1" xml:space="preserve"><value>敵の打撃による毒・麻痺・クリティカル(即死)。0〜19 の乱数がこの値より大きければ避ける。
+職業: 戦士 −3、侍・君主 −2、忍者 −3。種族: 人間 −1</value></data>
+  <data name="Poison/paralysis/death" xml:space="preserve"><value>毒・麻痺・即死</value></data>
+  <data name="Poisons" xml:space="preserve"><value>毒</value></data>
+  <data name="Position Y when left in the maze" xml:space="preserve"><value>迷宮に置き去りのときの位置 Y</value></data>
+  <data name="Possession {0}: (none)" xml:space="preserve"><value>持ち物 {0}: (なし)</value></data>
+  <data name="Possession {0}: 1000 is not added to number {1}. #3 does not treat it as an item, so choose it again from the list." xml:space="preserve"><value>持ち物 {0}: 番号 {1} に 1000 が足されていません。#3 ではアイテムとして扱われないので、一覧から選び直してください。</value></data>
+  <data name="Possession {0}: 1000 is not added to number {1}. #3 does not treat it as an item, so choose it again." xml:space="preserve"><value>持ち物 {0}: 番号 {1} に 1000 が足されていません。#3 ではアイテムとして扱われないので、選び直してください。</value></data>
+  <data name="Possession {0}: a {2} cannot equip {1}." xml:space="preserve"><value>持ち物 {0}: {1} は {2} には装備できません。</value></data>
+  <data name="Possession {0}: item number {1} is not in the item table." xml:space="preserve"><value>持ち物 {0}: アイテム番号 {1} はアイテム表にありません。</value></data>
+  <data name="Possession {0}: the number is not in the item table." xml:space="preserve"><value>持ち物 {0}: アイテム表にない番号です。</value></data>
+  <data name="Possession {0}: {1} (unidentified name {2})" xml:space="preserve"><value>持ち物 {0}: {1}(未鑑定名 {2})</value></data>
+  <data name="Possession {0}: {1} is not equipment." xml:space="preserve"><value>持ち物 {0}: {1} は装備品ではありません。</value></data>
+  <data name="Possession {0}: {1} is only for {2} alignment (equipping it curses)." xml:space="preserve"><value>持ち物 {0}: {1} は属性が {2} 専用です(装備すると呪われます)。</value></data>
+  <data name="Possessions (empty rows are moved up)" xml:space="preserve"><value>持ち物(空けた欄は前に詰めます)</value></data>
+  <data name="Possible traps" xml:space="preserve"><value>罠の候補</value></data>
+  <data name="Price" xml:space="preserve"><value>価格</value></data>
+  <data name="Priest" xml:space="preserve"><value>僧侶</value></data>
+  <data name="Priest blaster" xml:space="preserve"><value>プリーストブラスター</value></data>
+  <data name="Priest spell Lv" xml:space="preserve"><value>僧侶の呪文 Lv</value></data>
+  <data name="Priest spell points Lv{0}" xml:space="preserve"><value>僧侶呪文の回数 Lv{0}</value></data>
+  <data name="Protection (enemy classes) bits. OR of the possessions" xml:space="preserve"><value>防御の対象(敵の種類)ビット列。持ち物の OR</value></data>
+  <data name="Protects against" xml:space="preserve"><value>防御</value></data>
+  <data name="Protects against {0}" xml:space="preserve"><value>防御の対象 {0}</value></data>
+  <data name="Proving Grounds of the Mad Overlord" xml:space="preserve"><value>狂王の試練場</value></data>
+  <data name="Purposed against" xml:space="preserve"><value>倍打</value></data>
+  <data name="Purposed against (enemy classes) bits. The equipped weapon's value" xml:space="preserve"><value>倍打の対象(敵の種類)ビット列。装備した武器の値</value></data>
+  <data name="Purposed against {0}" xml:space="preserve"><value>倍打の対象 {0}</value></data>
+  <data name="Race" xml:space="preserve"><value>種族</value></data>
+  <data name="Races, classes, etc.: {0}" xml:space="preserve"><value>種族・職業など: {0}</value></data>
+  <data name="Raw image" xml:space="preserve"><value>生イメージ</value></data>
+  <data name="Raw image (starts at byte {0})" xml:space="preserve"><value>生イメージ (先頭 {0} バイト)</value></data>
+  <data name="Raw is not 208 bytes long." xml:space="preserve"><value>Raw の長さが 208 バイトではありません。</value></data>
+  <data name="Resistance bits. OR of the possessions" xml:space="preserve"><value>抵抗 ビット列。持ち物の OR</value></data>
+  <data name="Resistances and special abilities" xml:space="preserve"><value>抵抗・特殊能力</value></data>
+  <data name="Resists" xml:space="preserve"><value>抵抗</value></data>
+  <data name="Resists {0}" xml:space="preserve"><value>抵抗 {0}</value></data>
+  <data name="Restore Full HP" xml:space="preserve"><value>HP を全回復</value></data>
+  <data name="Restores the HP of the whole party" xml:space="preserve"><value>全員の HP を回復</value></data>
+  <data name="Revert all" xml:space="preserve"><value>すべて元に戻す</value></data>
+  <data name="Revert this record" xml:space="preserve"><value>このレコードを元に戻す</value></data>
+  <data name="Reward (room)" xml:space="preserve"><value>宝(玄室)</value></data>
+  <data name="Reward (wandering)" xml:space="preserve"><value>宝(うろつき)</value></data>
+  <data name="Reward table {0}: " xml:space="preserve"><value>宝の表 {0}: </value></data>
+  <data name="Reward table {0}: none" xml:space="preserve"><value>宝の表 {0}: ありません</value></data>
+  <data name="Reward table {0}{1}: {2} per battle" xml:space="preserve"><value>宝の表 {0}{1}: 1 回の戦闘で {2}</value></data>
+  <data name="Reward tables ({0})" xml:space="preserve"><value>宝の表({0})</value></data>
+  <data name="Rock (entering it by teleport and such kills)" xml:space="preserve"><value>岩(テレポートなどで入ると死ぬ)</value></data>
+  <data name="Room" xml:space="preserve"><value>玄室</value></data>
+  <data name="Room reward  " xml:space="preserve"><value>玄室の宝  </value></data>
+  <data name="Row {0}" xml:space="preserve"><value>行 {0}</value></data>
+  <data name="Rows" xml:space="preserve"><value>行の数</value></data>
+  <data name="Rows removed by lowering this come back only with Revert." xml:space="preserve"><value>減らした行の内容は、「元に戻す」以外では戻りません。</value></data>
+  <data name="Rows {0}–{1}" xml:space="preserve"><value>行 {0}〜{1}</value></data>
+  <data name="Runs away" xml:space="preserve"><value>逃げる</value></data>
+  <data name="S&amp;wap with Another Slot..." xml:space="preserve"><value>別のスロットと入れ替え(&amp;W)...</value></data>
+  <data name="SCENARIO.DATA zone 6" xml:space="preserve"><value>SCENARIO.DATA 区分 6</value></data>
+  <data name="SCENARIO.MESGS is present and ASCII.KRN is not" xml:space="preserve"><value>SCENARIO.MESGS があり ASCII.KRN がない</value></data>
+  <data name="Same as Windows" xml:space="preserve"><value>Windows と同じ</value></data>
+  <data name="Sample" xml:space="preserve"><value>見本</value></data>
+  <data name="Save" xml:space="preserve"><value>上書き保存</value></data>
+  <data name="Save &amp;As..." xml:space="preserve"><value>名前を付けて保存(&amp;A)...</value></data>
+  <data name="Save As" xml:space="preserve"><value>名前を付けて保存</value></data>
+  <data name="Saved." xml:space="preserve"><value>保存しました。</value></data>
+  <data name="Saved. The original file was kept under this name:" xml:space="preserve"><value>保存しました。元のファイルは次の名前で残しました。</value></data>
+  <data name="Saving throw {0} ({1})" xml:space="preserve"><value>セービングスロー {0}({1})</value></data>
+  <data name="Saving throws (lower is better)" xml:space="preserve"><value>セービングスロー(小さいほど有利)</value></data>
+  <data name="Scrying (#3)" xml:space="preserve"><value>水晶占い(#3)</value></data>
+  <data name="Se&amp;ttings..." xml:space="preserve"><value>設定(&amp;T)...</value></data>
+  <data name="Set Status to OK" xml:space="preserve"><value>状態を正常にする</value></data>
+  <data name="Settings" xml:space="preserve"><value>設定</value></data>
+  <data name="Shield" xml:space="preserve"><value>盾</value></data>
+  <data name="Sides of the damage dice (2 bare-handed, 4 for a ninja; the weapon's value with a weapon)" xml:space="preserve"><value>ダメージ ダイスの面(素手は 2、忍者は 4。武器を持つと武器の値)</value></data>
+  <data name="Sleeps" xml:space="preserve"><value>眠る</value></data>
+  <data name="Slot {0} is empty." xml:space="preserve"><value>スロット {0} は空いています。</value></data>
+  <data name="Some characters cannot be written in Shift JIS." xml:space="preserve"><value>シフト JIS で書けない文字があります。</value></data>
+  <data name="Special" xml:space="preserve"><value>特殊</value></data>
+  <data name="Special abilities" xml:space="preserve"><value>特殊能力</value></data>
+  <data name="Special abilities {0}" xml:space="preserve"><value>特殊能力 {0}</value></data>
+  <data name="Spell" xml:space="preserve"><value>呪文</value></data>
+  <data name="Spell bit 0 (unused) is set." xml:space="preserve"><value>呪文ビット 0(未使用)が立っています。</value></data>
+  <data name="Spell bit {0} (not in the spell table) is set." xml:space="preserve"><value>呪文ビット {0}(呪文表にない)が立っています。</value></data>
+  <data name="Spell names: {0}" xml:space="preserve"><value>呪文名: {0}</value></data>
+  <data name="Spell number" xml:space="preserve"><value>呪文の番号</value></data>
+  <data name="Spell points to 9" xml:space="preserve"><value>呪文の回数を 9 に</value></data>
+  <data name="Spell points to 9 and forget spells" xml:space="preserve"><value>呪文の回数を 9 にして呪文を忘れる</value></data>
+  <data name="Spell resistance %" xml:space="preserve"><value>呪文無効化%</value></data>
+  <data name="Spell {0}  Changes after use into {1}  Special {2}" xml:space="preserve"><value>呪文 {0}  使ったあとの変化 {1}  特殊 {2}</value></data>
+  <data name="Spell {0}  HP regained {1}  Changes into {2} ({3}%)  Special {4}" xml:space="preserve"><value>呪文 {0}  HP 回復 {1}  変化先 {2}({3}%)  特殊 {4}</value></data>
+  <data name="Spells" xml:space="preserve"><value>呪文</value></data>
+  <data name="Spells and breath" xml:space="preserve"><value>呪文・ブレス</value></data>
+  <data name="Spells and chest traps (those that depend on the class).&#xA;Class: mage −3, bishop and samurai −2, ninja −2. Race: hobbit −3" xml:space="preserve"><value>呪文と宝箱の罠(職業別に効くもの)。
+職業: 魔術師 −3、司教・侍 −2、忍者 −2。種族: ホビット −3</value></data>
+  <data name="Spells and traits" xml:space="preserve"><value>呪文・特性</value></data>
+  <data name="Spells do not work" xml:space="preserve"><value>呪文が効かない</value></data>
+  <data name="Spells mage Lv{0}  priest Lv{1}  Breath {2}  Spell resistance {3}%" xml:space="preserve"><value>呪文 魔術師 Lv{0}  僧侶 Lv{1}  ブレス {2}  呪文無効化 {3}%</value></data>
+  <data name="Spells/traps" xml:space="preserve"><value>呪文・罠</value></data>
+  <data name="Spinner (turns the party)" xml:space="preserve"><value>回転床(向きが変わる)</value></data>
+  <data name="Squares that give it" xml:space="preserve"><value>入手できるマス</value></data>
+  <data name="Stairs down: {0}" xml:space="preserve"><value>下り階段: {0}</value></data>
+  <data name="Stairs up to the castle" xml:space="preserve"><value>城への上り階段</value></data>
+  <data name="Stairs up: {0}" xml:space="preserve"><value>上り階段: {0}</value></data>
+  <data name="Status" xml:space="preserve"><value>状態</value></data>
+  <data name="Status OK" xml:space="preserve"><value>状態を正常に</value></data>
+  <data name="Stock" xml:space="preserve"><value>在庫</value></data>
+  <data name="Stock: −1 = unlimited, 0 = not sold. The game takes 1 away when you buy and adds 1 when you sell (unlimited stays). Cursed items are not sold even with stock. The changes are written to the disk with Save." xml:space="preserve"><value>在庫: −1 = 無限、0 = 店に並ばない。ゲームは買うと 1 減らし、売ると 1 増やす(無限はそのまま)。
+呪われた品は在庫があっても店に並ばない。変更は「上書き保存」でディスクに書き込みます。</value></data>
+  <data name="Stones" xml:space="preserve"><value>石化</value></data>
+  <data name="Stoning" xml:space="preserve"><value>石化</value></data>
+  <data name="Stoning from enemy hits. Avoided if a random 0–19 is greater than this value.&#xA;Class: priest −3, bishop and lord −2, ninja −2. Race: gnome −2" xml:space="preserve"><value>敵の打撃による石化。0〜19 の乱数がこの値より大きければ避ける。
+職業: 僧侶 −3、司教・君主 −2、忍者 −2。種族: ノーム −2</value></data>
+  <data name="Strength" xml:space="preserve"><value>力</value></data>
+  <data name="Swap slot {0} with which slot?" xml:space="preserve"><value>スロット {0} とどのスロットを入れ替えますか?</value></data>
+  <data name="Swap with Another Slot" xml:space="preserve"><value>別のスロットと入れ替え</value></data>
+  <data name="Swap..." xml:space="preserve"><value>入れ替え...</value></data>
+  <data name="Swings" xml:space="preserve"><value>攻撃回数</value></data>
+  <data name="Switch &amp;disk" xml:space="preserve"><value>ディスクの切り替え(&amp;D)</value></data>
+  <data name="Targets" xml:space="preserve"><value>対象</value></data>
+  <data name="Teleport: {0}" xml:space="preserve"><value>テレポート: {0}</value></data>
+  <data name="Teleporter" xml:space="preserve"><value>テレポーター</value></data>
+  <data name="The D88 sector size {0} is not supported." xml:space="preserve"><value>D88 のセクタの大きさ {0} には対応していません。</value></data>
+  <data name="The HP dice have 0 sides." xml:space="preserve"><value>HP のダイスの面数が 0 です。</value></data>
+  <data name="The JSON has values out of range." xml:space="preserve"><value>JSON に範囲外の値があります。</value></data>
+  <data name="The JSON is empty." xml:space="preserve"><value>JSON が空です。</value></data>
+  <data name="The Knight of Diamonds" xml:space="preserve"><value>ダイヤモンドの騎士</value></data>
+  <data name="The alignment it is made for. Equipping it in a party of another alignment curses." xml:space="preserve"><value>専用の属性。違う属性のパーティーが装備すると呪われる。</value></data>
+  <data name="The alignment value {0} is outside the game's range." xml:space="preserve"><value>属性の値 {0} はゲームの範囲外です。</value></data>
+  <data name="The attributes do not meet the requirements of {0} ({1})." xml:space="preserve"><value>{0} の能力値の条件を満たしていません({1})。</value></data>
+  <data name="The chance is 0–100." xml:space="preserve"><value>確率は 0〜100 です。</value></data>
+  <data name="The chance of changing is 0–100." xml:space="preserve"><value>変わる確率は 0〜100 です。</value></data>
+  <data name="The class value {0} is outside the game's range." xml:space="preserve"><value>職業の値 {0} はゲームの範囲外です。</value></data>
+  <data name="The current HP ({0}) is over the max HP ({1})." xml:space="preserve"><value>現在 HP({0})が最大 HP({1})を超えています。</value></data>
+  <data name="The damage dice have 0 sides. The game may stop with a division by zero when attacking." xml:space="preserve"><value>ダメージのダイスの面数が 0 です。攻撃したときにゲームが 0 除算で止まるおそれがあります。</value></data>
+  <data name="The dice have 0 or fewer sides. The game may stop with a division by zero." xml:space="preserve"><value>ダイスの面数が 0 以下です。ゲームが 0 除算で止まるおそれがあります。</value></data>
+  <data name="The dice of attack {0} have 0 sides. The game stops with a division by zero when it hits (the same cause as the MAELIFIC freeze)." xml:space="preserve"><value>攻撃 {0} のダイスの面数が 0 です。当たるとゲームが 0 除算で止まります(MAELIFIC のフリーズと同じ原因)。</value></data>
+  <data name="The disk is write-protected, so the changes cannot be saved. Discard the changes?" xml:space="preserve"><value>書き込み禁止のディスクなので、変更は保存できません。変更を破棄してよろしいですか?</value></data>
+  <data name="The font is used for the whole screen, including names and maze messages from the Japanese versions. Choose a font that has Japanese characters, or they may be shown as boxes.&#xA;The settings take effect the next time WizRoster starts." xml:space="preserve"><value>フォントは画面全体に使います。日本語版のディスクの名前や迷宮のメッセージもこのフォントで出すので、日本語の文字があるフォントを選んでください。ないと四角で表示されることがあります。
+設定は次に WizRoster を起動したときから使われます。</value></data>
+  <data name="The game's calculation: 20 − level ÷ 5 − luck ÷ 6, minus the class and race amounts (none goes below 1). 16 right after creation.&#xA;The field holds 0–31, but the game's calculation gives 1–19." xml:space="preserve"><value>ゲームの計算: 20 − レベル÷5 − 運÷6 から、職業と種族の分を引く(どれも 1 未満にはならない)。作成直後は 16。
+値は 0〜31 まで入るが、ゲームの計算で出る範囲は 1〜19。</value></data>
+  <data name="The header of {0} cannot be read." xml:space="preserve"><value>{0} のヘッダが読めません。</value></data>
+  <data name="The item it changes into after use (0 = BROKEN ITEM)." xml:space="preserve"><value>使ったあとに変わるアイテム(0 = BROKEN ITEM)。</value></data>
+  <data name="The item names of this version are in ASCII.KRN, so they cannot be edited here." xml:space="preserve"><value>この版のアイテム名は ASCII.KRN にあるので、ここでは編集できません。</value></data>
+  <data name="The item number can go outside 0–{0} (up to {1})." xml:space="preserve"><value>アイテムの番号が 0〜{0} の外に出ることがあります(最大 {1})。</value></data>
+  <data name="The level ({0}) is over the max level ({1})." xml:space="preserve"><value>レベル({0})が最高レベル({1})を超えています。</value></data>
+  <data name="The level of the mage spells it casts (0 = none)." xml:space="preserve"><value>唱える魔術師の呪文のレベル(0 = 唱えない)。</value></data>
+  <data name="The level of the priest spells it casts (0 = none)." xml:space="preserve"><value>唱える僧侶の呪文のレベル(0 = 唱えない)。</value></data>
+  <data name="The level {0} spell points are over 9." xml:space="preserve"><value>レベル {0} の呪文の回数が 9 を超えています。</value></data>
+  <data name="The monster names of this version are in ASCII.KRN, so they cannot be edited here." xml:space="preserve"><value>この版のモンスター名は ASCII.KRN にあるので、ここでは編集できません。</value></data>
+  <data name="The number of HP dice (the monster's level)." xml:space="preserve"><value>HP のダイスの数(モンスターのレベルにあたる)。</value></data>
+  <data name="The number of monsters that use this table as their room reward." xml:space="preserve"><value>この表を「玄室」の宝にしているモンスターの数。</value></data>
+  <data name="The number of monsters that use this table as their wandering reward." xml:space="preserve"><value>この表を「うろつき」の宝にしているモンスターの数。</value></data>
+  <data name="The number of possessions ({0}) is outside 0–8." xml:space="preserve"><value>持ち物の数({0})が 0〜8 の範囲外です。</value></data>
+  <data name="The numbering differs by platform (docs/analysis/08-monsters.md chapter 3)." xml:space="preserve"><value>機種によって番号の振り方が違う(docs/analysis/08-monsters.md 3 章)。</value></data>
+  <data name="The pictures of this platform cannot be read yet" xml:space="preserve"><value>この機種の絵はまだ読めません</value></data>
+  <data name="The race value {0} is outside the game's range." xml:space="preserve"><value>種族の値 {0} はゲームの範囲外です。</value></data>
+  <data name="The reward table for rooms and fixed-square battles." xml:space="preserve"><value>玄室・決まったマスの戦闘の宝の表。</value></data>
+  <data name="The reward table when met wandering (on squares that are not rooms, etc.)." xml:space="preserve"><value>うろついていて出会ったとき(玄室でないマスなど)の宝の表。</value></data>
+  <data name="The settings take effect the next time WizRoster starts." xml:space="preserve"><value>設定は次に WizRoster を起動したときから使われます。</value></data>
+  <data name="The special power when used. See docs/analysis/04-items-and-spells.md 1.1 for the meanings." xml:space="preserve"><value>使うときの特別な力。意味は docs/analysis/04-items-and-spells.md 1.1。</value></data>
+  <data name="The status is dead or worse, but HP is left." xml:space="preserve"><value>状態が死亡以上なのに HP が残っています。</value></data>
+  <data name="The status value {0} is outside the game's range." xml:space="preserve"><value>状態の値 {0} はゲームの範囲外です。</value></data>
+  <data name="The table of contents of SCENARIO.DATA cannot be read." xml:space="preserve"><value>SCENARIO.DATA の目次が読めません。</value></data>
+  <data name="The {0} data is not in the right form (each word should be 0–9,999 but they are {1}, {2}, {3}). The screen shows the value rounded into range." xml:space="preserve"><value>{0}のデータが形式として正しくありません(各ワードは 0〜9,999 のはずが {1}, {2}, {3})。画面には範囲内に丸めた値を表示しています。</value></data>
+  <data name="The {0} value {1:N0} is out of range (0–{2:N0}; the game sees {3:N0}). The screen shows {2:N0}." xml:space="preserve"><value>{0}の値 {1:N0} は範囲外です(0〜{2:N0}。ゲームでは {3:N0} になります)。画面には {2:N0} と表示しています。</value></data>
+  <data name="There are unsaved changes. Save them?" xml:space="preserve"><value>保存していない変更があります。保存しますか?</value></data>
+  <data name="There is no character in this slot." xml:space="preserve"><value>このスロットにはキャラクタがいません。</value></data>
+  <data name="There is no item {0} to change into." xml:space="preserve"><value>変化先 {0} のアイテムはありません。</value></data>
+  <data name="There is no partner monster {0}." xml:space="preserve"><value>仲間のモンスター {0} はありません。</value></data>
+  <data name="There is no picture number {0}." xml:space="preserve"><value>絵の番号 {0} の絵はありません。</value></data>
+  <data name="There is no picture {0}" xml:space="preserve"><value>絵 {0} はありません</value></data>
+  <data name="There is no reward table (room) {0} (0–{1})." xml:space="preserve"><value>宝の表(玄室){0} はありません(0〜{1})。</value></data>
+  <data name="There is no reward table (wandering) {0} (0–{1})." xml:space="preserve"><value>宝の表(うろつき){0} はありません(0〜{1})。</value></data>
+  <data name="There is no spell number {0}." xml:space="preserve"><value>呪文の番号 {0} の呪文はありません。</value></data>
+  <data name="Thief" xml:space="preserve"><value>盗賊</value></data>
+  <data name="This disk" xml:space="preserve"><value>このディスク</value></data>
+  <data name="To keep a character, save it to a file with Export." xml:space="preserve"><value>キャラクタを残したいときは「書き出し」でファイルに保存できます。</value></data>
+  <data name="Traps" xml:space="preserve"><value>罠</value></data>
+  <data name="Type" xml:space="preserve"><value>種類</value></data>
+  <data name="Type {0}  Alignment {1}  Cursed {2}  Price {3:N0}" xml:space="preserve"><value>種類 {0}  属性 {1}  呪い {2}  価格 {3:N0}</value></data>
+  <data name="Type {0}  Alignment {1}  Cursed {2}  Price {3:N0}  Boltac's stock {4}" xml:space="preserve"><value>種類 {0}  属性 {1}  呪い {2}  価格 {3:N0}  ボルタックの在庫 {4}</value></data>
+  <data name="Type {0} (AUX {1}, {2}, {3})" xml:space="preserve"><value>種類 {0}(AUX {1}, {2}, {3})</value></data>
+  <data name="Undead" xml:space="preserve"><value>不死</value></data>
+  <data name="Unidentified name" xml:space="preserve"><value>未鑑定名</value></data>
+  <data name="Unidentified name {0} / {1}" xml:space="preserve"><value>不確定名 {0} / {1}</value></data>
+  <data name="Unidentified plural" xml:space="preserve"><value>不確定名の複数形</value></data>
+  <data name="Unknown ({0})" xml:space="preserve"><value>不明({0})</value></data>
+  <data name="Unknown platform" xml:space="preserve"><value>機種不明</value></data>
+  <data name="Unknown scenario" xml:space="preserve"><value>シナリオ不明</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>無限</value></data>
+  <data name="Unused" xml:space="preserve"><value>未使用</value></data>
+  <data name="Up to {0} bytes (a kanji takes 2 bytes)." xml:space="preserve"><value>{0} バイトまでです(漢字は 2 バイト)。</value></data>
+  <data name="Up to {0} characters." xml:space="preserve"><value>{0} 文字までです。</value></data>
+  <data name="Up to {0} possessions." xml:space="preserve"><value>持ち物は {0} 個までです。</value></data>
+  <data name="Upgrade %" xml:space="preserve"><value>格上げ %</value></data>
+  <data name="Used in rooms" xml:space="preserve"><value>玄室で使う</value></data>
+  <data name="Used wandering" xml:space="preserve"><value>うろつきで使う</value></data>
+  <data name="Value" xml:space="preserve"><value>値</value></data>
+  <data name="Vitality" xml:space="preserve"><value>体力</value></data>
+  <data name="Volume {0}" xml:space="preserve"><value>ボリューム {0}</value></data>
+  <data name="Wandering" xml:space="preserve"><value>うろつき</value></data>
+  <data name="Wandering levels " xml:space="preserve"><value>うろつく階 </value></data>
+  <data name="Wandering reward  " xml:space="preserve"><value>うろついているときの宝  </value></data>
+  <data name="Warnings (things that break the game's rules)" xml:space="preserve"><value>警告(ゲームのルールに合わない点)</value></data>
+  <data name="Weapon" xml:space="preserve"><value>武器</value></data>
+  <data name="Were" xml:space="preserve"><value>獣人</value></data>
+  <data name="When equipped" xml:space="preserve"><value>装備の効果</value></data>
+  <data name="When used" xml:space="preserve"><value>使ったときの効果</value></data>
+  <data name="Yes" xml:space="preserve"><value>あり</value></data>
+  <data name="Yes (unlimited)" xml:space="preserve"><value>○(無限)</value></data>
+  <data name="[Yes] write the same changes  [No] only the open disk" xml:space="preserve"><value>[はい] 同じ変更を書く  [いいえ] 開いているディスクだけ</value></data>
+  <data name="any number of times" xml:space="preserve"><value>何度でも</value></data>
+  <data name="no more" xml:space="preserve"><value>もう出ない</value></data>
+  <data name="under 0.01%" xml:space="preserve"><value>0.01%未満</value></data>
+  <data name="{0:D3} (no such number)" xml:space="preserve"><value>{0:D3}(ない番号)</value></data>
+  <data name="{0:D3} {1}  (unidentified name {2})" xml:space="preserve"><value>{0:D3} {1}  (未鑑定名 {2})</value></data>
+  <data name="{0} is over 18 ({1})." xml:space="preserve"><value>{0}が 18 を超えています({1})。</value></data>
+  <data name="{0} is present" xml:space="preserve"><value>{0} がある</value></data>
+  <data name="{0} is too short." xml:space="preserve"><value>{0} が短すぎます。</value></data>
+  <data name="{0} is write-protected (a master disk), so it cannot be saved." xml:space="preserve"><value>{0}は書き込み禁止(マスターディスク)のため保存できません。</value></data>
+  <data name="{0} more times" xml:space="preserve"><value>あと {0} 回</value></data>
+  <data name="{0} squares" xml:space="preserve"><value>{0} マス</value></data>
+  <data name="{0} version" xml:space="preserve"><value>{0} 版</value></data>
+  <data name="{0} {1} or more" xml:space="preserve"><value>{0} {1} 以上</value></data>
+  <data name="{0}, first sector {1}" xml:space="preserve"><value>{0}, 先頭セクタ {1}</value></data>
+  <data name="{0}: (unknown value)" xml:space="preserve"><value>{0}: (不明な値)</value></data>
+  <data name="{0}: {1} (without 1000)" xml:space="preserve"><value>{0}: {1} (1000 なし)</value></data>
+  <data name="{0}–{1}" xml:space="preserve"><value>{0}〜{1}</value></data>
+  <data name="× multiplier" xml:space="preserve"><value>× 倍率</value></data>
+  <data name="▲ Up" xml:space="preserve"><value>▲ 上へ</value></data>
+  <data name="▼ Down" xml:space="preserve"><value>▼ 下へ</value></data>
+</root>

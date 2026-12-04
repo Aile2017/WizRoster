@@ -326,12 +326,12 @@ public sealed class MonsterPictures
                 return null;
 
             if (scenarioNumber == 3)
-                return new MonsterPictures("SCENARIO.DATA 区分 6", records.Count, 0, k => Decode(FromCells(records[k]), CellRows * CellHeight, 1));
+                return new MonsterPictures(L.T("SCENARIO.DATA zone 6"), records.Count, 0, k => Decode(FromCells(records[k]), CellRows * CellHeight, 1));
 
             // 50 行(500 バイト)のあとの 12 バイトは 0(#3 の文字の形式ではこれが合わない)
             if (records.Any(r => r.AsSpan(LinearHeight * BytesPerRow).ContainsAnyExcept((byte)0)))
                 return null;
-            return new MonsterPictures("SCENARIO.DATA 区分 6", records.Count, 0, k => Decode(records[k], LinearHeight, 1));
+            return new MonsterPictures(L.T("SCENARIO.DATA zone 6"), records.Count, 0, k => Decode(records[k], LinearHeight, 1));
         }
 
         /// <summary>#3 の文字 60 個(文字コード順、1 文字 8 バイトで下の行から)を、上から 1 行 10 バイトの並びに直す。</summary>

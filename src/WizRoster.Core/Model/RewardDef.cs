@@ -97,7 +97,7 @@ public sealed record RewardDef
     public void WriteChangesTo(Span<byte> record, RewardDef current)
     {
         if (Entries.Count > MaxEntries)
-            throw new ArgumentException($"宝の表の行は {MaxEntries} までです。");
+            throw new ArgumentException(L.F("A reward table has up to {0} rows.", MaxEntries));
         if (HasChest != current.HasChest)
             WizBytes.SetU16(record, 0, HasChest ? 1 : 0);
         if (TrapBits != current.TrapBits)

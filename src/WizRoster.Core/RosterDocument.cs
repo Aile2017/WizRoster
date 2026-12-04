@@ -96,7 +96,7 @@ public sealed class RosterDocument
         if (chosen.Scenario == null)
         {
             if (diskIndex != null)
-                throw new InvalidDataException($"ディスク {diskIndex + 1} は開けません。");
+                throw new InvalidDataException(L.F("Disk {0} cannot be opened.", diskIndex + 1));
             chosen = found[0];
         }
 
@@ -166,7 +166,7 @@ public sealed class RosterDocument
     {
         if (IsReadOnly)
             throw new InvalidOperationException(
-                $"{Image.DiskLabel ?? "このディスク"}は書き込み禁止(マスターディスク)のため保存できません。");
+                L.F("{0} is write-protected (a master disk), so it cannot be saved.", Image.DiskLabel ?? L.T("This disk")));
         path ??= FilePath;
         for (int i = 0; i < Characters.Length; i++)
             Scenario.WriteCharacter(i, Characters[i]);

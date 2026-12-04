@@ -52,13 +52,13 @@ public class Scenario23Tests
             items.Select(p => s.ResolveItem(p.ItemIndex)!.Name));
         Assert.All(items, p => Assert.True(s.ResolveItem(p.ItemIndex)!.CanBeUsedBy(c.Class)));
 
-        Assert.DoesNotContain(CharacterRules.Check(c, s), w => w.Contains("アイテム表にありません"));
+        Assert.DoesNotContain(CharacterRules.Check(c, s), w => w.Contains("is not in the item table"));
         // 1000 を足していない番号はアイテムではなく、警告を出す。読み込みでは 1000 を足す
         Assert.Null(s.ResolveItem(28));
         var plain = Character.CreateBlank();
         plain.Name = "TEST";
         plain.SetItems([new Possession(false, false, true, 28), new Possession(false, false, true, 1023)]);
-        Assert.Contains(CharacterRules.Check(plain, s), w => w.Contains("1000 が足されていません"));
+        Assert.Contains(CharacterRules.Check(plain, s), w => w.Contains("1000 is not added"));
         Assert.Equal(1, s.NormalizeItemNumbers(plain));
         Assert.Equal(new[] { 1028, 1023 }, plain.GetItems().Select(p => p.ItemIndex));
         Assert.Equal(0, s.NormalizeItemNumbers(plain));

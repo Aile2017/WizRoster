@@ -13,9 +13,7 @@ public static class ImageLoader
 
     public sealed record OpenResult(IBlockImage Image, UcsdDirectory Directory, UcsdFileEntry ScenarioEntry);
 
-    public const string NotFoundMessage =
-        "SCENARIO.DATA を含む UCSD p-System ボリュームが見つかりませんでした。" +
-        "キャラクタの入ったディスク(シナリオ/ユーザーディスク)を指定してください。";
+    public static string NotFoundMessage => L.T("No UCSD p-System volume containing SCENARIO.DATA was found. Choose a disk that holds the characters (the scenario disk or the user disk).");
 
     public static OpenResult Open(string path) => Open(File.ReadAllBytes(path));
 
@@ -67,14 +65,14 @@ public static class ImageLoader
         if (bytes.Length == AppleDosOrderImage.ImageSize)
         {
             yield return new AppleDosOrderImage(bytes);
-            yield return new LinearImage(bytes, 0, "Apple II (ProDOS 順 .po)");
+            yield return new LinearImage(bytes, 0, L.T("Apple II (ProDOS order .po)"));
         }
 
-        yield return new LinearImage(bytes, 0, "生イメージ");
+        yield return new LinearImage(bytes, 0, L.T("Raw image"));
 
         // ブロックが連続していれば、ディレクトリ中のファイル名から先頭位置を逆算できる。
         foreach (long baseOffset in ScanDirectoryBases(bytes))
-            yield return new LinearImage(bytes, baseOffset, $"生イメージ (先頭 {baseOffset} バイト)");
+            yield return new LinearImage(bytes, baseOffset, L.F("Raw image (starts at byte {0})", baseOffset));
     }
 
     /// <summary>FDI ヘッダ: +8 ヘッダサイズ, +12 データサイズ, +16 セクタ長, +20 セクタ数, +24 面数, +28 シリンダ数。</summary>

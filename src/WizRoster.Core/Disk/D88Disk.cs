@@ -113,12 +113,12 @@ public sealed class D88Disk
                     sectorSize = dataSize;
                 else if (dataSize != sectorSize)
                     throw new InvalidDataException(
-                        $"D88 ディスク {index + 1} にセクタの大きさが違うトラックがあります({sectorSize} と {dataSize})。この形のディスクには対応していません。");
+                        L.F("D88 disk {0} has a track with a different sector size ({1} and {2}). Disks of this form are not supported.", index + 1, sectorSize, dataSize));
                 track.Add((r, o + SectorHeaderSize));
                 o += SectorHeaderSize + dataSize;
             }
             if (track.Select(t => t.R).Distinct().Count() != track.Count)
-                throw new InvalidDataException($"D88 ディスク {index + 1} に同じ番号のセクタが重なったトラックがあります。この形のディスクには対応していません。");
+                throw new InvalidDataException(L.F("D88 disk {0} has a track with two sectors of the same number. Disks of this form are not supported.", index + 1));
             sectors.AddRange(track.OrderBy(t => t.R).Select(t => t.DataOffset));
         }
 
@@ -150,7 +150,7 @@ public sealed class D88Image : IBlockImage
     public D88Image(byte[] fileBytes, D88Disk disk, int firstSector)
     {
         if (disk.SectorSize is not (128 or 256 or 512))
-            throw new InvalidDataException($"D88 のセクタの大きさ {disk.SectorSize} には対応していません。");
+            throw new InvalidDataException(L.F("The D88 sector size {0} is not supported.", disk.SectorSize));
         FileBytes = fileBytes;
         _disk = disk;
         _firstSector = firstSector;
@@ -160,13 +160,14 @@ public sealed class D88Image : IBlockImage
     public D88Disk Disk => _disk;
 
     public string FormatName =>
-        $"D88 ディスク {_disk.Index + 1}「{_disk.Name}」({_disk.MediaName}{(_firstSector > 0 ? $", 先頭セクタ {_firstSector}" : "")})";
+        L.F("D88 disk {0} \"{1}\" ({2})", _disk.Index + 1, _disk.Name,
+            _firstSector > 0 ? L.F("{0}, first sector {1}", _disk.MediaName, _firstSector) : _disk.MediaName);
 
     public byte[] FileBytes { get; }
     public int BlockCount => Math.Max(0, (_disk.SectorOffsets.Count - _firstSector) / _sectorsPerBlock);
     public bool IsWriteProtected => _disk.IsWriteProtected;
     public int DiskIndex => _disk.Index;
-    public string DiskLabel => $"ディスク {_disk.Index + 1}「{_disk.Name}」";
+    public string DiskLabel => L.F("Disk {0} \"{1}\"", _disk.Index + 1, _disk.Name);
 
     public void ReadBlock(int block, Span<byte> destination)
     {
@@ -185,7 +186,7 @@ public sealed class D88Image : IBlockImage
     private int SectorOffset(int block, int i)
     {
         if (block < 0 || block >= BlockCount)
-            throw new ArgumentOutOfRangeException(nameof(block), $"ブロック {block} はディスクの範囲外です。");
+            throw new ArgumentOutOfRangeException(nameof(block), L.F("Block {0} is outside the disk.", block));
         return _disk.SectorOffsets[_firstSector + block * _sectorsPerBlock + i];
     }
 }

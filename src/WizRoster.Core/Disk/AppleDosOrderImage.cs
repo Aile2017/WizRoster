@@ -14,11 +14,11 @@ public sealed class AppleDosOrderImage : IBlockImage
     public AppleDosOrderImage(byte[] fileBytes)
     {
         if (fileBytes.Length != ImageSize)
-            throw new ArgumentException("Apple II 140KB イメージではありません。", nameof(fileBytes));
+            throw new ArgumentException(L.T("Not an Apple II 140 KB image."), nameof(fileBytes));
         FileBytes = fileBytes;
     }
 
-    public string FormatName => "Apple II (DOS 3.3 順 .dsk)";
+    public string FormatName => L.T("Apple II (DOS 3.3 order .dsk)");
     public byte[] FileBytes { get; }
     public int BlockCount => 280;
 

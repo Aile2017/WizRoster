@@ -34,8 +34,8 @@ internal sealed class ItemListEditor : UserControl
         ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
         Margin = new Padding(3),
     };
-    private readonly Button _up = new() { Text = "▲ 上へ", AutoSize = true, Enabled = false };
-    private readonly Button _down = new() { Text = "▼ 下へ", AutoSize = true, Enabled = false };
+    private readonly Button _up = new() { Text = L.T("▲ Up"), AutoSize = true, Enabled = false };
+    private readonly Button _down = new() { Text = L.T("▼ Down"), AutoSize = true, Enabled = false };
     private readonly TextBox _detail = new()
     {
         Multiline = true,
@@ -47,7 +47,7 @@ internal sealed class ItemListEditor : UserControl
 
     private ScenarioFile? _scenario;
     private Character? _character;
-    private List<ValueItem> _choices = [new ValueItem(NoItem, "(なし)")];
+    private List<ValueItem> _choices = [new ValueItem(NoItem, L.T("(none)"))];
     private bool _loading;
 
     public ItemListEditor()
@@ -98,7 +98,7 @@ internal sealed class ItemListEditor : UserControl
     public void SetScenario(ScenarioFile scenario)
     {
         _scenario = scenario;
-        _choices = [new ValueItem(NoItem, "(なし)"), .. scenario.Items.Select(i => new ValueItem(scenario.StoredItemNumber(i.Index), $"{i.Index:D3} {i.Name}"))];
+        _choices = [new ValueItem(NoItem, L.T("(none)")), .. scenario.Items.Select(i => new ValueItem(scenario.StoredItemNumber(i.Index), $"{i.Index:D3} {i.Name}"))];
     }
 
     /// <summary>キャラクタを表示する。行の選択は外し、詳細欄は空にする。</summary>
@@ -120,7 +120,7 @@ internal sealed class ItemListEditor : UserControl
         });
         _grid.Columns.Add(new DataGridViewComboBoxColumn
         {
-            HeaderText = "アイテム",
+            HeaderText = L.T("Item"),
             Width = 250,
             DisplayMember = nameof(ValueItem.Text),
             ValueMember = nameof(ValueItem.Value),
@@ -129,12 +129,13 @@ internal sealed class ItemListEditor : UserControl
             DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton,
             FlatStyle = FlatStyle.Flat,
         });
-        foreach (string header in new[] { "装備", "呪い", "鑑定" })
+        foreach (string header in new[] { L.T("Equipped"), L.T("Cursed"), L.T("Identified") })
         {
             _grid.Columns.Add(new DataGridViewCheckBoxColumn
             {
                 HeaderText = header,
-                Width = 46,
+                // The English headers are longer than 46 pixels; the grid width is summed from these widths below
+                Width = Math.Max(46, TextRenderer.MeasureText(header, DefaultFont).Width + 14),
                 SortMode = DataGridViewColumnSortMode.NotSortable,
             });
         }
@@ -250,28 +251,31 @@ internal sealed class ItemListEditor : UserControl
     /// <summary>一覧にない番号の表示名。#3 で 1000 が足されていない番号なら、そのことを示す。</summary>
     private string ItemLabel(int number) =>
         _scenario is { ItemNumberBase: > 0 } && _scenario.FindItem(number) is { } item
-            ? $"{number}: {item.Name} (1000 なし)"
-            : $"{number}: (不明な値)";
+            ? L.F("{0}: {1} (without 1000)", number, item.Name)
+            : L.F("{0}: (unknown value)", number);
 
     private string DetailText(int row)
     {
         if (_scenario == null || _grid.Rows[row].Cells[ColItem].Value is not int number || number == NoItem)
-            return $"持ち物 {row + 1}: (なし)";
+            return L.F("Possession {0}: (none)", row + 1);
         var item = _scenario.ResolveItem(number);
         if (item == null)
             return _scenario.ItemNumberBase > 0 && _scenario.FindItem(number) != null
-                ? $"持ち物 {row + 1}: 番号 {number} に 1000 が足されていません。#3 ではアイテムとして扱われないので、一覧から選び直してください。"
-                : $"持ち物 {row + 1}: アイテム表にない番号です。";
+                ? L.F("Possession {0}: 1000 is not added to number {1}. #3 does not treat it as an item, so choose it again from the list.", row + 1, number)
+                : L.F("Possession {0}: the number is not in the item table.", row + 1);
 
         var sb = new StringBuilder();
-        sb.AppendLine($"持ち物 {row + 1}: {item.Name}(未鑑定名 {item.UnknownName})");
-        sb.AppendLine($"種類 {GameNames.Lookup(GameNames.ItemTypes, item.Type)}  属性 {(item.Alignment == 0 ? "なし" : _scenario.Names.Alignment(item.Alignment))}  " +
-                      $"呪い {(item.Cursed ? "あり" : "なし")}  価格 {item.Price:N0}");
-        sb.AppendLine($"AC {item.ArmorMod:+0;-0;0}  命中 {item.HitMod:+0;-0;0}  ダメージ {item.DamageDice}d{item.DamageSides}{item.DamageBonus:+0;-0;+0}  " +
-                      $"追加攻撃 {item.ExtraSwings}  クリティカル {(item.CriticalHit ? "あり" : "なし")}");
+        string yes = L.T("Yes"), no = L.T("No");
+        sb.AppendLine(L.F("Possession {0}: {1} (unidentified name {2})", row + 1, item.Name, item.UnknownName));
+        sb.AppendLine(L.F("Type {0}  Alignment {1}  Cursed {2}  Price {3:N0}",
+            GameNames.Lookup(GameNames.ItemTypes, item.Type), item.Alignment == 0 ? L.T("None") : _scenario.Names.Alignment(item.Alignment),
+            item.Cursed ? yes : no, item.Price));
+        sb.AppendLine(L.F("AC {0:+0;-0;0}  Hit {1:+0;-0;0}  Damage {2}d{3}{4:+0;-0;+0}  Extra swings {5}  Critical {6}",
+            item.ArmorMod, item.HitMod, item.DamageDice, item.DamageSides, item.DamageBonus, item.ExtraSwings, item.CriticalHit ? yes : no));
         string spell = item.SpellPower > 0 ? _scenario.FindSpell(item.SpellPower)?.Name ?? $"#{item.SpellPower}" : "-";
-        sb.AppendLine($"装備できる職業 {item.ClassUseText(_scenario.Names.Classes)}");
-        sb.Append($"呪文 {spell}  HP 回復 {item.HealPoints}  変化先 {item.ChangeTo}({item.ChangeChance}%)  特殊 {GameNames.ItemSpecial(item.Special)}");
+        sb.AppendLine(L.F("Classes that can equip {0}", item.ClassUseText(_scenario.Names.Classes)));
+        sb.Append(L.F("Spell {0}  HP regained {1}  Changes into {2} ({3}%)  Special {4}",
+            spell, item.HealPoints, item.ChangeTo, item.ChangeChance, GameNames.ItemSpecial(item.Special)));
         if (item.NameNote != null)
             sb.AppendLine().Append(item.NameNote);
         return sb.ToString();

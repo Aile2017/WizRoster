@@ -30,33 +30,33 @@ public static class CharacterRules
             return w;
 
         if (c.Race is < 1 or > 5)
-            w.Add($"種族の値 {c.Race} はゲームの範囲外です。");
+            w.Add(L.F("The race value {0} is outside the game's range.", c.Race));
         if (c.Class is < 0 or > 7)
-            w.Add($"職業の値 {c.Class} はゲームの範囲外です。");
+            w.Add(L.F("The class value {0} is outside the game's range.", c.Class));
         if (c.Status is < 0 or > 7)
-            w.Add($"状態の値 {c.Status} はゲームの範囲外です。");
+            w.Add(L.F("The status value {0} is outside the game's range.", c.Status));
         if (c.Alignment is < 1 or > 3)
-            w.Add($"属性の値 {c.Alignment} はゲームの範囲外です。");
+            w.Add(L.F("The alignment value {0} is outside the game's range.", c.Alignment));
 
         // データとして範囲外の値(画面では範囲の端に丸めて表示しているので、ここで知らせる)
         foreach (var (offset, name) in ValueRanges.NonNegativeIntegers)
         {
             int raw = c.Word(offset);
             if (raw > ValueRanges.IntegerMax)
-                w.Add($"{name}の値 {raw:N0} は範囲外です(0〜{ValueRanges.IntegerMax:N0}。ゲームでは {(short)raw:N0} になります)。" +
-                      $"画面には {ValueRanges.IntegerMax:N0} と表示しています。");
+                w.Add(L.F("The {0} value {1:N0} is out of range (0–{2:N0}; the game sees {3:N0}). The screen shows {2:N0}.",
+                    name, raw, ValueRanges.IntegerMax, (short)raw));
         }
         foreach (var (offset, name) in ValueRanges.WizLongs)
         {
             if (!ValueRanges.IsValidWizLong(c.Raw, offset))
-                w.Add($"{name}のデータが形式として正しくありません(各ワードは 0〜9,999 のはずが " +
-                      $"{c.Word(offset)}, {c.Word(offset + 2)}, {c.Word(offset + 4)})。画面には範囲内に丸めた値を表示しています。");
+                w.Add(L.F("The {0} data is not in the right form (each word should be 0–9,999 but they are {1}, {2}, {3}). The screen shows the value rounded into range.",
+                    name, c.Word(offset), c.Word(offset + 2), c.Word(offset + 4)));
         }
 
         for (int i = 0; i < 6; i++)
         {
             if (c.GetAttribute(i) > 18)
-                w.Add($"{GameNames.Attributes[i]}が 18 を超えています({c.GetAttribute(i)})。");
+                w.Add(L.F("{0} is over 18 ({1}).", GameNames.Attributes[i], c.GetAttribute(i)));
         }
 
         var names = scenario.Names;
@@ -64,27 +64,27 @@ public static class CharacterRules
         {
             var (min, align) = ClassRequirements[c.Class];
             var lacking = Enumerable.Range(0, 6).Where(i => c.GetAttribute(i) < min[i])
-                .Select(i => $"{GameNames.Attributes[i]} {min[i]} 以上").ToList();
+                .Select(i => L.F("{0} {1} or more", GameNames.Attributes[i], min[i])).ToList();
             if (lacking.Count > 0)
-                w.Add($"{names.Class(c.Class)} の能力値の条件を満たしていません({string.Join("、", lacking)})。");
+                w.Add(L.F("The attributes do not meet the requirements of {0} ({1}).", names.Class(c.Class), L.Join(lacking)));
             if (c.Alignment is >= 1 and <= 3 && !align[c.Alignment - 1])
-                w.Add($"{names.Class(c.Class)} は {names.Alignment(c.Alignment)} にはなれません。");
+                w.Add(L.F("A {0} cannot be {1}.", names.Class(c.Class), names.Alignment(c.Alignment)));
         }
 
         if (c.Hp > c.HpMax)
-            w.Add($"現在 HP({c.Hp})が最大 HP({c.HpMax})を超えています。");
+            w.Add(L.F("The current HP ({0}) is over the max HP ({1}).", c.Hp, c.HpMax));
         if (c.Level > c.MaxLevel)
-            w.Add($"レベル({c.Level})が最高レベル({c.MaxLevel})を超えています。");
+            w.Add(L.F("The level ({0}) is over the max level ({1}).", c.Level, c.MaxLevel));
         if (c.Status >= 5 && c.Hp > 0)
-            w.Add("状態が死亡以上なのに HP が残っています。");
+            w.Add(L.T("The status is dead or worse, but HP is left."));
 
         // 経験値がレベルより多いのは、宿屋でまだレベルが上がっていないだけなので警告しない
         if (scenario.Experience is { } table && ExperienceTable.IsValidClass(c.Class) && c.Level > 1)
         {
             int byExp = table.LevelFor(c.Class, c.Experience);
             if (c.Level > byExp)
-                w.Add($"レベル {c.Level} に必要な経験値は {table.RequiredExperience(c.Class, c.Level):N0} ですが、" +
-                      $"経験値は {c.Experience:N0}(Lv {byExp} 相当)です。");
+                w.Add(L.F("Level {0} needs {1:N0} experience, but the experience is {2:N0} (worth Lv {3}).",
+                    c.Level, table.RequiredExperience(c.Class, c.Level), c.Experience, byExp));
         }
 
         CheckItems(c, scenario, w);
@@ -96,7 +96,7 @@ public static class CharacterRules
     {
         if (c.ItemCount is < 0 or > Character.MaxItems)
         {
-            w.Add($"持ち物の数({c.ItemCount})が 0〜8 の範囲外です。");
+            w.Add(L.F("The number of possessions ({0}) is outside 0–8.", c.ItemCount));
             return;
         }
 
@@ -107,38 +107,38 @@ public static class CharacterRules
             if (item == null)
             {
                 w.Add(scenario.ItemNumberBase > 0 && scenario.FindItem(p.ItemIndex) != null
-                    ? $"持ち物 {i + 1}: 番号 {p.ItemIndex} に 1000 が足されていません。#3 ではアイテムとして扱われないので、選び直してください。"
-                    : $"持ち物 {i + 1}: アイテム番号 {p.ItemIndex} はアイテム表にありません。");
+                    ? L.F("Possession {0}: 1000 is not added to number {1}. #3 does not treat it as an item, so choose it again.", i + 1, p.ItemIndex)
+                    : L.F("Possession {0}: item number {1} is not in the item table.", i + 1, p.ItemIndex));
                 continue;
             }
             if (!p.Equipped)
                 continue;
             if (!item.CanBeUsedBy(c.Class))
-                w.Add($"持ち物 {i + 1}: {item.Name} は {scenario.Names.Class(c.Class)} には装備できません。");
+                w.Add(L.F("Possession {0}: a {2} cannot equip {1}.", i + 1, item.Name, scenario.Names.Class(c.Class)));
             if (item.Alignment != 0 && item.Alignment != c.Alignment)
-                w.Add($"持ち物 {i + 1}: {item.Name} は属性が {scenario.Names.Alignment(item.Alignment)} 専用です(装備すると呪われます)。");
+                w.Add(L.F("Possession {0}: {1} is only for {2} alignment (equipping it curses).", i + 1, item.Name, scenario.Names.Alignment(item.Alignment)));
             if (item.Type is >= 0 and < EquipSlotTypes && ++equippedPerType[item.Type] == 2)
-                w.Add($"{GameNames.ItemTypes[item.Type]}を 2 つ以上装備しています。");
+                w.Add(L.F("More than one {0} is equipped.", GameNames.ItemTypes[item.Type]));
             if (!item.IsEquipment && item.Type != 6)
-                w.Add($"持ち物 {i + 1}: {item.Name} は装備品ではありません。");
+                w.Add(L.F("Possession {0}: {1} is not equipment.", i + 1, item.Name));
         }
     }
 
     private static void CheckSpells(Character c, ScenarioFile scenario, List<string> w)
     {
         if (c.KnowsSpell(0))
-            w.Add("呪文ビット 0(未使用)が立っています。");
+            w.Add(L.T("Spell bit 0 (unused) is set."));
         int lastBit = scenario.AllSpells.Select(s => s.Bit).DefaultIfEmpty(0).Max();
         for (int bit = lastBit + 1; bit < Character.SpellBitCount; bit++)
         {
             if (c.KnowsSpell(bit))
-                w.Add($"呪文ビット {bit}(呪文表にない)が立っています。");
+                w.Add(L.F("Spell bit {0} (not in the spell table) is set.", bit));
         }
         for (int lv = 1; lv <= 7; lv++)
         {
             if (c.GetMageSpellPoints(lv) > 9 || c.GetPriestSpellPoints(lv) > 9)
             {
-                w.Add($"レベル {lv} の呪文の回数が 9 を超えています。");
+                w.Add(L.F("The level {0} spell points are over 9.", lv));
                 break;
             }
         }

@@ -38,12 +38,12 @@ public static class CharacterFile
         if (Path.GetExtension(path).Equals(JsonExtension, StringComparison.OrdinalIgnoreCase))
         {
             var dto = JsonSerializer.Deserialize<CharacterDto>(File.ReadAllText(path), JsonOptions)
-                      ?? throw new InvalidDataException("JSON が空です。");
+                      ?? throw new InvalidDataException(L.T("The JSON is empty."));
             return FromDto(dto);
         }
         byte[] raw = File.ReadAllBytes(path);
         if (raw.Length != Character.RecordSize)
-            throw new InvalidDataException($"キャラクタファイルは {Character.RecordSize} バイトのはずですが、{raw.Length} バイトです。");
+            throw new InvalidDataException(L.F("A character file should be {0} bytes, but it is {1} bytes.", Character.RecordSize, raw.Length));
         return new Character(raw);
     }
 
@@ -152,45 +152,45 @@ public static class CharacterFile
         }
 
         if (!ValueRanges.IsValidNameText(dto.Name ?? ""))
-            errors.Add($"名前「{dto.Name}」({ValueRanges.NameMaxLength} 文字までの英数字・記号)");
+            errors.Add(L.F("Name \"{0}\" (up to {1} letters, digits and symbols)", dto.Name, ValueRanges.NameMaxLength));
         if (!ValueRanges.IsValidNameText(dto.Password ?? ""))
-            errors.Add($"パスワード「{dto.Password}」({ValueRanges.NameMaxLength} 文字までの英数字・記号)");
+            errors.Add(L.F("Password \"{0}\" (up to {1} letters, digits and symbols)", dto.Password, ValueRanges.NameMaxLength));
 
-        Range("種族", dto.Race, 0, ValueRanges.IntegerMax);
-        Range("職業", dto.Class, 0, ValueRanges.IntegerMax);
-        Range("状態", dto.Status, 0, ValueRanges.IntegerMax);
-        Range("属性", dto.Alignment, 0, ValueRanges.IntegerMax);
-        Range("年齢", dto.Age, 0, ValueRanges.IntegerMax);
-        Range("レベル", dto.Level, 0, ValueRanges.IntegerMax);
-        Range("最高レベル", dto.MaxLevel, 0, ValueRanges.IntegerMax);
+        Range(L.T("Race"), dto.Race, 0, ValueRanges.IntegerMax);
+        Range(L.T("Class"), dto.Class, 0, ValueRanges.IntegerMax);
+        Range(L.T("Status"), dto.Status, 0, ValueRanges.IntegerMax);
+        Range(L.T("Alignment"), dto.Alignment, 0, ValueRanges.IntegerMax);
+        Range(L.T("Age"), dto.Age, 0, ValueRanges.IntegerMax);
+        Range(L.T("Level"), dto.Level, 0, ValueRanges.IntegerMax);
+        Range(L.T("Max level"), dto.MaxLevel, 0, ValueRanges.IntegerMax);
         Range("HP", dto.Hp, 0, ValueRanges.IntegerMax);
-        Range("最大 HP", dto.HpMax, 0, ValueRanges.IntegerMax);
+        Range(L.T("Max HP"), dto.HpMax, 0, ValueRanges.IntegerMax);
         Range("AC", dto.ArmorClass, ValueRanges.IntegerMin, ValueRanges.IntegerMax);
-        Range("所持金", dto.Gold, 0, WizBytes.WizLongMax);
-        Range("経験値", dto.Experience, 0, WizBytes.WizLongMax);
+        Range(L.T("Gold"), dto.Gold, 0, WizBytes.WizLongMax);
+        Range(L.T("Experience"), dto.Experience, 0, WizBytes.WizLongMax);
 
         for (int i = 0; i < dto.Attributes.Length; i++)
-            Range($"能力値 {(i < GameNames.Attributes.Length ? GameNames.Attributes[i] : i.ToString())}", dto.Attributes[i], 0, ValueRanges.Packed5Max);
+            Range(L.F("Attribute {0}", i < GameNames.Attributes.Length ? GameNames.Attributes[i] : i.ToString()), dto.Attributes[i], 0, ValueRanges.Packed5Max);
         for (int i = 0; i < dto.SavingThrows.Length; i++)
-            Range($"セービングスロー {i + 1}({(i < GameNames.SavingThrows.Length ? GameNames.SavingThrows[i] : "?")})",
+            Range(L.F("Saving throw {0} ({1})", i + 1, i < GameNames.SavingThrows.Length ? GameNames.SavingThrows[i] : "?"),
                 dto.SavingThrows[i], 0, ValueRanges.Packed5Max);
         for (int i = 0; i < dto.MageSpellPoints.Length; i++)
-            Range($"魔術師呪文の回数 Lv{i + 1}", dto.MageSpellPoints[i], 0, ValueRanges.SpellPointsMax);
+            Range(L.F("Mage spell points Lv{0}", i + 1), dto.MageSpellPoints[i], 0, ValueRanges.SpellPointsMax);
         for (int i = 0; i < dto.PriestSpellPoints.Length; i++)
-            Range($"僧侶呪文の回数 Lv{i + 1}", dto.PriestSpellPoints[i], 0, ValueRanges.SpellPointsMax);
+            Range(L.F("Priest spell points Lv{0}", i + 1), dto.PriestSpellPoints[i], 0, ValueRanges.SpellPointsMax);
 
         if (dto.Items.Count > Character.MaxItems)
-            errors.Add($"持ち物の数 {dto.Items.Count}({Character.MaxItems} 個まで)");
+            errors.Add(L.F("Number of possessions {0} (up to {1})", dto.Items.Count, Character.MaxItems));
         for (int i = 0; i < dto.Items.Count; i++)
-            Range($"持ち物 {i + 1} のアイテム番号", dto.Items[i].Index, 0, ValueRanges.IntegerMax);
+            Range(L.F("Item number of possession {0}", i + 1), dto.Items[i].Index, 0, ValueRanges.IntegerMax);
         foreach (int bit in dto.Spells)
-            Range("呪文の番号", bit, 0, Character.SpellBitCount - 1);
+            Range(L.T("Spell number"), bit, 0, Character.SpellBitCount - 1);
 
         foreach (var (key, value) in dto.Extra)
         {
             var field = RawFields.Extra.FirstOrDefault(f => $"+{f.Offset}" == key);
             if (field == null)
-                errors.Add($"Extra の「{key}」(使えるのは {string.Join(", ", RawFields.Extra.Select(f => $"+{f.Offset}"))})");
+                errors.Add(L.F("\"{0}\" in Extra (allowed: {1})", key, string.Join(", ", RawFields.Extra.Select(f => $"+{f.Offset}"))));
             else if (field.Signed)
                 Range($"Extra {key}", value, ValueRanges.IntegerMin, ValueRanges.IntegerMax);
             else
@@ -198,7 +198,7 @@ public static class CharacterFile
         }
 
         if (errors.Count > 0)
-            throw new InvalidDataException("JSON に範囲外の値があります。\n" + string.Join("\n", errors.Select(e => "・" + e)));
+            throw new InvalidDataException(L.T("The JSON has values out of range.") + "\n" + string.Join("\n", errors.Select(e => "- " + e)));
     }
 
     public static Character FromDto(CharacterDto dto)
@@ -209,7 +209,7 @@ public static class CharacterFile
         {
             byte[] raw = Convert.FromHexString(dto.Raw);
             if (raw.Length != Character.RecordSize)
-                throw new InvalidDataException("Raw の長さが 208 バイトではありません。");
+                throw new InvalidDataException(L.T("Raw is not 208 bytes long."));
             c = new Character(raw);
         }
         else

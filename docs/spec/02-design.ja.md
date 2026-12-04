@@ -38,10 +38,19 @@
 | `IO` | `CharacterFile` | `.wchr` / `.json` の書き出しと読み込み(JSON の範囲チェック) |
 | (ルート) | `RosterDocument` | 開いているイメージ 1 つ分の編集状態(20 人の作業用コピー、変更の有無、保存) |
 | | `GameInfo` | 機種とシナリオの判別 |
+| `Localization` | `L` | 画面の言語の文字列(`L.T("English")`、`L.F("... {0}", 値)`)。英語の文字列そのものがキーで、`Strings.ja.resx` が日本語を返す。訳がなければ英語のまま出す |
 
 画面(WizRoster): `MainForm`(メニュー・タブ・ステータスバー)、`CharacterEditor`(1 人分の編集。20 個のタブで 1 つを使い回す)、
 `ItemListEditor`(持ち物の一覧表)、`GameDataDialog`(アイテム・モンスター・迷宮・宝の表のタブ)、`MazeView`(迷宮の地図)、
-`RecordEditPanel<T>`・`ItemEditPanel`・`MonsterEditPanel`・`RewardEditPanel`(アイテム・モンスター・宝の表 1 件の編集フォーム)、`BoltacStockDialog`、`SlotPickerDialog`、`UiHelpers`。
+`RecordEditPanel<T>`・`ItemEditPanel`・`MonsterEditPanel`・`RewardEditPanel`(アイテム・モンスター・宝の表 1 件の編集フォーム)、`BoltacStockDialog`、`SlotPickerDialog`、`UiHelpers`、
+`AppSettings`・`SettingsDialog`(`%AppData%\WizRoster\settings.json` の言語とフォント。環境変数 `WIZROSTER_SETTINGS` で別のファイルを指せる)。
+
+### 2.1 画面の文字列
+
+- 画面の文字列は、すべてコードに英語で書いて `L.T` / `L.F` を通す。文字列を足したり変えたりしたら、日本語を `src/WizRoster.Core/Localization/Strings.ja.resx` にも足す(キーは英語の文字列。`{0}` などは同じにする)。
+- 言語とフォントは、`Program.Main` でウィンドウを作る前に決める(`L.Language`、`Application.SetDefaultFont`)。動いている間は変えない。
+- 迷宮のメッセージの言語の識別子(`MazeMessages.English` / `Kanji` / `Kana`)は訳さず、表示は `MazeMessages.DisplayName` で行う。
+- `LocalizationTests` が、`src` のすべての `L.T` / `L.F` の文字列に日本語の訳があることと、`{0}` などが合っていることを確かめる。ほかのテストは英語の文字列で確かめる。
 
 ## 3. 開くときの流れ
 
@@ -105,7 +114,7 @@ dotnet run --project src/WizRoster -- <イメージ>
 # .NET ランタイム込み(約 49 MB。どの Windows でも動く)
 dotnet publish src/WizRoster -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o publish\standalone
 
-# ランタイム別(約 0.3 MB。.NET 10 デスクトップランタイムが必要)
+# ランタイム別(約 0.6 MB。.NET 10 デスクトップランタイムが必要)
 dotnet publish src/WizRoster -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o publish\runtime-required
 ```
 

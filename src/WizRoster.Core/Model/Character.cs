@@ -40,7 +40,7 @@ public sealed class Character
     public Character(byte[] raw)
     {
         if (raw.Length != RecordSize)
-            throw new ArgumentException($"キャラクタは {RecordSize} バイトです。", nameof(raw));
+            throw new ArgumentException(L.F("A character is {0} bytes.", RecordSize), nameof(raw));
         Raw = raw;
     }
 
@@ -112,7 +112,7 @@ public sealed class Character
     public void SetItems(IReadOnlyList<Possession> items)
     {
         if (items.Count > MaxItems)
-            throw new ArgumentException($"持ち物は {MaxItems} 個までです。", nameof(items));
+            throw new ArgumentException(L.F("Up to {0} possessions.", MaxItems), nameof(items));
         for (int i = 0; i < MaxItems; i++)
         {
             if (i < items.Count)

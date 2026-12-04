@@ -28,13 +28,13 @@ public sealed class KrnMessageFile
         _data = data;
         TextEncoding = Encoding.Latin1;
         if (data.Length < 8)
-            throw new InvalidDataException($"{FileName} が短すぎます。");
+            throw new InvalidDataException(L.F("{0} is too short.", FileName));
         int indexBlock = WizBytes.U16(data, 0);
         int indexBytes = WizBytes.U16(data, 2);
         int treeBlock = WizBytes.U16(data, 4);
         int treeBytes = WizBytes.U16(data, 6);
         if ((long)indexBlock * BlockSize + indexBytes > data.Length || (long)treeBlock * BlockSize + treeBytes > data.Length)
-            throw new InvalidDataException($"{FileName} のヘッダが読めません。");
+            throw new InvalidDataException(L.F("The header of {0} cannot be read.", FileName));
 
         _index = new ushort[indexBytes / 2];
         for (int i = 0; i < _index.Length; i++)

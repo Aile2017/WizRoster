@@ -23,9 +23,13 @@ public sealed class MazeMessages
     private const int KrnStride = 50;
     private const int MaxLines = 40;
 
-    public const string English = "英語";
-    public const string Kanji = "漢字";
-    public const string Kana = "かな";
+    // Language ids (not shown as they are: show them with DisplayName).
+    public const string English = "English";
+    public const string Kanji = "Kanji";
+    public const string Kana = "Kana";
+
+    /// <summary>The name of a language id for display.</summary>
+    public static string DisplayName(string language) => L.T(language);
 
     private readonly List<(string Text, bool Last)>? _lines;
     private readonly KrnMessageFile? _krn;

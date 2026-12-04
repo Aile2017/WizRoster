@@ -78,8 +78,8 @@ public sealed class ExperienceTable
         int byExp = LevelFor(classIndex, experience);
         long next = RequiredExperience(classIndex, level + 1);
         return experience >= next
-            ? $"経験値は Lv {byExp} 相当(宿屋でレベルが上がる見込み)"
-            : $"経験値は Lv {byExp} 相当 / Lv {level + 1} まであと {next - experience:N0}";
+            ? L.F("Experience is worth Lv {0} (the level should go up at the inn)", byExp)
+            : L.F("Experience is worth Lv {0} / {2:N0} more to Lv {1}", byExp, level + 1, next - experience);
     }
 
     private static void CheckClass(int classIndex)

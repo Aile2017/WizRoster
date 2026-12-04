@@ -22,10 +22,10 @@ public class NameTablesTests
         Assert.Equal(new[] { "NO RACE", "HUMAN", "ELF", "DWARF", "GNOME", "HOBBIT" }, n.Races);
         Assert.Equal(new[] { "FIGHTER", "MAGE", "PRIEST", "THIEF", "BISHOP", "SAMURAI", "LORD", "NINJA" }, n.Classes);
         Assert.Equal(new[] { "OK", "AFRAID", "ASLEEP", "PARALYZED", "PETRIFIED", "DEAD", "ASHES", "LOST" }, n.Statuses);
-        Assert.Equal(new[] { "なし", "GOOD", "NEUTRAL", "EVIL" }, n.Alignments);
+        Assert.Equal(new[] { "UNALIGN", "GOOD", "NEUTRAL", "EVIL" }, n.Alignments);
         Assert.Contains("ASCII.KRN", n.Source);
         Assert.Contains("SCENARIO.DATA", n.Source);
-        Assert.Contains("既定", n.Source);
+        Assert.Contains("Built-in", n.Source);
     }
 
     /// <summary>ASCII.KRN のない Apple II 版は、目次の名前だけを使う。</summary>
@@ -47,6 +47,6 @@ public class NameTablesTests
         if (!File.Exists(Apple1))
             return;
         var s = RosterDocument.Open(Apple1).Scenario;
-        Assert.Equal("FIGHTER・SAMURAI・LORD・NINJA", s.Items[1].ClassUseText(s.Names.Classes)); // LONG SWORD
+        Assert.Equal("FIGHTER, SAMURAI, LORD, NINJA", s.Items[1].ClassUseText(s.Names.Classes)); // LONG SWORD
     }
 }

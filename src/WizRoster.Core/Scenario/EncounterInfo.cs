@@ -27,10 +27,10 @@ public static class EncounterInfo
             parts.Add(Ranges(levels));
         var fixedLevels = Fixed(s, monster).Select(x => x.Level).Distinct().ToList();
         if (fixedLevels.Count > 0)
-            parts.Add("固定 " + Ranges(fixedLevels));
+            parts.Add(L.F("Fixed {0}", Ranges(fixedLevels)));
         if (parts.Count == 0 && Leaders(s, monster).Count > 0)
-            parts.Add("仲間のみ");
-        return string.Join("、", parts);
+            parts.Add(L.T("Partner only"));
+        return L.Join(parts);
     }
 
     /// <summary>出現の説明(複数行)。</summary>
@@ -38,20 +38,20 @@ public static class EncounterInfo
     {
         var sb = new StringBuilder();
         var wandering = Wandering(s, monster);
-        sb.Append("うろつく階 ");
+        sb.Append(L.T("Wandering levels "));
         sb.AppendLine(wandering.Count == 0
-            ? "なし"
-            : string.Join("  ", wandering.Select(x => $"{x.Level}階 {Percent(x.Chance)}")));
+            ? L.T("None")
+            : string.Join("  ", wandering.Select(x => $"{L.F("L{0}", x.Level)} {Percent(x.Chance)}")));
         foreach (var (level, f) in Fixed(s, monster))
         {
-            string count = f.Count < 0 ? "何度でも" : $"あと {f.Count} 回";
-            string range = f.Range > 1 ? $"(番号 {f.MonsterBase}〜{f.MonsterBase + f.Range - 1} のどれか)" : "";
-            string how = f.Search ? "決まったマスを調べると出る" : "決まったマスの戦闘";
-            sb.AppendLine($"{how} {level}階 {count}{range}");
+            string count = f.Count < 0 ? L.T("any number of times") : L.F("{0} more times", f.Count);
+            string range = f.Range > 1 ? L.F(" (one of numbers {0}–{1})", f.MonsterBase, f.MonsterBase + f.Range - 1) : "";
+            string how = f.Search ? L.T("Appears when a fixed square is searched") : L.T("Fixed-square battle");
+            sb.AppendLine($"{how} {L.F("L{0}", level)} {count}{range}");
         }
         var leaders = Leaders(s, monster);
         if (leaders.Count > 0)
-            sb.AppendLine("仲間として出る " + string.Join("、", leaders.Select(m => $"{m.Index:D3} {m.Name}({m.TeamPercent}%)")));
+            sb.AppendLine(L.T("Appears as a partner of ") + L.Join(leaders.Select(m => $"{m.Index:D3} {m.Name} ({m.TeamPercent}%)")));
         return sb.ToString();
     }
 
@@ -59,28 +59,28 @@ public static class EncounterInfo
     public static string RewardText(ScenarioFile s, int index, bool oldFormula)
     {
         if (index < 0 || index >= s.Rewards.Count)
-            return $"宝の表 {index}: ありません\n";
+            return L.F("Reward table {0}: none", index) + "\n";
         var r = s.Rewards[index];
         var sb = new StringBuilder();
-        sb.Append($"宝の表 {index}: ");
+        sb.Append(L.F("Reward table {0}: ", index));
         if (r.HasChest)
         {
             var traps = Enumerable.Range(0, 8).Where(b => (r.TrapBits >> b & 1) != 0).Select(b => GameNames.ChestTraps[b]).ToList();
-            sb.AppendLine($"宝箱あり(罠の候補: {(traps.Count == 0 ? "なし" : string.Join("・", traps))})");
+            sb.AppendLine(L.F("Chest (possible traps: {0})", traps.Count == 0 ? L.T("None") : L.Join(traps)));
         }
         else
         {
-            sb.AppendLine("宝箱なし");
+            sb.AppendLine(L.T("No chest"));
         }
         if (r.Entries.Count == 0)
-            sb.AppendLine("    なし");
+            sb.AppendLine("    " + L.T("None"));
         foreach (var e in r.Entries)
         {
             sb.Append($"    {Math.Clamp(e.Percent, 0, 100)}%: ");
             if (!e.IsItem)
             {
                 var (min, max) = e.GoldRange();
-                sb.AppendLine(min == max ? $"ゴールド {min:N0}" : $"ゴールド {min:N0}〜{max:N0}");
+                sb.AppendLine(min == max ? L.F("Gold {0:N0}", min) : L.F("Gold {0:N0}–{1:N0}", min, max));
                 continue;
             }
             var items = e.ItemChances(s.Items.Count, oldFormula);
@@ -98,7 +98,7 @@ public static class EncounterInfo
     public static string ItemSourcesText(ScenarioFile s, int item, bool oldFormula)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("入手できる戦闘(先頭のモンスターの宝。確率は 1 回の戦闘に勝ったとき)");
+        sb.AppendLine(L.T("Battles that give it (the reward of the first monster; the chance is for one battle won)"));
         bool any = false;
         foreach (var r in s.Rewards)
         {
@@ -106,19 +106,19 @@ public static class EncounterInfo
             if (chance <= 0)
                 continue;
             any = true;
-            sb.AppendLine($"    宝の表 {r.Index}{(r.HasChest ? "(宝箱)" : "")}: 1 回の戦闘で {Percent(chance)}");
-            AppendMonsters(sb, "玄室", s.Monsters.Where(m => m.Reward2 == r.Index), s);
-            AppendMonsters(sb, "うろつき", s.Monsters.Where(m => m.Reward1 == r.Index), s);
+            sb.AppendLine("    " + L.F("Reward table {0}{1}: {2} per battle", r.Index, r.HasChest ? L.T(" (chest)") : "", Percent(chance)));
+            AppendMonsters(sb, L.T("Room"), s.Monsters.Where(m => m.Reward2 == r.Index), s);
+            AppendMonsters(sb, L.T("Wandering"), s.Monsters.Where(m => m.Reward1 == r.Index), s);
         }
         if (!any)
-            sb.AppendLine("    なし(戦闘では手に入らない)");
+            sb.AppendLine("    " + L.T("None (not obtained in battle)"));
 
         var squares = ItemSquares(s, item).ToList();
         if (squares.Count > 0)
         {
-            sb.AppendLine("入手できるマス");
+            sb.AppendLine(L.T("Squares that give it"));
             foreach (var (level, x, y, how) in squares)
-                sb.AppendLine($"    {level}階 ({x}, {y}): {how}");
+                sb.AppendLine($"    {L.F("L{0}", level)} ({x}, {y}): {how}");
         }
         return sb.ToString();
     }
@@ -128,10 +128,10 @@ public static class EncounterInfo
         var list = monsters.Select(m =>
         {
             string levels = LevelsText(s, m.Index);
-            return levels.Length == 0 ? m.Name : $"{m.Name}({levels})";
+            return levels.Length == 0 ? m.Name : $"{m.Name} ({levels})";
         }).ToList();
         if (list.Count > 0)
-            sb.AppendLine($"        {label}: {string.Join("、", list)}");
+            sb.AppendLine($"        {label}: {L.Join(list)}");
     }
 
     /// <summary>アイテムが手に入る迷宮のマス(メッセージのマスの種類 2「手に入れる」と 4「調べる」)。</summary>
@@ -149,9 +149,9 @@ public static class EncounterInfo
                     int a0 = level.Aux0(k), a2 = level.Aux2(k);
                     string? how = a2 switch
                     {
-                        2 when a0 == item => "手に入れる",
-                        4 when a0 <= -1000 && -a0 - 1000 == item => "調べると手に入る(何度でも)",
-                        4 when a0 is < 0 and > -1000 && -a0 == item => "調べると手に入る(1 回だけ)",
+                        2 when a0 == item => L.T("Given"),
+                        4 when a0 <= -1000 && -a0 - 1000 == item => L.T("Found by searching (any number of times)"),
+                        4 when a0 is < 0 and > -1000 && -a0 == item => L.T("Found by searching (only once)"),
                         _ => null,
                     };
                     if (how != null)
@@ -163,17 +163,17 @@ public static class EncounterInfo
 
     private static string ItemsText(ScenarioFile s, IReadOnlyList<(int Item, double Chance)> items)
     {
-        string Name(int i) => s.FindItem(i) is { } it ? $"{i:D3} {it.Name}" : $"{i:D3}(ない番号)";
+        string Name(int i) => s.FindItem(i) is { } it ? $"{i:D3} {it.Name}" : L.F("{0:D3} (no such number)", i);
         if (items.Count <= 3)
-            return string.Join("、", items.Select(x => items.Count == 1 ? Name(x.Item) : $"{Name(x.Item)}({Percent(x.Chance)})"));
+            return L.Join(items.Select(x => items.Count == 1 ? Name(x.Item) : $"{Name(x.Item)} ({Percent(x.Chance)})"));
         int lo = items[0].Item, hi = items[^1].Item;
         bool even = items.All(x => Math.Abs(x.Chance - items[0].Chance) < 1e-9);
-        string text = $"{Name(lo)} 〜 {Name(hi)} のどれか";
-        return even ? text + "(同じ確率)" : text + "(番号の大きいものほど出にくい)";
+        string text = L.F("One of {0} to {1}", Name(lo), Name(hi));
+        return even ? text + L.T(" (equal chances)") : text + L.T(" (higher numbers are rarer)");
     }
 
     private static string Percent(double p) =>
-        p >= 0.1 ? $"{p * 100:0}%" : p >= 0.01 ? $"{p * 100:0.#}%" : p >= 0.0001 ? $"{p * 100:0.##}%" : "0.01%未満";
+        p >= 0.1 ? $"{p * 100:0}%" : p >= 0.01 ? $"{p * 100:0.#}%" : p >= 0.0001 ? $"{p * 100:0.##}%" : L.T("under 0.01%");
 
     /// <summary>1, 2, 3, 5 → 「1〜3・5階」。</summary>
     private static string Ranges(IReadOnlyList<int> levels)
@@ -185,9 +185,9 @@ public static class EncounterInfo
             int j = i;
             while (j + 1 < levels.Count && levels[j + 1] == levels[j] + 1)
                 j++;
-            parts.Add(j == i ? $"{levels[i]}" : $"{levels[i]}〜{levels[j]}");
+            parts.Add(j == i ? $"{levels[i]}" : L.F("{0}–{1}", levels[i], levels[j]));
             i = j + 1;
         }
-        return string.Join("・", parts) + "階";
+        return L.F("L{0}", L.Join(parts));
     }
 }

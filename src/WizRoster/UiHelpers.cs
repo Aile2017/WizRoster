@@ -41,7 +41,7 @@ internal static class UiHelpers
                 return;
             }
         }
-        cb.SelectedIndex = cb.Items.Add(new ValueItem(value, unknownLabel ?? $"{value}: (不明な値)", IsUnknown: true));
+        cb.SelectedIndex = cb.Items.Add(new ValueItem(value, unknownLabel ?? L.F("{0}: (unknown value)", value), IsUnknown: true));
     }
 
     public static int SelectedValue(ComboBox cb) => (cb.SelectedItem as ValueItem)?.Value ?? 0;

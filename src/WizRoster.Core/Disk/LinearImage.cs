@@ -38,6 +38,6 @@ public sealed class LinearImage : IBlockImage
     private void CheckBlock(int block)
     {
         if (block < 0 || block >= BlockCount)
-            throw new ArgumentOutOfRangeException(nameof(block), $"ブロック {block} はイメージの範囲外です。");
+            throw new ArgumentOutOfRangeException(nameof(block), L.F("Block {0} is outside the image.", block));
     }
 }

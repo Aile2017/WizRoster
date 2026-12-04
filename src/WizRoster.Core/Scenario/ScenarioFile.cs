@@ -60,7 +60,7 @@ public sealed class ScenarioFile
             || RecordsPerPage[(int)Zone.Item] <= 0 || RecordCounts[(int)Zone.Item] is <= 0 or > 1000
             || BlockOffsets.Any(b => b < 0 || b >= blockCount))
         {
-            throw new InvalidDataException("SCENARIO.DATA の目次が読めません。");
+            throw new InvalidDataException(L.T("The table of contents of SCENARIO.DATA cannot be read."));
         }
 
         var sizes = ReadArray(toc, 74);
@@ -288,7 +288,7 @@ public sealed class ScenarioFile
     public string DescribeLocation(int offset)
     {
         int block = _startBlock + offset / BlockImageExtensions.BlockSize;
-        return $"ブロック {block} + {offset % BlockImageExtensions.BlockSize}";
+        return L.F("Block {0} + {1}", block, offset % BlockImageExtensions.BlockSize);
     }
 
     public byte[] Read(int offset, int length)
@@ -313,7 +313,7 @@ public sealed class ScenarioFile
         var rawList = rawRecords;
         bool hasNames = ItemRecordSize == ItemDef.RecordSize;
         if (!hasNames)
-            ItemNameSource = messages != null ? KrnMessageFile.FileName : "(名前なし)";
+            ItemNameSource = messages != null ? KrnMessageFile.FileName : L.T("(no names)");
 
         int count = RecordCounts[(int)Zone.Item];
         var items = new List<ItemDef>(count);
@@ -335,7 +335,7 @@ public sealed class ScenarioFile
             string name = rawName != null ? KrnMessageFile.ExpandAbbreviations(rawName) : $"ITEM {i:D3}";
             string unknown = rawUnknown != null ? KrnMessageFile.ExpandAbbreviations(rawUnknown) : name;
             string? note = rawName != null && (rawName != name || rawUnknown != unknown)
-                ? $"{KrnMessageFile.FileName} の表記: {rawName} / {rawUnknown}(略記の展開は推測)"
+                ? L.F("As written in {0}: {1} / {2} (the expansion of abbreviations is a guess)", KrnMessageFile.FileName, rawName, rawUnknown)
                 : null;
             items.Add(ItemDef.ParseWithoutNames(i, r, name, unknown, note));
         }
@@ -418,7 +418,7 @@ public sealed class ScenarioFile
 
         if (messages == null)
         {
-            SpellNameSource = "(名前なし)";
+            SpellNameSource = L.T("(no names)");
             return ([], []);
         }
 
@@ -435,7 +435,7 @@ public sealed class ScenarioFile
                 levelMarks++;
             (levelMarks <= 7 ? mageList : priestList).Add(name);
         }
-        SpellNameSource = mageList.Count + priestList.Count > 0 ? KrnMessageFile.FileName : "(名前なし)";
+        SpellNameSource = mageList.Count + priestList.Count > 0 ? KrnMessageFile.FileName : L.T("(no names)");
         var mageSpells = BuildSpells(mageList, SpellSchool.Mage, firstBit: 1);
         return (mageSpells, BuildSpells(priestList, SpellSchool.Priest, firstBit: 1 + mageSpells.Count));
     }
@@ -520,6 +520,6 @@ public sealed class ScenarioFile
     private void CheckRange(int offset, int length)
     {
         if (offset < 0 || length < 0 || offset + length > ByteLength)
-            throw new ArgumentOutOfRangeException(nameof(offset), "SCENARIO.DATA の範囲外です。");
+            throw new ArgumentOutOfRangeException(nameof(offset), L.T("Outside SCENARIO.DATA."));
     }
 }

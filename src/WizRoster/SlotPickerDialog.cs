@@ -22,7 +22,7 @@ internal sealed class SlotPickerDialog : Form
             _slots.SelectedIndex = 0;
 
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
-        var cancel = new Button { Text = "キャンセル", DialogResult = DialogResult.Cancel, AutoSize = true };
+        var cancel = new Button { Text = L.T("Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true };
         AcceptButton = ok;
         CancelButton = cancel;
 

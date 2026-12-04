@@ -59,7 +59,7 @@ public class SavingThrowTests
     [Fact]
     public void Labels_FollowAnalysis()
     {
-        Assert.Equal(["毒・麻痺・即死", "石化", "未使用", "ブレス・ガス", "呪文・罠"], GameNames.SavingThrows);
+        Assert.Equal(["Poison/paralysis/death", "Stoning", "Unused", "Breath/gas", "Spells/traps"], GameNames.SavingThrows);
         Assert.Equal(5, GameNames.SavingThrowDetails.Length);
     }
 }

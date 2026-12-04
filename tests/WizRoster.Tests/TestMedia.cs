@@ -14,6 +14,8 @@ internal static class TestMedia
     [ModuleInitializer]
     internal static void Init()
     {
+        // 表示文字列は英語で確かめる(日本語の訳は LocalizationTests で確かめる)
+        WizRoster.Core.Localization.L.Language = WizRoster.Core.Localization.UiLanguage.English;
         if (Root != null)
             Environment.CurrentDirectory = Root;
     }

@@ -27,6 +27,7 @@ File locations come from the p-System directory and data locations from the `SCE
 - Lists of items, monsters and reward tables, with a form to edit each entry (saving writes only the changed bytes). Also shows the levels where a monster appears, its rewards, and where each item can be obtained
 - Maze maps (walls, doors, rooms, special squares and messages; read-only)
 - Kanji character names on the PC-98 version
+- English and Japanese screens (follows the Windows display language; can be changed in File → Settings, along with the font)
 - Before saving, the original file is kept as `.bak_<date-time>`
 
 ## Usage

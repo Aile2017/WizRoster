@@ -1,103 +1,108 @@
 namespace WizRoster.Core.Model;
 
-/// <summary>画面表示用の日本語名。値はゲーム内の番号に対応する。</summary>
+/// <summary>
+/// Names for display. Each value is the game's number.
+/// Races, classes, statuses and alignments are the game's own English names (used when the disk has none);
+/// the other lists are labels and descriptions in the UI language.
+/// </summary>
 public static class GameNames
 {
-    public static readonly string[] Races = ["未設定", "人間", "エルフ", "ドワーフ", "ノーム", "ホビット"];
+    /// <summary>The game's names (the same as the table of contents of SCENARIO.DATA). Not translated.</summary>
+    public static readonly string[] Races = ["NO RACE", "HUMAN", "ELF", "DWARF", "GNOME", "HOBBIT"];
 
-    public static readonly string[] Classes = ["戦士", "魔術師", "僧侶", "盗賊", "司教", "侍", "君主", "忍者"];
+    public static readonly string[] Classes = ["FIGHTER", "MAGE", "PRIEST", "THIEF", "BISHOP", "SAMURAI", "LORD", "NINJA"];
 
-    public static readonly string[] Statuses = ["正常", "恐怖", "睡眠", "麻痺", "石化", "死亡", "灰", "消滅"];
+    public static readonly string[] Statuses = ["OK", "AFRAID", "ASLEEP", "PARALYZED", "STONED", "DEAD", "ASHES", "LOST"];
 
-    public static readonly string[] Alignments = ["なし", "善", "中立", "悪"];
+    public static readonly string[] Alignments = ["UNALIGN", "GOOD", "NEUTRAL", "EVIL"];
 
-    public static readonly string[] Attributes = ["力", "知恵", "信仰心", "体力", "素早さ", "運"];
+    public static string[] Attributes => Translate("Strength", "I.Q.", "Piety", "Vitality", "Agility", "Luck");
 
     /// <summary>
-    /// LUCKSKIL(セービングスロー)5 種の用途。Apple II 版 #1〜#3 と PC-98 版 #1 のプログラム(p-code)を解析して確かめた。
-    /// 値は小さいほど避けやすく、ゲームの計算では 1 以上になる。
+    /// What the 5 LUCKSKIL (saving throw) values are used for. Confirmed from the program (p-code) of Apple II #1–#3 and PC-98 #1.
+    /// The smaller the value, the easier to avoid; the game's calculation keeps it at 1 or more.
     /// </summary>
-    public static readonly string[] SavingThrows = ["毒・麻痺・即死", "石化", "未使用", "ブレス・ガス", "呪文・罠"];
+    public static string[] SavingThrows => Translate("Poison/paralysis/death", "Stoning", "Unused", "Breath/gas", "Spells/traps");
 
-    /// <summary>セービングスローの説明(画面のツールチップ用)。</summary>
-    public static readonly string[] SavingThrowDetails =
-    [
-        "敵の打撃による毒・麻痺・クリティカル(即死)。0〜19 の乱数がこの値より大きければ避ける。\n職業: 戦士 −3、侍・君主 −2、忍者 −3。種族: 人間 −1",
-        "敵の打撃による石化。0〜19 の乱数がこの値より大きければ避ける。\n職業: 僧侶 −3、司教・君主 −2、忍者 −2。種族: ノーム −2",
-        "どの判定にも使われていない(値の計算だけはされる)。\n職業: 司教 −2、忍者 −4。種族: エルフ −2",
-        "ブレス(ダメージ半減)と宝箱のガス爆弾。0〜19 の乱数がこの値以上なら避ける。\n職業: 盗賊 −3、忍者 −3。種族: ドワーフ −4",
-        "呪文と宝箱の罠(職業別に効くもの)。\n職業: 魔術師 −3、司教・侍 −2、忍者 −2。種族: ホビット −3",
-    ];
+    /// <summary>Descriptions of the saving throws (tooltips).</summary>
+    public static string[] SavingThrowDetails => Translate(
+        "Poison, paralysis and critical hits (instant death) from enemy hits. Avoided if a random 0–19 is greater than this value.\nClass: fighter −3, samurai and lord −2, ninja −3. Race: human −1",
+        "Stoning from enemy hits. Avoided if a random 0–19 is greater than this value.\nClass: priest −3, bishop and lord −2, ninja −2. Race: gnome −2",
+        "Not used by any check (only the value is calculated).\nClass: bishop −2, ninja −4. Race: elf −2",
+        "Breath (half damage) and the gas bomb chest trap. Avoided if a random 0–19 is at least this value.\nClass: thief −3, ninja −3. Race: dwarf −4",
+        "Spells and chest traps (those that depend on the class).\nClass: mage −3, bishop and samurai −2, ninja −2. Race: hobbit −3");
 
-    /// <summary>セービングスローの計算式(画面表示用)。</summary>
-    public const string SavingThrowFormula =
-        "ゲームの計算: 20 − レベル÷5 − 運÷6 から、職業と種族の分を引く(どれも 1 未満にはならない)。作成直後は 16。\n" +
-        "値は 0〜31 まで入るが、ゲームの計算で出る範囲は 1〜19。";
+    /// <summary>The saving throw formula (for display).</summary>
+    public static string SavingThrowFormula => L.T(
+        "The game's calculation: 20 − level ÷ 5 − luck ÷ 6, minus the class and race amounts (none goes below 1). 16 right after creation.\nThe field holds 0–31, but the game's calculation gives 1–19.");
 
-    /// <summary>アイテムの種類(TOBJTYPE)。</summary>
-    public static readonly string[] ItemTypes = ["武器", "鎧", "盾", "兜", "小手", "特殊", "その他"];
+    /// <summary>Item types (TOBJTYPE).</summary>
+    public static string[] ItemTypes => Translate("Weapon", "Armor", "Shield", "Helmet", "Gauntlets", "Special", "Misc");
 
-    /// <summary>モンスターの種族(0〜13)。アイテムの倍打・防御の対象のビットも同じ番号。</summary>
-    public static readonly string[] MonsterClasses =
-        ["戦士", "魔術師", "僧侶", "盗賊", "小人", "巨人", "神話", "竜", "動物", "獣人", "不死", "悪魔", "昆虫", "魔法生物"];
+    /// <summary>Monster classes (0–13). The purposed-against and protection bits of items use the same numbers.</summary>
+    public static string[] MonsterClasses => Translate(
+        "Fighter", "Mage", "Priest", "Thief", "Humanoid", "Giant", "Mythical", "Dragon", "Animal", "Were", "Undead", "Demon", "Insect", "Enchanted");
 
-    /// <summary>ブレスの種類(0 = なし)。抵抗のビットと同じ番号。</summary>
-    public static readonly string[] Breaths = ["なし", "炎", "冷気", "毒", "レベル吸収", "石化"];
+    /// <summary>Kinds of breath (0 = none). The same numbers as the resistance bits.</summary>
+    public static string[] Breaths => Translate("None", "Fire", "Cold", "Poison", "Level drain", "Stoning");
 
-    /// <summary>抵抗のビット(WEPVSTY3)。1〜5 はブレスと同じ番号。0 と 6 の意味は確かめていない。</summary>
-    public static readonly string[] ResistBits = ["無属性呪文", "炎", "冷気", "毒", "レベル吸収", "石化", "ビット6(不使用)"];
+    /// <summary>Resistance bits (WEPVSTY3). 1–5 are the same numbers as breaths. The meaning of 0 and 6 is not confirmed.</summary>
+    public static string[] ResistBits => Translate("Non-elemental spells", "Fire", "Cold", "Poison", "Level drain", "Stoning", "Bit 6 (unused)");
 
-    /// <summary>モンスターの特殊能力のビット(SPPC)。</summary>
-    public static readonly string[] MonsterSpecials = ["石化", "毒", "麻痺", "クリティカル", "眠る", "逃げる", "仲間を呼ぶ"];
+    /// <summary>Monster special ability bits (SPPC).</summary>
+    public static string[] MonsterSpecials => Translate("Stones", "Poisons", "Paralyzes", "Critical hit", "Sleeps", "Runs away", "Calls for help");
 
-    /// <summary>宝箱の罠のビット(BTRAPTYP)。ビット 3 は 5 種類のどれか(REWARDS の罠を選ぶ処理)。</summary>
-    public static readonly string[] ChestTraps =
-    [
-        "罠なし", "毒針", "ガス爆弾", "クロスボウの矢・爆発する箱・木片・刃・スタナー", "テレポーター", "メイジブラスター", "プリーストブラスター", "警報",
-    ];
+    /// <summary>Chest trap bits (BTRAPTYP). Bit 3 is one of 5 kinds (chosen by the REWARDS trap code).</summary>
+    public static string[] ChestTraps => Translate(
+        "No trap", "Poison needle", "Gas bomb", "Crossbow bolt/exploding box/splinters/blades/stunner", "Teleporter", "Mage blaster", "Priest blaster", "Alarm");
 
     /// <summary>
-    /// アイテムの特殊な力(SPECIAL、1〜30)。0 と −1 は「なし」。
-    /// Apple II 版 #1〜#3 のプログラムの解析で確認(docs/analysis/04-items-and-spells.md 1.1)。
+    /// Special power of an item (SPECIAL, 1–30). 0 and −1 mean none.
+    /// Confirmed by analyzing the program of Apple II #1–#3 (docs/analysis/04-items-and-spells.md 1.1).
     /// </summary>
     public static string ItemSpecial(int value) => value switch
     {
-        <= 0 => "なし",
+        <= 0 => L.T("None"),
         >= 1 and <= 6 => $"{Attributes[value - 1]} +1",
         >= 7 and <= 12 => $"{Attributes[value - 7]} −1",
-        13 => "1 歳若返る",
-        14 => "1 歳年を取る",
-        15 => "侍に転職",
-        16 => "君主に転職",
-        17 => "忍者に転職",
-        18 => "ゴールド +50,000",
-        19 => "経験値 +50,000",
-        20 => "消失(LOST)",
-        21 => "本人を全快",
-        22 => "最大 HP +1",
-        23 => "全員の HP を回復",
-        24 => "侍・君主・忍者に転職(乱数)",
-        25 => "基本職に転職して死亡",
-        26 => "呪文の回数を 9 に",
-        27 => "呪文の回数を 9 にして呪文を忘れる",
-        28 => "善のクリスタル(#3)",
-        29 => "悪のクリスタル(#3)",
-        30 => "水晶占い(#3)",
-        _ => $"不明({value})",
+        13 => L.T("1 year younger"),
+        14 => L.T("1 year older"),
+        15 => L.T("Become a samurai"),
+        16 => L.T("Become a lord"),
+        17 => L.T("Become a ninja"),
+        18 => L.T("Gold +50,000"),
+        19 => L.T("Experience +50,000"),
+        20 => L.T("Lost (LOST)"),
+        21 => L.T("Fully restores the user"),
+        22 => L.T("Max HP +1"),
+        23 => L.T("Restores the HP of the whole party"),
+        24 => L.T("Become a samurai, lord or ninja (random)"),
+        25 => L.T("Become a basic class and die"),
+        26 => L.T("Spell points to 9"),
+        27 => L.T("Spell points to 9 and forget spells"),
+        28 => L.T("Crystal of good (#3)"),
+        29 => L.T("Crystal of evil (#3)"),
+        30 => L.T("Scrying (#3)"),
+        _ => Unknown(value),
     };
 
-    public static string Lookup(string[] names, int value) =>
-        value >= 0 && value < names.Length ? names[value] : $"不明({value})";
+    /// <summary>"Unknown (n)".</summary>
+    public static string Unknown(int value) => L.F("Unknown ({0})", value);
 
-    /// <summary>ビット列を名前の並びにする。名前のないビットは「ビット n」。何もなければ「なし」。</summary>
+    public static string Lookup(string[] names, int value) =>
+        value >= 0 && value < names.Length ? names[value] : Unknown(value);
+
+    /// <summary>Lists the names of the set bits. Bits without a name are "Bit n". "None" if no bit is set.</summary>
     public static string BitNames(int bits, string[] names)
     {
         var list = new List<string>();
         for (int i = 0; i < 16; i++)
         {
             if ((bits & (1 << i)) != 0)
-                list.Add(i < names.Length ? names[i] : $"ビット{i}");
+                list.Add(i < names.Length ? names[i] : L.F("Bit {0}", i));
         }
-        return list.Count == 0 ? "なし" : string.Join("・", list);
+        return list.Count == 0 ? L.T("None") : L.Join(list);
     }
+
+    private static string[] Translate(params string[] english) => [.. english.Select(L.T)];
 }

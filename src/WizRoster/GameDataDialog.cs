@@ -44,7 +44,7 @@ internal sealed class GameDataDialog : Form
     {
         _doc = doc;
         _scenario = doc.Scenario;
-        Text = $"ゲームデータ - {doc.Game.DisplayName}";
+        Text = L.T("Game data") + $" - {doc.Game.DisplayName}";
         StartPosition = FormStartPosition.CenterParent;
         ShowInTaskbar = false;
         Size = new Size(1200, 800);
@@ -97,14 +97,14 @@ internal sealed class GameDataDialog : Form
             RecordsEdited?.Invoke();
         };
 
-        _tabs.TabPages.Add(MakePage($"アイテム({_scenario.Items.Count})", _itemGrid,
+        _tabs.TabPages.Add(MakePage(L.F("Items ({0})", _scenario.Items.Count), _itemGrid,
             EditTabs(_itemEdit, _itemDetail, () => SelectedIndex(_itemGrid), RevertItem)));
-        _tabs.TabPages.Add(MakePage($"モンスター({_scenario.Monsters.Count})", _monsterGrid, MonsterBottom()));
+        _tabs.TabPages.Add(MakePage(L.F("Monsters ({0})", _scenario.Monsters.Count), _monsterGrid, MonsterBottom()));
         if (_scenario.MazeLevels.Count > 0)
             _tabs.TabPages.Add(MazePage());
         if (_scenario.Rewards.Count > 0)
         {
-            _rewardPage = MakePage($"宝の表({_scenario.Rewards.Count})", _rewardGrid,
+            _rewardPage = MakePage(L.F("Reward tables ({0})", _scenario.Rewards.Count), _rewardGrid,
                 EditTabs(_rewardEdit, _rewardDetail, () => SelectedIndex(_rewardGrid), RevertReward));
             _tabs.TabPages.Add(_rewardPage);
         }
@@ -148,7 +148,6 @@ internal sealed class GameDataDialog : Form
         Multiline = true,
         ReadOnly = true,
         ScrollBars = ScrollBars.Vertical,
-        Font = new Font("BIZ UDゴシック", 10f),
         BackColor = SystemColors.Window,
     };
 
@@ -176,24 +175,24 @@ internal sealed class GameDataDialog : Form
     /// <summary>下の欄: 「編集」(フォームと元に戻すボタン)と「説明」の 2 つのタブ。</summary>
     private Control EditTabs<T>(RecordEditPanel<T> form, Control detail, Func<int?> selected, Action<int?, bool> revert) where T : class
     {
-        var revertOne = new Button { Text = "このレコードを元に戻す", AutoSize = true };
-        var revertAll = new Button { Text = "すべて元に戻す", AutoSize = true };
+        var revertOne = new Button { Text = L.T("Revert this record"), AutoSize = true };
+        var revertAll = new Button { Text = L.T("Revert all"), AutoSize = true };
         var note = new Label
         {
             AutoSize = true,
             ForeColor = SystemColors.GrayText,
             Margin = new Padding(12, 7, 0, 0),
-            Text = "変更はメイン画面の保存でディスクに書きます(保存前のバックアップあり)。",
+            Text = L.T("Changes are written to the disk by Save in the main window (a backup is made before saving)."),
         };
         revertOne.Click += (_, _) => revert(selected(), false);
         revertAll.Click += (_, _) => revert(selected(), true);
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.LeftToRight };
         buttons.Controls.AddRange([revertOne, revertAll, note]);
 
-        var editPage = new TabPage("編集");
+        var editPage = new TabPage(L.T("Edit"));
         editPage.Controls.Add(form);
         editPage.Controls.Add(buttons);
-        var detailPage = new TabPage("説明");
+        var detailPage = new TabPage(L.T("Details"));
         detailPage.Controls.Add(detail);
         var tabs = new TabControl { Dock = DockStyle.Fill };
         tabs.TabPages.AddRange([editPage, detailPage]);
@@ -222,22 +221,22 @@ internal sealed class GameDataDialog : Form
     private void BuildItemGrid()
     {
         var g = _itemGrid;
-        AddColumn(g, "番号", typeof(int), right: true);
-        AddColumn(g, "名前", typeof(string));
-        AddColumn(g, "未鑑定名", typeof(string));
-        AddColumn(g, "種類", typeof(string));
-        AddColumn(g, "属性", typeof(string));
-        AddColumn(g, "呪い", typeof(string));
-        AddColumn(g, "価格", typeof(long), right: true);
-        AddColumn(g, "在庫", typeof(int), right: true);
-        AddColumn(g, "AC 補正", typeof(int), right: true);
-        AddColumn(g, "命中", typeof(int), right: true);
-        AddColumn(g, "ダメージ", typeof(string));
-        AddColumn(g, "攻撃回数", typeof(int), right: true);
-        AddColumn(g, "クリティカル", typeof(string));
-        AddColumn(g, "呪文", typeof(string));
-        AddColumn(g, "特殊", typeof(string));
-        AddColumn(g, "装備できる職業", typeof(string));
+        AddColumn(g, L.T("No."), typeof(int), right: true);
+        AddColumn(g, L.T("Name"), typeof(string));
+        AddColumn(g, L.T("Unidentified name"), typeof(string));
+        AddColumn(g, L.T("Type"), typeof(string));
+        AddColumn(g, L.T("Alignment"), typeof(string));
+        AddColumn(g, L.T("Cursed"), typeof(string));
+        AddColumn(g, L.T("Price"), typeof(long), right: true);
+        AddColumn(g, L.T("Stock"), typeof(int), right: true);
+        AddColumn(g, L.T("AC mod"), typeof(int), right: true);
+        AddColumn(g, L.T("Hit"), typeof(int), right: true);
+        AddColumn(g, L.T("Damage"), typeof(string));
+        AddColumn(g, L.T("Swings"), typeof(int), right: true);
+        AddColumn(g, L.T("Critical"), typeof(string));
+        AddColumn(g, L.T("Spell"), typeof(string));
+        AddColumn(g, L.T("Special"), typeof(string));
+        AddColumn(g, L.T("Classes that can equip"), typeof(string));
         g.Columns[6].DefaultCellStyle.Format = "N0";
 
         foreach (var it in _scenario.Items)
@@ -246,7 +245,7 @@ internal sealed class GameDataDialog : Form
             g.Rows[row].Tag = it.Index;
             g.Rows[row].DefaultCellStyle.BackColor = _scenario.IsItemDirty(it.Index) ? EditedRowColor : SystemColors.Window;
         }
-        g.Columns[8].ToolTipText = "装備すると AC がこの値だけ下がる(良くなる)。";
+        g.Columns[8].ToolTipText = L.T("Equipping it lowers (improves) AC by this value.");
     }
 
     private object[] ItemRow(ItemDef it) =>
@@ -254,13 +253,13 @@ internal sealed class GameDataDialog : Form
         it.Index, it.Name, it.UnknownName,
         GameNames.Lookup(GameNames.ItemTypes, it.Type),
         AlignmentName(it.Alignment),
-        it.Cursed ? "呪い" : "",
+        it.Cursed ? L.T("Cursed") : "",
         it.Price,
         it.Index < _doc.BoltacStock.Length ? _doc.BoltacStock[it.Index] : it.BoltacStock,
         it.ArmorMod, it.HitMod,
         it.DamageDice > 0 ? new Dice(it.DamageDice, it.DamageSides, it.DamageBonus).ToString() : "",
         it.ExtraSwings,
-        it.CriticalHit ? "あり" : "",
+        it.CriticalHit ? L.T("Yes") : "",
         SpellName(it.SpellPower),
         it.Special > 0 ? GameNames.ItemSpecial(it.Special) : "",
         it.ClassUseText(_scenario.Names.Classes),
@@ -324,14 +323,14 @@ internal sealed class GameDataDialog : Form
     private void BuildRewardGrid()
     {
         var g = _rewardGrid;
-        AddColumn(g, "番号", typeof(int), right: true);
-        AddColumn(g, "宝箱", typeof(string));
-        AddColumn(g, "罠の候補", typeof(string));
-        AddColumn(g, "中身(確率)", typeof(string));
-        AddColumn(g, "うろつきで使う", typeof(int), right: true);
-        AddColumn(g, "玄室で使う", typeof(int), right: true);
-        g.Columns[4].ToolTipText = "この表を「うろつき」の宝にしているモンスターの数。";
-        g.Columns[5].ToolTipText = "この表を「玄室」の宝にしているモンスターの数。";
+        AddColumn(g, L.T("No."), typeof(int), right: true);
+        AddColumn(g, L.T("Chest"), typeof(string));
+        AddColumn(g, L.T("Possible traps"), typeof(string));
+        AddColumn(g, L.T("Contents (chance)"), typeof(string));
+        AddColumn(g, L.T("Used wandering"), typeof(int), right: true);
+        AddColumn(g, L.T("Used in rooms"), typeof(int), right: true);
+        g.Columns[4].ToolTipText = L.T("The number of monsters that use this table as their wandering reward.");
+        g.Columns[5].ToolTipText = L.T("The number of monsters that use this table as their room reward.");
         foreach (var r in _scenario.Rewards)
         {
             int row = g.Rows.Add(RewardRow(r));
@@ -343,7 +342,7 @@ internal sealed class GameDataDialog : Form
     private object[] RewardRow(RewardDef r) =>
     [
         r.Index,
-        r.HasChest ? "あり" : "",
+        r.HasChest ? L.T("Yes") : "",
         r.HasChest ? GameNames.BitNames(r.TrapBits, GameNames.ChestTraps) : "",
         string.Join(" / ", r.Entries.Select(EntrySummary)),
         _scenario.Monsters.Count(m => m.Reward1 == r.Index),
@@ -356,14 +355,14 @@ internal sealed class GameDataDialog : Form
         if (e.IsItem)
         {
             long last = e.A + (long)e.B * Math.Max(e.C, 0) + Math.Max(e.D, 1) - 1;
-            what = last > e.A ? $"アイテム {e.A}〜{last}" : $"アイテム {e.A}";
+            what = last > e.A ? L.F("Items {0}–{1}", e.A, last) : L.F("Item {0}", e.A);
         }
         else
         {
             var (min, max) = e.GoldRange();
-            what = min == max ? $"{min:N0}G" : $"{min:N0}〜{max:N0}G";
+            what = min == max ? $"{min:N0}G" : L.F("{0}–{1}", $"{min:N0}", $"{max:N0}G");
         }
-        return $"{what}({Math.Clamp(e.Percent, 0, 100)}%)";
+        return $"{what} ({Math.Clamp(e.Percent, 0, 100)}%)";
     }
 
     private void UpdateRewardRow(int index)
@@ -402,12 +401,12 @@ internal sealed class GameDataDialog : Form
         var sb = new StringBuilder(EncounterInfo.RewardText(_scenario, i, OldItemFormula));
         foreach (var (label, users) in new[]
         {
-            ("玄室", _scenario.Monsters.Where(m => m.Reward2 == i).ToList()),
-            ("うろつき", _scenario.Monsters.Where(m => m.Reward1 == i).ToList()),
+            (L.T("Monsters that use it as their room reward ({0})"), _scenario.Monsters.Where(m => m.Reward2 == i).ToList()),
+            (L.T("Monsters that use it as their wandering reward ({0})"), _scenario.Monsters.Where(m => m.Reward1 == i).ToList()),
         })
         {
             sb.AppendLine();
-            sb.AppendLine($"{label}の宝にしているモンスター({users.Count})");
+            sb.AppendLine(string.Format(label, users.Count));
             foreach (var m in users)
                 sb.AppendLine($"    {m.Index:D3} {m.Name}");
         }
@@ -436,22 +435,25 @@ internal sealed class GameDataDialog : Form
     private string ItemText(ItemDef it)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"{it.Index:D3} {it.Name}  (未鑑定名 {it.UnknownName})");
-        sb.AppendLine($"種類 {GameNames.Lookup(GameNames.ItemTypes, it.Type)}  属性 {(it.Alignment == 0 ? "なし" : _scenario.Names.Alignment(it.Alignment))}  " +
-                      $"呪い {(it.Cursed ? "あり" : "なし")}  価格 {it.Price:N0}  " +
-                      $"ボルタックの在庫 {StockText(it.Index < _doc.BoltacStock.Length ? _doc.BoltacStock[it.Index] : it.BoltacStock)}");
-        sb.AppendLine($"装備できる職業 {it.ClassUseText(_scenario.Names.Classes)}");
-        sb.AppendLine($"AC 補正 {it.ArmorMod}(装備で AC {Signed(-it.ArmorMod)})  命中 {Signed(it.HitMod)}  " +
-                      $"ダメージ {(it.DamageDice > 0 ? new Dice(it.DamageDice, it.DamageSides, it.DamageBonus).ToString() : "-")}  " +
-                      $"攻撃回数 {it.ExtraSwings}  クリティカル {(it.CriticalHit ? "あり" : "なし")}");
-        sb.AppendLine($"倍打の対象 {GameNames.BitNames(it.PurposedVs, GameNames.MonsterClasses)}");
-        sb.AppendLine($"防御の対象 {GameNames.BitNames(it.ProtectVs, GameNames.MonsterClasses)}");
-        sb.AppendLine($"抵抗 {GameNames.BitNames(it.ResistVs, GameNames.ResistBits)}");
-        sb.AppendLine($"HP 回復 {it.HealPoints}(1 歩ごと。持っているだけで効く)");
+        string yes = L.T("Yes"), no = L.T("No"), none = L.T("None");
+        sb.AppendLine(L.F("{0:D3} {1}  (unidentified name {2})", it.Index, it.Name, it.UnknownName));
+        sb.AppendLine(L.F("Type {0}  Alignment {1}  Cursed {2}  Price {3:N0}  Boltac's stock {4}",
+            GameNames.Lookup(GameNames.ItemTypes, it.Type), it.Alignment == 0 ? none : _scenario.Names.Alignment(it.Alignment),
+            it.Cursed ? yes : no, it.Price, StockText(it.Index < _doc.BoltacStock.Length ? _doc.BoltacStock[it.Index] : it.BoltacStock)));
+        sb.AppendLine(L.F("Classes that can equip {0}", it.ClassUseText(_scenario.Names.Classes)));
+        sb.AppendLine(L.F("AC mod {0} (AC {1} when equipped)  Hit {2}  Damage {3}  Swings {4}  Critical {5}",
+            it.ArmorMod, Signed(-it.ArmorMod), Signed(it.HitMod),
+            it.DamageDice > 0 ? new Dice(it.DamageDice, it.DamageSides, it.DamageBonus).ToString() : "-",
+            it.ExtraSwings, it.CriticalHit ? yes : no));
+        sb.AppendLine(L.F("Purposed against {0}", GameNames.BitNames(it.PurposedVs, GameNames.MonsterClasses)));
+        sb.AppendLine(L.F("Protects against {0}", GameNames.BitNames(it.ProtectVs, GameNames.MonsterClasses)));
+        sb.AppendLine(L.F("Resists {0}", GameNames.BitNames(it.ResistVs, GameNames.ResistBits)));
+        sb.AppendLine(L.F("HP regained {0} (per step; works just by carrying it)", it.HealPoints));
         string change = it.ChangeChance > 0 || it.ChangeTo > 0
-            ? $"{(_scenario.FindItem(it.ChangeTo) is { } to ? $"{to.Index:D3} {to.Name}" : it.ChangeTo.ToString())}({it.ChangeChance}%)"
-            : "なし";
-        sb.AppendLine($"呪文 {(it.SpellPower > 0 ? SpellName(it.SpellPower) : "なし")}  使ったあとの変化 {change}  特殊 {GameNames.ItemSpecial(it.Special)}");
+            ? $"{(_scenario.FindItem(it.ChangeTo) is { } to ? $"{to.Index:D3} {to.Name}" : it.ChangeTo.ToString())} ({it.ChangeChance}%)"
+            : none;
+        sb.AppendLine(L.F("Spell {0}  Changes after use into {1}  Special {2}",
+            it.SpellPower > 0 ? SpellName(it.SpellPower) : none, change, GameNames.ItemSpecial(it.Special)));
         if (it.NameNote != null)
             sb.AppendLine(it.NameNote);
         bool oldFormula = _doc.Game.Platform == "Apple II" && _doc.Game.Scenario == 1;
@@ -462,8 +464,8 @@ internal sealed class GameDataDialog : Form
 
     private static string StockText(int stock) => stock switch
     {
-        -1 => "無限",
-        0 => "0(店に並ばない)",
+        -1 => L.T("Unlimited"),
+        0 => L.T("0 (not sold in the shop)"),
         _ => stock.ToString(),
     };
 
@@ -474,23 +476,23 @@ internal sealed class GameDataDialog : Form
         var view = new MazeView { Margin = new Padding(8) };
         var levels = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 100 };
         foreach (var l in _scenario.MazeLevels)
-            levels.Items.Add($"地下 {l.Level} 階");
+            levels.Items.Add(L.F("Level {0}", l.Level));
         var legend = new Label
         {
             AutoSize = true,
             Margin = new Padding(12, 6, 0, 0),
-            Text = "黒線 = 壁、青 = 扉、赤の破線 = 隠し扉、薄黄 = 玄室、灰 = 暗闇、茶 = 岩(入ると死ぬ)。" +
-                   "階 = 階段、穴 = 落とし穴、落 = シュート、回 = 回転床、移 = テレポート、痛 = OUCH、昇 = エレベーター、魔 = 呪文が効かない、文 = メッセージ、戦 = 決まった戦闘",
+            Text = L.T("Black line = wall, blue = door, red dashes = secret door, light yellow = room, gray = darkness, brown = rock (entering kills). S = stairs, P = pit, C = chute, R = spinner, T = teleport, O = OUCH, E = elevator, F = spells do not work, M = message, B = fixed battle"),
         };
-        var square = new Label { AutoSize = true, MaximumSize = new Size(view.Width, 0), Margin = new Padding(8, 4, 0, 4), Font = new Font("BIZ UDゴシック", 10f), Text = " " };
+        var square = new Label { AutoSize = true, MaximumSize = new Size(view.Width, 0), Margin = new Padding(8, 4, 0, 4), Text = " " };
         var list = NewDetail();
 
         // メッセージの言語(日本語の KRN があれば漢字・かな)
-        var languages = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 80, Margin = new Padding(12, 3, 0, 0) };
-        foreach (var language in _doc.MazeMessages?.Languages ?? [MazeMessages.English])
-            languages.Items.Add(language);
-        languages.SelectedIndex = Math.Max(0, languages.Items.IndexOf(_doc.MessageLanguage)); // 前に選んだ言語
-        string Language() => (string)languages.SelectedItem!;
+        var languages = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 90, Margin = new Padding(12, 3, 0, 0) };
+        var languageIds = (_doc.MazeMessages?.Languages ?? [MazeMessages.English]).ToList();
+        foreach (var language in languageIds)
+            languages.Items.Add(MazeMessages.DisplayName(language));
+        languages.SelectedIndex = Math.Max(0, languageIds.IndexOf(_doc.MessageLanguage)); // 前に選んだ言語
+        string Language() => languageIds[Math.Max(0, languages.SelectedIndex)];
 
         void ShowLevel()
         {
@@ -512,7 +514,7 @@ internal sealed class GameDataDialog : Form
 
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
         top.Controls.Add(levels);
-        top.Controls.Add(new Label { Text = "メッセージ", AutoSize = true, Margin = new Padding(12, 6, 0, 0) });
+        top.Controls.Add(new Label { Text = L.T("Messages"), AutoSize = true, Margin = new Padding(12, 6, 0, 0) });
         top.Controls.Add(languages);
         top.Controls.Add(legend);
         var left = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Dock = DockStyle.Fill };
@@ -524,7 +526,7 @@ internal sealed class GameDataDialog : Form
         body.Controls.Add(left, 0, 0);
         body.Controls.Add(list, 1, 0);
 
-        var page = new TabPage("迷宮");
+        var page = new TabPage(L.T("Maze"));
         page.Controls.Add(body);
         page.Controls.Add(top);
         return page;
@@ -535,27 +537,27 @@ internal sealed class GameDataDialog : Form
     private void BuildMonsterGrid()
     {
         var g = _monsterGrid;
-        AddColumn(g, "番号", typeof(int), right: true);
-        AddColumn(g, "名前", typeof(string));
-        AddColumn(g, "不確定名", typeof(string));
-        AddColumn(g, "種族", typeof(string));
+        AddColumn(g, L.T("No."), typeof(int), right: true);
+        AddColumn(g, L.T("Name"), typeof(string));
+        AddColumn(g, L.T("Unidentified name"), typeof(string));
+        AddColumn(g, L.T("Monster class"), typeof(string));
         AddColumn(g, "Lv", typeof(int), right: true);
         AddColumn(g, "HP", typeof(string));
         AddColumn(g, "AC", typeof(int), right: true);
-        AddColumn(g, "出現数", typeof(string));
-        AddColumn(g, "出現する階", typeof(string));
-        AddColumn(g, "攻撃", typeof(string));
-        AddColumn(g, "魔術師", typeof(int), right: true);
-        AddColumn(g, "僧侶", typeof(int), right: true);
-        AddColumn(g, "ブレス", typeof(string));
-        AddColumn(g, "呪文無効化%", typeof(int), right: true);
-        AddColumn(g, "レベル吸収", typeof(int), right: true);
-        AddColumn(g, "特殊能力", typeof(string));
-        AddColumn(g, "絵", typeof(int), right: true);
-        g.Columns[4].ToolTipText = "HP のダイスの数(モンスターのレベルにあたる)。";
-        g.Columns[8].ToolTipText = "うろついて出会う階。「固定」は決まったマスの戦闘、「仲間のみ」はほかのモンスターの仲間としてだけ出る。";
-        g.Columns[10].ToolTipText = "唱える魔術師の呪文のレベル(0 = 唱えない)。";
-        g.Columns[11].ToolTipText = "唱える僧侶の呪文のレベル(0 = 唱えない)。";
+        AddColumn(g, L.T("Group size"), typeof(string));
+        AddColumn(g, L.T("Levels"), typeof(string));
+        AddColumn(g, L.T("Attacks"), typeof(string));
+        AddColumn(g, L.T("Mage"), typeof(int), right: true);
+        AddColumn(g, L.T("Priest"), typeof(int), right: true);
+        AddColumn(g, L.T("Breath"), typeof(string));
+        AddColumn(g, L.T("Spell resistance %"), typeof(int), right: true);
+        AddColumn(g, L.T("Level drain"), typeof(int), right: true);
+        AddColumn(g, L.T("Special abilities"), typeof(string));
+        AddColumn(g, L.T("Picture"), typeof(int), right: true);
+        g.Columns[4].ToolTipText = L.T("The number of HP dice (the monster's level).");
+        g.Columns[8].ToolTipText = L.T("Levels where it is met wandering. \"Fixed\" is a fixed-square battle; \"Partner only\" means it only appears as another monster's partner.");
+        g.Columns[10].ToolTipText = L.T("The level of the mage spells it casts (0 = none).");
+        g.Columns[11].ToolTipText = L.T("The level of the priest spells it casts (0 = none).");
 
         foreach (var m in _scenario.Monsters)
         {
@@ -644,16 +646,16 @@ internal sealed class GameDataDialog : Form
         _monsterDetail.Text = MonsterText(m);
         if (_doc.MonsterPictures is not { } pictures)
         {
-            _pictureNote.Text = "この機種の絵はまだ読めません";
+            _pictureNote.Text = L.T("The pictures of this platform cannot be read yet");
             return;
         }
         if (pictures.Get(m.Picture) is not { } pic)
         {
-            _pictureNote.Text = $"絵 {m.Picture} はありません";
+            _pictureNote.Text = L.F("There is no picture {0}", m.Picture);
             return;
         }
         _monsterPicture.Image = ToBitmap(pic);
-        _pictureNote.Text = $"{pictures.Source} の絵 {m.Picture}({pic.Width}×{pic.Height})";
+        _pictureNote.Text = L.F("Picture {1} in {0} ({2}×{3})", pictures.Source, m.Picture, pic.Width, pic.Height);
     }
 
     /// <summary>色番号の絵を拡大したビットマップにする(縦長のドットは縦を伸ばす)。</summary>
@@ -688,23 +690,25 @@ internal sealed class GameDataDialog : Form
     {
         var sb = new StringBuilder();
         sb.AppendLine($"{m.Index:D3} {m.Name} / {m.NamePlural}");
-        sb.AppendLine($"    不確定名 {m.UnknownName} / {m.UnknownNamePlural}");
-        sb.AppendLine($"種族 {GameNames.Lookup(GameNames.MonsterClasses, m.Class)}  Lv {m.HitPoints.Count}  " +
-                      $"HP {m.HitPoints}({m.HitPoints.Min}〜{m.HitPoints.Max})  AC {m.ArmorClass}  " +
-                      $"出現数 {m.GroupSize}({Math.Max(1, m.GroupSize.Min)}〜{m.GroupSize.Max})");
-        sb.AppendLine($"攻撃 {m.Attacks.Count} 回: {(m.Attacks.Count == 0 ? "なし" : AttackText(m))}");
-        sb.AppendLine($"呪文 魔術師 Lv{m.MageSpellLevel}  僧侶 Lv{m.PriestSpellLevel}  " +
-                      $"ブレス {GameNames.Lookup(GameNames.Breaths, m.Breath)}  呪文無効化 {m.SpellResistance}%");
-        sb.AppendLine($"レベル吸収 {m.LevelDrain}  HP 回復 {m.HealPoints}  " +
-                      $"出現の上限 {(m.Unique < 0 ? "なし" : m.Unique.ToString())}");
-        sb.AppendLine($"抵抗 {GameNames.BitNames(m.ResistBits, GameNames.ResistBits)}");
-        sb.AppendLine($"特殊能力 {GameNames.BitNames(m.SpecialBits, GameNames.MonsterSpecials)}");
-        sb.AppendLine($"仲間 {(m.TeamPercent > 0 ? $"{MonsterName(m.Team)}({m.TeamPercent}%)" : "なし")}");
+        string none = L.T("None");
+        sb.AppendLine("    " + L.F("Unidentified name {0} / {1}", m.UnknownName, m.UnknownNamePlural));
+        sb.AppendLine(L.F("Class {0}  Lv {1}  HP {2} ({3}–{4})  AC {5}  Group size {6} ({7}–{8})",
+            GameNames.Lookup(GameNames.MonsterClasses, m.Class), m.HitPoints.Count, m.HitPoints, m.HitPoints.Min, m.HitPoints.Max,
+            m.ArmorClass, m.GroupSize, Math.Max(1, m.GroupSize.Min), m.GroupSize.Max));
+        sb.AppendLine(L.F("Attacks {0}: {1}", m.Attacks.Count, m.Attacks.Count == 0 ? none : AttackText(m)));
+        sb.AppendLine(L.F("Spells mage Lv{0}  priest Lv{1}  Breath {2}  Spell resistance {3}%",
+            m.MageSpellLevel, m.PriestSpellLevel, GameNames.Lookup(GameNames.Breaths, m.Breath), m.SpellResistance));
+        sb.AppendLine(L.F("Level drain {0}  HP regained {1}  Encounter limit {2}",
+            m.LevelDrain, m.HealPoints, m.Unique < 0 ? none : m.Unique.ToString()));
+        sb.AppendLine(L.F("Resists {0}", GameNames.BitNames(m.ResistBits, GameNames.ResistBits)));
+        sb.AppendLine(L.F("Special abilities {0}", GameNames.BitNames(m.SpecialBits, GameNames.MonsterSpecials)));
+        sb.AppendLine(L.F("Partner {0}", m.TeamPercent > 0 ? $"{MonsterName(m.Team)} ({m.TeamPercent}%)" : none));
         sb.Append(EncounterInfo.AppearanceText(_scenario, m.Index));
         bool oldFormula = _doc.Game.Platform == "Apple II" && _doc.Game.Scenario == 1;
-        sb.Append("うろついているときの宝  ").Append(EncounterInfo.RewardText(_scenario, m.Reward1, oldFormula));
-        sb.Append("玄室の宝  ").Append(EncounterInfo.RewardText(_scenario, m.Reward2, oldFormula));
-        sb.AppendLine($"経験値 {(m.Experience == 0 ? "0(データは 0。ゲームが計算していると思われる。未解析)" : m.Experience.ToString("N0"))}  絵の番号 {m.Picture}");
+        sb.Append(L.T("Wandering reward  ")).Append(EncounterInfo.RewardText(_scenario, m.Reward1, oldFormula));
+        sb.Append(L.T("Room reward  ")).Append(EncounterInfo.RewardText(_scenario, m.Reward2, oldFormula));
+        sb.AppendLine(L.F("Experience {0}  Picture number {1}",
+            m.Experience == 0 ? L.T("0 (the data is 0; the game seems to calculate it; not analyzed)") : m.Experience.ToString("N0"), m.Picture));
         return sb.ToString();
     }
 }

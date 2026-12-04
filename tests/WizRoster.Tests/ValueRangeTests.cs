@@ -35,12 +35,12 @@ public class ValueRangeTests
         dto.Name = "TOO LONG NAME 1234";
 
         var ex = Assert.Throws<InvalidDataException>(() => CharacterFile.FromDto(dto));
-        Assert.Contains("レベル 40,000", ex.Message);
+        Assert.Contains("Level 40,000", ex.Message);
         Assert.Contains("HP -1", ex.Message);
-        Assert.Contains("所持金", ex.Message);
-        Assert.Contains("能力値 力 32", ex.Message);
-        Assert.Contains("魔術師呪文の回数 Lv1 10", ex.Message);
-        Assert.Contains("名前", ex.Message);
+        Assert.Contains("Gold", ex.Message);
+        Assert.Contains("Attribute Strength 32", ex.Message);
+        Assert.Contains("Mage spell points Lv1 10", ex.Message);
+        Assert.Contains("Name", ex.Message);
     }
 
     /// <summary>Extra は「その他」に出している位置だけ。名前など、ほかの位置は書き換えさせない。</summary>
@@ -73,10 +73,10 @@ public class ValueRangeTests
         c.SetWord(Character.OffGold, 12345); // 1 ワード目が 9,999 を超えている
         var warnings = CharacterRules.Check(c, scenario);
 
-        Assert.Contains(warnings, w => w.Contains("レベルの値 40,000 は範囲外") && w.Contains("-25,536"));
-        Assert.Contains(warnings, w => w.Contains("所持金のデータが形式として正しくありません"));
+        Assert.Contains(warnings, w => w.Contains("The Level value 40,000 is out of range") && w.Contains("-25,536"));
+        Assert.Contains(warnings, w => w.Contains("The Gold data is not in the right form"));
 
         var ok = Character.CreateNew("TEST");
-        Assert.DoesNotContain(CharacterRules.Check(ok, scenario), w => w.Contains("範囲外です(0〜") || w.Contains("形式として"));
+        Assert.DoesNotContain(CharacterRules.Check(ok, scenario), w => w.Contains("is out of range (0–") || w.Contains("not in the right form"));
     }
 }

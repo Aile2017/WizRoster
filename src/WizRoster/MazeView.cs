@@ -26,7 +26,7 @@ internal sealed class MazeView : Control
         DoubleBuffered = true;
         BackColor = Color.White;
         Size = new Size(Margin_ * 2 + Cell * MazeLevel.Size, Margin_ * 2 + Cell * MazeLevel.Size);
-        Font = new Font("BIZ UDゴシック", 9f);
+        Font = new Font(DefaultFont.FontFamily, 9f);
     }
 
     /// <summary>マウスを乗せたマスが変わったとき(外れたら null)。</summary>

@@ -55,8 +55,8 @@ public class MonsterTests
     [Fact]
     public void BitNames_ListsSetBits()
     {
-        Assert.Equal("なし", GameNames.BitNames(0, GameNames.MonsterSpecials));
-        Assert.Equal("眠る・逃げる", GameNames.BitNames(0x30, GameNames.MonsterSpecials));
-        Assert.Equal("竜・不死", GameNames.BitNames((1 << 7) | (1 << 10), GameNames.MonsterClasses));
+        Assert.Equal("None", GameNames.BitNames(0, GameNames.MonsterSpecials));
+        Assert.Equal("Sleeps, Runs away", GameNames.BitNames(0x30, GameNames.MonsterSpecials));
+        Assert.Equal("Dragon, Undead", GameNames.BitNames((1 << 7) | (1 << 10), GameNames.MonsterClasses));
     }
 }

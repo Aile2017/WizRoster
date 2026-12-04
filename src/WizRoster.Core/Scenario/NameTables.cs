@@ -33,7 +33,7 @@ public sealed class NameTables
 
     /// <summary>日本語の既定の名前だけの表(ディスクがないとき)。</summary>
     public static NameTables Default { get; } = new(
-        GameNames.Races, GameNames.Classes, GameNames.Statuses, GameNames.Alignments, "既定(日本語)");
+        GameNames.Races, GameNames.Classes, GameNames.Statuses, GameNames.Alignments, L.T("Built-in"));
 
     public string Race(int value) => Lookup(Races, value);
     public string Class(int value) => Lookup(Classes, value);
@@ -41,7 +41,7 @@ public sealed class NameTables
     public string Alignment(int value) => Lookup(Alignments, value);
 
     public static string Lookup(IReadOnlyList<string> names, int value) =>
-        value >= 0 && value < names.Count ? names[value] : $"不明({value})";
+        value >= 0 && value < names.Count ? names[value] : GameNames.Unknown(value);
 
     internal static NameTables Load(byte[] toc, KrnMessageFile? messages)
     {
@@ -64,7 +64,7 @@ public sealed class NameTables
                         used.Add("SCENARIO.DATA");
                 }
                 if (name == null)
-                    used.Add("既定");
+                    used.Add(L.T("Built-in"));
                 result[v] = name ?? defaults[v];
             }
             return result;

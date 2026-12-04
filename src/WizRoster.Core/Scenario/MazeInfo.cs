@@ -5,62 +5,64 @@ namespace WizRoster.Core.Scenario;
 /// <summary>迷宮のマスの説明(docs/analysis/10-maze.md)。</summary>
 public static class MazeInfo
 {
-    /// <summary>地図に書く 1 文字。</summary>
-    public static string Symbol(MazeLevel level, int k) => level.SquareType(k) switch
+    // The letter drawn on the map for each kind of square: English, Japanese.
+    private static readonly Dictionary<int, (string En, string Ja)> Symbols = new()
     {
-        MazeLevel.SquareStairs => "階",
-        MazeLevel.SquarePit => "穴",
-        MazeLevel.SquareChute => "落",
-        MazeLevel.SquareSpinner => "回",
-        MazeLevel.SquareDark => "暗",
-        MazeLevel.SquareTransfer => "移",
-        MazeLevel.SquareOuchy => "痛",
-        MazeLevel.SquareButtons => "昇",
-        MazeLevel.SquareRock => "岩",
-        MazeLevel.SquareFizzle => "魔",
-        11 => "文",
-        12 => "戦",
-        _ => "",
+        [MazeLevel.SquareStairs] = ("S", "階"), // l10n-ok
+        [MazeLevel.SquarePit] = ("P", "穴"), // l10n-ok
+        [MazeLevel.SquareChute] = ("C", "落"), // l10n-ok
+        [MazeLevel.SquareSpinner] = ("R", "回"), // l10n-ok
+        [MazeLevel.SquareDark] = ("D", "暗"), // l10n-ok
+        [MazeLevel.SquareTransfer] = ("T", "移"), // l10n-ok
+        [MazeLevel.SquareOuchy] = ("O", "痛"), // l10n-ok
+        [MazeLevel.SquareButtons] = ("E", "昇"), // l10n-ok
+        [MazeLevel.SquareRock] = ("X", "岩"), // l10n-ok
+        [MazeLevel.SquareFizzle] = ("F", "魔"), // l10n-ok
+        [11] = ("M", "文"), // l10n-ok
+        [12] = ("B", "戦"), // l10n-ok
     };
+
+    /// <summary>地図に書く 1 文字。</summary>
+    public static string Symbol(MazeLevel level, int k) =>
+        Symbols.TryGetValue(level.SquareType(k), out var s) ? (L.IsJapanese ? s.Ja : s.En) : "";
 
     /// <summary>特殊 k の説明(1 行)。</summary>
     public static string SpecialText(ScenarioFile s, MazeLevel level, int k)
     {
         int a0 = level.Aux0(k), a1 = level.Aux1(k), a2 = level.Aux2(k);
-        string Place(int lv, int x, int y) => lv == level.Level ? $"この階の ({x}, {y})" : $"{lv}階の ({x}, {y})";
-        string Monster(int m) => m >= 0 && m < s.Monsters.Count ? $"{m:D3} {s.Monsters[m].Name}" : $"モンスター {m}";
+        string Place(int lv, int x, int y) => lv == level.Level ? L.F("({0}, {1}) on this level", x, y) : L.F("({1}, {2}) on level {0}", lv, x, y);
         switch (level.SquareType(k))
         {
             case MazeLevel.SquareStairs:
                 if (a0 == 0)
-                    return "城への上り階段";
-                return (a0 < level.Level ? "上り階段: " : "下り階段: ") + Place(a0, a2, a1);
+                    return L.T("Stairs up to the castle");
+                return a0 < level.Level ? L.F("Stairs up: {0}", Place(a0, a2, a1)) : L.F("Stairs down: {0}", Place(a0, a2, a1));
             case MazeLevel.SquarePit:
-                return $"落とし穴: 素早さで避けられないと {Damage(a2, a1, a0)} の傷";
+                return L.F("Pit: {0} damage unless avoided by agility", Damage(a2, a1, a0));
             case MazeLevel.SquareChute:
-                return "シュート: " + Place(a0, a2, a1) + " へ落ちる";
+                return L.F("Chute: falls to {0}", Place(a0, a2, a1));
             case MazeLevel.SquareSpinner:
-                return "回転床(向きが変わる)";
+                return L.T("Spinner (turns the party)");
             case MazeLevel.SquareDark:
-                return "暗闇";
+                return L.T("Darkness");
             case MazeLevel.SquareTransfer:
-                return "テレポート: " + Place(a0, a2, a1);
+                return L.F("Teleport: {0}", Place(a0, a2, a1));
             case MazeLevel.SquareOuchy:
-                return $"OUCH!: 素早さで避けられないと {Damage(a2, a1, a0)} の傷";
+                return L.F("OUCH!: {0} damage unless avoided by agility", Damage(a2, a1, a0));
             case MazeLevel.SquareButtons:
-                return $"エレベーター: {a2}〜{a1}階" + (a0 > 0 ? "(着く位置は乱数)" : "");
+                return L.F("Elevator: levels {0}–{1}", a2, a1) + (a0 > 0 ? L.T(" (random arrival square)") : "");
             case MazeLevel.SquareRock:
-                return "岩(テレポートなどで入ると死ぬ)";
+                return L.T("Rock (entering it by teleport and such kills)");
             case MazeLevel.SquareFizzle:
-                return "呪文が効かない";
+                return L.T("Spells do not work");
             case 11:
-                return $"メッセージ {a1}" + MessageAction(s, a2, a0);
+                return L.F("Message {0}", a1) + MessageAction(s, a2, a0);
             case 12:
-                string range = a1 > 1 ? $" 〜 {Monster(a2 + a1 - 1)} のどれか" : "";
-                string count = a0 < 0 ? "何度でも" : a0 == 0 ? "もう出ない" : $"あと {a0} 回";
-                return $"決まった戦闘: {Monster(a2)}{range}({count})";
+                string range = a1 > 1 ? L.F(" to {0}, one of them", Monster(s, a2 + a1 - 1)) : "";
+                string count = a0 < 0 ? L.T("any number of times") : a0 == 0 ? L.T("no more") : L.F("{0} more times", a0);
+                return L.F("Fixed battle: {0}{1} ({2})", Monster(s, a2), range, count);
             default:
-                return $"種類 {level.SquareType(k)}(AUX {a0}, {a1}, {a2})";
+                return L.F("Type {0} (AUX {1}, {2}, {3})", level.SquareType(k), a0, a1, a2);
         }
     }
 
@@ -74,13 +76,13 @@ public static class MazeInfo
     {
         var parts = new List<string> { $"({x}, {y})" };
         if (level.IsRoom(x, y))
-            parts.Add("玄室");
+            parts.Add(L.T("Room"));
         int k = level.SpecialAt(x, y);
         if (k != 0)
             parts.Add(SpecialText(s, level, k));
         var lines = MessageLines(level, k, messages, language).Where(l => l.Trim().Length > 0).ToList();
         if (lines.Count > 0)
-            parts.Add($"「{lines[0].Trim()}{(lines.Count > 1 ? " …" : "")}」");
+            parts.Add(L.F("\"{0}\"", lines[0].Trim() + (lines.Count > 1 ? " …" : "")));
         return string.Join("  ", parts);
     }
 
@@ -102,7 +104,7 @@ public static class MazeInfo
             }
             if (squares.Count == 0)
                 continue;
-            string where = squares.Count <= 6 ? string.Join(" ", squares) : $"{squares.Count} マス";
+            string where = squares.Count <= 6 ? string.Join(" ", squares) : L.F("{0} squares", squares.Count);
             lines.Add($"{Symbol(level, k),-1} {SpecialText(s, level, k)}\r\n      {where}");
             foreach (string line in MessageLines(level, k, messages, language))
                 lines.Add("      | " + line);
@@ -110,49 +112,51 @@ public static class MazeInfo
         return string.Join("\r\n", lines);
     }
 
+    private static string Monster(ScenarioFile s, int m) =>
+        m >= 0 && m < s.Monsters.Count ? $"{m:D3} {s.Monsters[m].Name}" : L.F("Monster {0}", m);
+
     /// <summary>
     /// メッセージのマスの種類(AUX2)ごとの動き(SPECIALS p17 の case 文。docs/analysis/10-maze.md 2.1)。
     /// 種類 1・4・8 は AUX0 が残りの回数を兼ねる(0 なら出ない)。
     /// </summary>
     private static string MessageAction(ScenarioFile s, int type, int a0)
     {
-        string Monster(int m) => m >= 0 && m < s.Monsters.Count ? $"{m:D3} {s.Monsters[m].Name}" : $"モンスター {m}";
-        string Item(int i) => s.FindItem(i) is { } it ? $"{i:D3} {it.Name}" : $"アイテム {i}";
-        string Times() => a0 < 0 ? "" : a0 == 0 ? "(もう出ない)" : $"(あと {a0} 回)";
+        string Item(int i) => s.FindItem(i) is { } it ? $"{i:D3} {it.Name}" : L.F("Item {0}", i);
+        string Times() => a0 < 0 ? "" : a0 == 0 ? L.T(" (no more)") : L.F(" ({0} more times)", a0);
         switch (type)
         {
             case 0:
             case 1:
                 return Times();
             case 2:
-                return $"、{Item(a0)} を手に入れる";
+                return L.F(", gives {0}", Item(a0));
             case 3:
-                return "、誰が水に入るか選ぶ(WADE)";
+                return L.T(", choose who wades into the water (WADE)");
             case 4:
                 if (a0 > 0)
-                    return $"、調べると {Monster(a0)} と戦闘(何度でも)";
+                    return L.F(", searching it starts a battle with {0} (any number of times)", Monster(s, a0));
                 if (a0 <= -1000)
-                    return $"、調べると {Item(-a0 - 1000)}(何度でも)";
+                    return L.F(", searching it gives {0} (any number of times)", Item(-a0 - 1000));
                 if (a0 < 0)
-                    return $"、調べると {Item(-a0)}(1 回だけ)";
-                return "、調べても何もない(もう取った)";
+                    return L.F(", searching it gives {0} (only once)", Item(-a0));
+                return L.T(", searching it finds nothing (already taken)");
             case 5:
-                return $"、{Item(a0)} を持っていないと通れない";
+                return L.F(", cannot pass without {0}", Item(a0));
             case 6:
-                var allowed = new[] { "善", "中立", "悪" }.Where((_, i) => (a0 >> i & 1) != 0).ToList();
-                return $"、通れる性格: {(allowed.Count == 0 ? "なし" : string.Join("・", allowed))}(全員がそうでないと戻される)";
+                var allowed = new[] { L.T("Good"), L.T("Neutral"), L.T("Evil") }.Where((_, i) => (a0 >> i & 1) != 0).ToList();
+                return L.F(", alignments that may pass: {0} (sent back unless everyone is)", allowed.Count == 0 ? L.T("None") : L.Join(allowed));
             case 7:
-                return a0 == 99 ? "、明かりがつく" : a0 == -99 ? "、明かりが消える" : $"(種類 7、値 {a0})";
+                return a0 == 99 ? L.T(", lights go on") : a0 == -99 ? L.T(", lights go out") : L.F(" (type 7, value {0})", a0);
             case 8:
-                return "、城に戻される" + Times();
+                return L.T(", sent back to the castle") + Times();
             case 9:
-                return $"、周り {a0} マスの玄室に戦闘を置く";
+                return L.F(", places battles in the rooms within {0} squares", a0);
             case 10:
-                return "、謎かけ(ANSWER ?)";
+                return L.T(", a riddle (ANSWER ?)");
             case 11:
-                return $"、料金 {a0:N0} ゴールド(FEE)";
+                return L.F(", a fee of {0:N0} gold (FEE)", a0);
             default:
-                return $"(種類 {type}、値 {a0})";
+                return L.F(" (type {0}, value {1})", type, a0);
         }
     }
 

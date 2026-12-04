@@ -74,7 +74,7 @@ public class MonsterPictureTests
         var doc = RosterDocument.Open(path);
         var pictures = doc.MonsterPictures;
         Assert.NotNull(pictures);
-        Assert.Equal("SCENARIO.DATA 区分 6", pictures!.Source);
+        Assert.Equal("SCENARIO.DATA zone 6", pictures!.Source);
         Assert.Equal(count, pictures.Count);
         Assert.Equal(0, pictures.FirstNumber);
         Assert.All(doc.Scenario.Monsters, m => Assert.NotNull(pictures.Get(m.Picture)));

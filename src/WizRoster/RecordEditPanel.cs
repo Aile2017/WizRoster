@@ -117,7 +117,7 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
     private FlowLayoutPanel Field(string label, bool unconfirmed, string? tip, params Control[] controls)
     {
         var field = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(2, 0, 10, 2) };
-        var text = Label(unconfirmed ? label + "(未確認)" : label);
+        var text = Label(unconfirmed ? label + L.T(" (unconfirmed)") : label);
         if (tip != null)
             new ToolTip().SetToolTip(text, tip);
         field.Controls.Add(text);
@@ -167,7 +167,7 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
 
     protected CheckBox AddCheck(string label, Func<T, bool> get, Func<T, bool, T> set, bool unconfirmed = false)
     {
-        var c = new CheckBox { Text = unconfirmed ? label + "(未確認)" : label, AutoSize = true, Margin = new Padding(2, 3, 10, 2) };
+        var c = new CheckBox { Text = unconfirmed ? label + L.T(" (unconfirmed)") : label, AutoSize = true, Margin = new Padding(2, 3, 10, 2) };
         _loaders.Add(d => c.Checked = get(d));
         c.CheckedChanged += (_, _) => Change(d => set(d, c.Checked));
         _group!.Controls.Add(c);

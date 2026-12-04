@@ -50,10 +50,10 @@ public static class WizBytes
         }
         catch (EncoderFallbackException)
         {
-            throw new ArgumentException("シフト JIS で書けない文字があります。", nameof(value));
+            throw new ArgumentException(L.T("Some characters cannot be written in Shift JIS."), nameof(value));
         }
         if (bytes.Length > maxLength)
-            throw new ArgumentException($"{maxLength} バイトまでです(漢字は 2 バイト)。", nameof(value));
+            throw new ArgumentException(L.F("Up to {0} bytes (a kanji takes 2 bytes).", maxLength), nameof(value));
         var area = b.Slice(offset, maxLength + 1);
         area.Clear();
         area[0] = (byte)bytes.Length;
@@ -64,7 +64,7 @@ public static class WizBytes
     public static void SetPascalString(Span<byte> b, int offset, int maxLength, string value)
     {
         if (value.Length > maxLength)
-            throw new ArgumentException($"{maxLength} 文字までです。", nameof(value));
+            throw new ArgumentException(L.F("Up to {0} characters.", maxLength), nameof(value));
         var area = b.Slice(offset, maxLength + 1);
         area.Clear();
         area[0] = (byte)value.Length;

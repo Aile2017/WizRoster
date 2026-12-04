@@ -122,9 +122,9 @@ public sealed record ItemDef
     public string ClassUseText(IReadOnlyList<string> classNames)
     {
         if ((ClassUse & 0xFF) == 0xFF)
-            return "全職業";
+            return L.T("All classes");
         var names = Enumerable.Range(0, classNames.Count).Where(CanBeUsedBy).Select(i => classNames[i]).ToList();
-        return names.Count == 0 ? "なし" : string.Join("・", names);
+        return names.Count == 0 ? L.T("None") : L.Join(names);
     }
 
     public override string ToString() => $"{Index:D3} {Name}";
