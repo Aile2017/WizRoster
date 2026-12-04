@@ -12,22 +12,22 @@ namespace WizRoster.Tests;
 public class ImageTests : IDisposable
 {
     private static readonly string Pc98Image = Environment.GetEnvironmentVariable("WIZROSTER_PC98")
-        ?? @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
+        ?? @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
 
     private static readonly string AppleImage = Environment.GetEnvironmentVariable("WIZROSTER_APPLE2")
-        ?? @"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry I 2.dsk";
+        ?? @"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk";
 
     private static readonly string PcDosImage = Environment.GetEnvironmentVariable("WIZROSTER_PCDOS")
-        ?? @"C:\usr\games\ROMS\DOS\dsk\SAVE1.DSK";
+        ?? @"PC\WIZDOS\SAVE1.DSK";
 
     private static readonly string MsxDir = Environment.GetEnvironmentVariable("WIZROSTER_MSX")
-        ?? @"C:\usr\games\ROMS\MSX2\.MSX_Wizardry I - Proving Grounds of the Mad Overlord";
+        ?? @"MSX";
 
     private static string MsxImage(string kind) =>
-        Path.Combine(MsxDir, $"MSX_Wizardry I - Proving Grounds of the Mad Overlord({kind} Disk).dsk");
+        Path.Combine(MsxDir, $"MSX_Wizardry I - Proving Grounds of the Mad Overlord ({kind} Disk).dsk");
 
     private static readonly string Pc88Image = Environment.GetEnvironmentVariable("WIZROSTER_PC88")
-        ?? @"C:\usr\games\ROMS\NEC PC-8801\PC88_Wizardry I - Proving Grounds of the Mad Overlord.D88";
+        ?? @"NEC PC-8801\PC88_Wizardry I - Proving Grounds of the Mad Overlord.d88";
 
     private readonly string _tempDir = Directory.CreateTempSubdirectory("wizroster-test").FullName;
 

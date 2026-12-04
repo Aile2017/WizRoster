@@ -13,9 +13,9 @@ public class BoltacStockTests : IDisposable
     public void Dispose() => Directory.Delete(_tempDir, recursive: true);
 
     [Theory]
-    [InlineData(@"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry I 2.dsk")] // 名前付き 78 バイト
-    [InlineData(@"C:\usr\games\ROMS\DOS\dsk\SAVE1.DSK")]                             // 名前なし 46 バイト
-    [InlineData(@"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI")]
+    [InlineData(@"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")] // 名前付き 78 バイト
+    [InlineData(@"PC\WIZDOS\SAVE1.DSK")]                             // 名前なし 46 バイト
+    [InlineData(@"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi")]
     public void Stock_MatchesItemTableAndRoundTrips(string source)
     {
         if (!File.Exists(source))

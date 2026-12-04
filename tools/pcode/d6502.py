@@ -4,7 +4,7 @@
 
 バイト位置はセグメントの先頭から(wizpcode.py disasm の行頭の数字と同じ)。
 例: #3 の文字描画(戦闘のモンスターの絵もこれで描く)
-    python -I tools/pcode/d6502.py "APL2_Wozardry III 2.dsk" WIZARDRY 3396 3660
+    python -I tools/pcode/d6502.py "APL2_Wizardry III - Legacy of Llylgamyn (User Disk).dsk" WIZARDRY 3396 3660
 分岐先も同じバイト位置で出す。データ部分も命令として読むので、??? や BRK の並びは区切りの目安にする。
 """
 import sys

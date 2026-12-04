@@ -9,7 +9,7 @@ dotnet run --project tools/msxpics -- <PC-98/PC-88 のイメージ> <MSX2 のゲ
 例:
 
 ```
-dotnet run --project tools/msxpics -- "Wizardry2.FDI" "MSX_Wizardry II - Knight of Diamonds(Game Disk).dsk" "Wizardry2_MSXpics.FDI"
+dotnet run --project tools/msxpics -- "PC98_Wizardry II - Knight of Diamonds.fdi" "MSX_Wizardry II - Knight of Diamonds (Game Disk).dsk" "PC98_Wizardry II - Knight of Diamonds_MSXpics.fdi"
 ```
 
 - 元のイメージには書き込まず、書き出し先に写しを作る。書き出し先に元のイメージを指定することはできない。

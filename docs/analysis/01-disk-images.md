@@ -50,7 +50,7 @@ PC-98 版はブートセクタがシリンダ 0 を飛ばしてブロックを�
 - #1 の Game Disk には、ディスク前半(110592 バイト目)に**古いディレクトリの写し**が残っている。そこから見た `SCENARIO.DATA` は中身がでたらめ。
   正しいボリュームを選ぶには、`SCENARIO.DATA` の目次まで読めるか確かめる必要がある。
 - #1 の User Disk は、呪文名の表(ブロック 178)の先頭 8 バイトが 0Dh で上書きされている(`HALITO\rM` が消えている)。
-- 「Wizardry II」フォルダの User Disk は、中身が #3 だった(取り違え)。
+- #2 の User Disk は、以前は中身が #3 だった(取り違え)。2026-11-29 にゲームで作り直し、今は #2 になっている。
 
 ## 3. 機種ごとのファイル構成
 
@@ -62,7 +62,7 @@ PC-98 版はブートセクタがシリンダ 0 を飛ばしてブロックを�
 | PC-8801 | WIZBOOT | `SYSTEM.8801`、`WIZARDRY.CODE`(ゲーム本体)、`KANA.KEYMAP`、`SCENARIO.DATA`、`ASCII.KRN`、`KANA.KRN`、`200.MONSTERS`、`200.CHARSET`、`200.TITLE` |
 | Apple II | WSV2.1(#1)、KODBTTM(#2・#3) | シナリオディスク(2 枚目): `WIZARDRY.CODE`、`SCENARIO.DATA`、`SCENARIO.MESGS` |
 
-- Apple II 版の 1 枚目(`… 1.dsk`)は起動ディスクで、`SCENARIO.DATA` はない。
+- Apple II 版 #1〜#3 の Game Disk(元の 1 枚目)は起動ディスクで、`SCENARIO.DATA` はない。
   #1 の起動ディスクは本物の p-System(`SYSTEM.PASCAL`、`SYSTEM.LIBRARY`、`SYSTEM.STARTUP` などがあり、`SYSTEM.STARTUP` がゲームを自動起動する)。
 - PC-98 版は `SYSTEM.PASCAL` そのものがゲーム本体で、ブートセクタが `SYSTEM.INTERP` を読んで実行する。コマンドメニューはない。
 - PC-DOS 版は `WIZDOS.COM` で DOS 上から動かす(ディスクの BIOS 呼び出しを乗っ取り、イメージファイルに読み書きを回す)。
@@ -91,24 +91,24 @@ WizRoster で開いた結果(`SCENARIO.DATA` の目次の値は [02-scenario-dat
 
 | ファイル | 判別 | 形式 | SCENARIO.DATA | RECPER2B | RECPERDK | BLOFF | アイテム | 名前の取得元(アイテム/呪文/種族など) |
 |---|---|---|---|---|---|---|---|---|
-| Wizardry1.FDI | PC-98 版 #1 狂王の試練場 | PC-98 FDI | ブロック 46〜159 | 6,1,6,6,13,4,2,1 | 1,10,101,24,101,20,20,1 | 0,3,23,57,65,81,91,111 | 101 件 × 78B | SCENARIO.DATA / SCENARIO.DATA / ASCII.KRN + SCENARIO.DATA + 既定 |
-| Wizardry2.FDI | PC-98 版 #2 ダイヤモンドの騎士 | PC-98 FDI | ブロック 46〜108 | 6,1,10,6,22,4,1,1 | 1,6,78,24,130,20,0,1 | 0,12,24,40,48,2,60,60 | 130 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
-| Wizardry3.FDI | PC-98 版 #3 リルガミンの遺産 | PC-98 FDI | ブロック 46〜105 | 6,1,10,6,22,4,1,1 | 1,6,78,24,104,20,0,1 | 0,1,13,29,37,47,57,57 | 104 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
+| PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi | PC-98 版 #1 狂王の試練場 | PC-98 FDI | ブロック 46〜159 | 6,1,6,6,13,4,2,1 | 1,10,101,24,101,20,20,1 | 0,3,23,57,65,81,91,111 | 101 件 × 78B | SCENARIO.DATA / SCENARIO.DATA / ASCII.KRN + SCENARIO.DATA + 既定 |
+| PC98_Wizardry II - Knight of Diamonds.fdi | PC-98 版 #2 ダイヤモンドの騎士 | PC-98 FDI | ブロック 46〜108 | 6,1,10,6,22,4,1,1 | 1,6,78,24,130,20,0,1 | 0,12,24,40,48,2,60,60 | 130 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
+| PC98_Wizardry III - Legacy of Llylgamyn.fdi | PC-98 版 #3 リルガミンの遺産 | PC-98 FDI | ブロック 46〜105 | 6,1,10,6,22,4,1,1 | 1,6,78,24,104,20,0,1 | 0,1,13,29,37,47,57,57 | 104 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
 | SAVE1.DSK | PC-DOS 版 #1 狂王の試練場 | 生イメージ | ブロック 234〜308 | 6,1,10,6,22,4,1,1 | 1,10,101,24,101,20,0,1 | 0,12,32,54,62,2,72,72 | 101 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
 | SAVE2.DSK | PC-DOS 版 #2 ダイヤモンドの騎士 | 生イメージ | ブロック 231〜293 | 6,1,10,6,22,4,1,1 | 1,6,78,24,130,20,0,1 | 0,12,24,40,48,2,60,60 | 130 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
 | SAVE3.DSK | PC-DOS 版 #3 リルガミンの遺産 | 生イメージ | ブロック 237〜297 | 6,1,10,6,22,4,1,1 | 1,6,78,24,104,20,0,1 | 0,12,24,40,48,2,58,58 | 104 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
 | WIZ1.DSK | PC-DOS 版 #1 狂王の試練場 | 生イメージ | ブロック 234〜308 | 6,1,10,6,22,4,1,1 | 1,10,101,24,101,20,0,1 | 0,12,32,54,62,2,72,72 | 101 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
 | WIZ2.DSK | PC-DOS 版 #2 ダイヤモンドの騎士 | 生イメージ | ブロック 231〜293 | 6,1,10,6,22,4,1,1 | 1,6,78,24,130,20,0,1 | 0,12,24,40,48,2,60,60 | 130 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
 | WIZ3.DSK | PC-DOS 版 #3 リルガミンの遺産 | 生イメージ | ブロック 237〜297 | 6,1,10,6,22,4,1,1 | 1,6,78,24,104,20,0,1 | 0,12,24,40,48,2,58,58 | 104 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
-| APL2_Wozardry I 2.dsk | Apple II 版 #1 狂王の試練場 | Apple II (DOS 3.3 順 .dsk) | ブロック 149〜265 | 6,1,6,6,13,4,2,1 | 1,10,101,24,101,20,20,1 | 0,6,26,60,68,84,94,114 | 101 件 × 78B | SCENARIO.DATA / SCENARIO.DATA / SCENARIO.DATA |
-| APL2_Wozardry II 2.dsk | Apple II 版 #2 ダイヤモンドの騎士 | Apple II (DOS 3.3 順 .dsk) | ブロック 148〜262 | 6,1,6,6,13,4,2,1 | 1,6,78,24,130,20,30,1 | 0,6,18,44,52,72,82,112 | 130 件 × 78B | SCENARIO.DATA / SCENARIO.DATA / SCENARIO.DATA |
-| APL2_Wozardry III 2.dsk | Apple II 版 #3 リルガミンの遺産 | Apple II (DOS 3.3 順 .dsk) | ブロック 160〜267 | 6,1,6,6,13,4,2,1 | 1,6,78,24,104,20,30,1 | 0,55,3,97,29,45,67,105 | 104 件 × 78B | SCENARIO.DATA / SCENARIO.DATA / SCENARIO.DATA |
-| PC88_Wizardry I - Proving Grounds of the Mad Overlord.D88 | PC-8801 版 #1 狂王の試練場 | D88 ディスク 1「Duplicate_Disk」(2D, 先頭セクタ 32) | ブロック 207〜320 | 6,1,6,6,13,4,2,1 | 1,10,101,24,101,20,20,1 | 0,3,23,57,65,81,91,111 | 101 件 × 78B | SCENARIO.DATA / ASCII.KRN / ASCII.KRN + SCENARIO.DATA + 既定 |
-| PC88_Wizardry II - Knight of Diamonds.D88 | PC-8801 版 #2 ダイヤモンドの騎士 | D88 ディスク 1「Duplicate_Disk」(2D, 先頭セクタ 32) | ブロック 208〜270 | 6,1,10,6,22,4,1,1 | 1,6,78,24,130,20,0,1 | 0,12,24,40,48,2,60,60 | 130 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
-| PC88_Wizardry III - Legacy of Llylgamyn.D88 | PC-8801 版 #3 リルガミンの遺産 | D88 ディスク 1「Duplicate_Disk」(2D, 先頭セクタ 32) | ブロック 221〜280 | 6,1,10,6,22,4,1,1 | 1,6,78,24,104,20,0,1 | 0,1,13,29,37,47,57,57 | 104 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
-| MSX_Wizardry I - Proving Grounds of the Mad Overlord(Game Disk).dsk | MSX2 版 #1 狂王の試練場 | 生イメージ (先頭 368640 バイト) | ブロック 177〜290 | 6,1,6,6,13,4,2,1 | 1,10,101,24,101,20,20,1 | 0,3,23,57,65,81,91,111 | 101 件 × 78B | SCENARIO.DATA / SCENARIO.DATA / ASCII.KRN + SCENARIO.DATA + 既定 |
-| MSX_Wizardry I - Proving Grounds of the Mad Overlord(User Disk).dsk | MSX2 版 #1 狂王の試練場 | 生イメージ (先頭 368640 バイト) | ブロック 177〜290 | 6,1,6,6,13,4,2,1 | 1,10,101,24,101,20,20,1 | 0,3,23,57,65,81,91,111 | 101 件 × 78B | SCENARIO.DATA / ASCII.KRN / ASCII.KRN + SCENARIO.DATA + 既定 |
-| MSX_Wizardry II - Knight of Diamonds(Game Disk).dsk | MSX2 版 #2 ダイヤモンドの騎士 | 生イメージ (先頭 368640 バイト) | ブロック 180〜242 | 6,1,10,6,22,4,1,1 | 1,6,78,24,130,20,0,1 | 0,12,24,40,48,2,60,60 | 130 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
-| MSX_Wizardry II - Knight of Diamonds(User Disk).dsk | MSX2 版 #3 リルガミンの遺産 | 生イメージ (先頭 368640 バイト) | ブロック 193〜252 | 6,1,10,6,22,4,1,1 | 1,6,78,24,104,20,0,1 | 0,1,13,29,37,47,57,57 | 104 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
-| MSX_Wizardry III - Legacy of Llylgamyn(Game Disk).dsk | MSX2 版 #3 リルガミンの遺産 | 生イメージ (先頭 368640 バイト) | ブロック 193〜252 | 6,1,10,6,22,4,1,1 | 1,6,78,24,104,20,0,1 | 0,1,13,29,37,47,57,57 | 104 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
-| MSX_Wizardry III - Legacy of Llylgamyn(User Disk).dsk | MSX2 版 #3 リルガミンの遺産 | 生イメージ (先頭 368640 バイト) | ブロック 193〜252 | 6,1,10,6,22,4,1,1 | 1,6,78,24,104,20,0,1 | 0,1,13,29,37,47,57,57 | 104 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
+| APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk | Apple II 版 #1 狂王の試練場 | Apple II (DOS 3.3 順 .dsk) | ブロック 149〜265 | 6,1,6,6,13,4,2,1 | 1,10,101,24,101,20,20,1 | 0,6,26,60,68,84,94,114 | 101 件 × 78B | SCENARIO.DATA / SCENARIO.DATA / SCENARIO.DATA |
+| APL2_Wizardry II - Knight of Diamonds (User Disk).dsk | Apple II 版 #2 ダイヤモンドの騎士 | Apple II (DOS 3.3 順 .dsk) | ブロック 148〜262 | 6,1,6,6,13,4,2,1 | 1,6,78,24,130,20,30,1 | 0,6,18,44,52,72,82,112 | 130 件 × 78B | SCENARIO.DATA / SCENARIO.DATA / SCENARIO.DATA |
+| APL2_Wizardry III - Legacy of Llylgamyn (User Disk).dsk | Apple II 版 #3 リルガミンの遺産 | Apple II (DOS 3.3 順 .dsk) | ブロック 160〜267 | 6,1,6,6,13,4,2,1 | 1,6,78,24,104,20,30,1 | 0,55,3,97,29,45,67,105 | 104 件 × 78B | SCENARIO.DATA / SCENARIO.DATA / SCENARIO.DATA |
+| PC88_Wizardry I - Proving Grounds of the Mad Overlord.d88 | PC-8801 版 #1 狂王の試練場 | D88 ディスク 1「Duplicate_Disk」(2D, 先頭セクタ 32) | ブロック 207〜320 | 6,1,6,6,13,4,2,1 | 1,10,101,24,101,20,20,1 | 0,3,23,57,65,81,91,111 | 101 件 × 78B | SCENARIO.DATA / ASCII.KRN / ASCII.KRN + SCENARIO.DATA + 既定 |
+| PC88_Wizardry II - Knight of Diamonds.d88 | PC-8801 版 #2 ダイヤモンドの騎士 | D88 ディスク 1「Duplicate_Disk」(2D, 先頭セクタ 32) | ブロック 208〜270 | 6,1,10,6,22,4,1,1 | 1,6,78,24,130,20,0,1 | 0,12,24,40,48,2,60,60 | 130 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
+| PC88_Wizardry III - Legacy of Llylgamyn.d88 | PC-8801 版 #3 リルガミンの遺産 | D88 ディスク 1「Duplicate_Disk」(2D, 先頭セクタ 32) | ブロック 221〜280 | 6,1,10,6,22,4,1,1 | 1,6,78,24,104,20,0,1 | 0,1,13,29,37,47,57,57 | 104 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
+| MSX_Wizardry I - Proving Grounds of the Mad Overlord (Game Disk).dsk | MSX2 版 #1 狂王の試練場 | 生イメージ (先頭 368640 バイト) | ブロック 177〜290 | 6,1,6,6,13,4,2,1 | 1,10,101,24,101,20,20,1 | 0,3,23,57,65,81,91,111 | 101 件 × 78B | SCENARIO.DATA / SCENARIO.DATA / ASCII.KRN + SCENARIO.DATA + 既定 |
+| MSX_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk | MSX2 版 #1 狂王の試練場 | 生イメージ (先頭 368640 バイト) | ブロック 177〜290 | 6,1,6,6,13,4,2,1 | 1,10,101,24,101,20,20,1 | 0,3,23,57,65,81,91,111 | 101 件 × 78B | SCENARIO.DATA / ASCII.KRN / ASCII.KRN + SCENARIO.DATA + 既定 |
+| MSX_Wizardry II - Knight of Diamonds (Game Disk).dsk | MSX2 版 #2 ダイヤモンドの騎士 | 生イメージ (先頭 368640 バイト) | ブロック 180〜242 | 6,1,10,6,22,4,1,1 | 1,6,78,24,130,20,0,1 | 0,12,24,40,48,2,60,60 | 130 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
+| MSX_Wizardry II - Knight of Diamonds (User Disk).dsk | MSX2 版 #2 ダイヤモンドの騎士 | 生イメージ (先頭 368640 バイト) | ブロック 180〜242 | 6,1,10,6,22,4,1,1 | 1,6,78,24,130,20,0,1 | 0,12,24,40,48,2,60,60 | 130 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
+| MSX_Wizardry III - Legacy of Llylgamyn (Game Disk).dsk | MSX2 版 #3 リルガミンの遺産 | 生イメージ (先頭 368640 バイト) | ブロック 193〜252 | 6,1,10,6,22,4,1,1 | 1,6,78,24,104,20,0,1 | 0,1,13,29,37,47,57,57 | 104 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |
+| MSX_Wizardry III - Legacy of Llylgamyn (User Disk).dsk | MSX2 版 #3 リルガミンの遺産 | 生イメージ (先頭 368640 バイト) | ブロック 193〜252 | 6,1,10,6,22,4,1,1 | 1,6,78,24,104,20,0,1 | 0,1,13,29,37,47,57,57 | 104 件 × 46B | ASCII.KRN / ASCII.KRN / ASCII.KRN + SCENARIO.DATA |

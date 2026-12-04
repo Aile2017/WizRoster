@@ -9,13 +9,13 @@ namespace WizRoster.Tests;
 /// </summary>
 public class EncounterTests
 {
-    private const string Pc98 = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\";
-    private const string Apple1 = @"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry I 2.dsk";
+    private const string Pc98 = @"NEC PC-9801\";
+    private const string Apple1 = @"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk";
 
     [Theory]
-    [InlineData(Pc98 + "Wizardry1.FDI", 10, 24)]
-    [InlineData(Pc98 + "Wizardry2.FDI", 6, 24)]
-    [InlineData(Pc98 + "Wizardry3.FDI", 6, 24)]
+    [InlineData(Pc98 + "PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi", 10, 24)]
+    [InlineData(Pc98 + "PC98_Wizardry II - Knight of Diamonds.fdi", 6, 24)]
+    [InlineData(Pc98 + "PC98_Wizardry III - Legacy of Llylgamyn.fdi", 6, 24)]
     [InlineData(Apple1, 10, 24)]
     public void ReadsMazeLevelsAndRewards(string path, int levels, int rewards)
     {
@@ -32,7 +32,7 @@ public class EncounterTests
     [Fact]
     public void Scenario1_KnownEncountersAndRewards()
     {
-        string path = Pc98 + "Wizardry1.FDI";
+        string path = Pc98 + "PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
         if (!File.Exists(path))
             return;
         var s = RosterDocument.Open(path).Scenario;
@@ -71,7 +71,7 @@ public class EncounterTests
 /// <summary>迷宮の地図(docs/analysis/10-maze.md)。</summary>
 public class MazeTests
 {
-    private const string Pc98 = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
+    private const string Pc98 = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
 
     [Fact]
     public void Scenario1_Level1_KnownSquares()
@@ -117,8 +117,8 @@ public class MazeTests
 public class MazeMessageTests
 {
     [Theory]
-    [InlineData(@"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI", "ASCII.KRN")]
-    [InlineData(@"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry I 2.dsk", "SCENARIO.MESGS")]
+    [InlineData(@"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi", "ASCII.KRN")]
+    [InlineData(@"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk", "SCENARIO.MESGS")]
     public void Scenario1_ReadsMessages(string path, string source)
     {
         if (!File.Exists(path))
@@ -140,7 +140,7 @@ public class EncryptedMessageTests
     [Fact]
     public void AppleScenario2_DecryptsMessages()
     {
-        const string path = @"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry II 2.dsk";
+        const string path = @"Apple II\APL2_Wizardry II - Knight of Diamonds (User Disk).dsk";
         if (!File.Exists(path))
             return;
         var messages = RosterDocument.Open(path).MazeMessages!;
@@ -154,7 +154,7 @@ public class JapaneseMessageTests
     [Fact]
     public void Pc98Scenario1_ReadsKanjiAndKana()
     {
-        const string path = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
+        const string path = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
         if (!File.Exists(path))
             return;
         var messages = RosterDocument.Open(path).MazeMessages!;
@@ -170,7 +170,7 @@ public class ItemSourceTests
     [Fact]
     public void Scenario1_FindsBattlesAndSquares()
     {
-        const string path = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
+        const string path = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
         if (!File.Exists(path))
             return;
         var s = RosterDocument.Open(path).Scenario;

@@ -5,8 +5,8 @@ namespace WizRoster.Tests;
 
 public class ExperienceTableTests
 {
-    private const string Apple1 = @"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry I 2.dsk";
-    private const string Dos2 = @"C:\usr\games\ROMS\DOS\dsk\SAVE2.DSK";
+    private const string Apple1 = @"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk";
+    private const string Dos2 = @"PC\WIZDOS\SAVE2.DSK";
 
     private const int Fighter = 0, Thief = 3, Lord = 6, Ninja = 7;
 
@@ -68,13 +68,13 @@ public class ExperienceTableTests
     }
 
     [Theory]
-    [InlineData(@"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI")]
-    [InlineData(@"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry3.FDI")]
-    [InlineData(@"C:\usr\games\ROMS\DOS\dsk\SAVE1.DSK")]
-    [InlineData(@"C:\usr\games\ROMS\DOS\dsk\SAVE3.DSK")]
-    [InlineData(@"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry III 2.dsk")]
-    [InlineData(@"C:\usr\games\ROMS\NEC PC-8801\PC88_Wizardry I - Proving Grounds of the Mad Overlord.D88")]
-    [InlineData(@"C:\usr\games\ROMS\MSX2\.MSX_Wizardry I - Proving Grounds of the Mad Overlord\MSX_Wizardry I - Proving Grounds of the Mad Overlord(User Disk).dsk")]
+    [InlineData(@"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi")]
+    [InlineData(@"NEC PC-9801\PC98_Wizardry III - Legacy of Llylgamyn.fdi")]
+    [InlineData(@"PC\WIZDOS\SAVE1.DSK")]
+    [InlineData(@"PC\WIZDOS\SAVE3.DSK")]
+    [InlineData(@"Apple II\APL2_Wizardry III - Legacy of Llylgamyn (User Disk).dsk")]
+    [InlineData(@"NEC PC-8801\PC88_Wizardry I - Proving Grounds of the Mad Overlord.d88")]
+    [InlineData(@"MSX\MSX_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")]
     public void Table_IsReadableOnAllPlatforms(string path)
     {
         if (!File.Exists(path))

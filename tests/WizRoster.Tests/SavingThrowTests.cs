@@ -42,12 +42,12 @@ public class SavingThrowTests
     }
 
     [Theory]
-    [InlineData(@"C:\usr\games\ROMS\DOS\dsk\SAVE2.DSK", "CALEB")]
-    [InlineData(@"C:\usr\games\ROMS\DOS\dsk\SAVE2.DSK", "BOREE")]
-    [InlineData(@"C:\usr\games\ROMS\DOS\dsk\SAVE2.DSK", "ODDLER")]
-    [InlineData(@"C:\usr\games\ROMS\DOS\dsk\SAVE2.DSK", "NAUTUS")]
-    [InlineData(@"C:\usr\games\ROMS\DOS\dsk\SAVE2.DSK", "ZIL")]
-    [InlineData(@"C:\usr\games\ROMS\DOS\dsk\SAVE2.DSK", "GUYDOMAN")]
+    [InlineData(@"PC\WIZDOS\SAVE2.DSK", "CALEB")]
+    [InlineData(@"PC\WIZDOS\SAVE2.DSK", "BOREE")]
+    [InlineData(@"PC\WIZDOS\SAVE2.DSK", "ODDLER")]
+    [InlineData(@"PC\WIZDOS\SAVE2.DSK", "NAUTUS")]
+    [InlineData(@"PC\WIZDOS\SAVE2.DSK", "ZIL")]
+    [InlineData(@"PC\WIZDOS\SAVE2.DSK", "GUYDOMAN")]
     public void Formula_MatchesRealCharacters(string path, string name)
     {
         if (!File.Exists(path))

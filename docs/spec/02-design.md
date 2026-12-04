@@ -66,7 +66,18 @@
 dotnet test
 ```
 
-手元の実イメージがあればそれを使い、なければ何もせずに通す(既定の場所はテストのコードに書いてある)。主なイメージの場所は環境変数で変えられる。
+手元の実イメージがあればそれを使い、なければ何もせずに通す。
+イメージは repo 直下の `media/` に機種ごとのフォルダで置く(git 管理外)。テストのコードには `media/` からの相対パスを書き、起動時に作業フォルダを `media/` にする(`tests/WizRoster.Tests/TestMedia.cs`)。
+`media/` の場所は環境変数 `WIZROSTER_MEDIA` で変えられる。主なイメージは 1 枚ずつ次の環境変数でも変えられる。
+
+| フォルダ | 中身 |
+|---|---|
+| `media/Apple II/` | `APL2_Wizardry I - Proving Grounds of the Mad Overlord (Game Disk).dsk` など |
+| `media/PC/WIZDOS/` | `WIZn.DSK`・`SAVEn.DSK` |
+| `media/MSX/` | `MSX_Wizardry I - Proving Grounds of the Mad Overlord (Game Disk).dsk` など |
+| `media/NEC PC-8801/` | `PC88_Wizardry I - Proving Grounds of the Mad Overlord.d88` など |
+| `media/NEC PC-8801/_bak/` | PC-88 版 #1〜#3 の、絵を MSX の絵に差し替える前の元のイメージ(`MonsterPictureTests` が使う) |
+| `media/NEC PC-9801/` | `PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi` など |
 
 | 環境変数 | 指すもの |
 |---|---|

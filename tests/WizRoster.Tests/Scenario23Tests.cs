@@ -6,16 +6,16 @@ namespace WizRoster.Tests;
 /// <summary>#2・#3 と、呪文名の表の探し方(読み込みだけ)。イメージがなければ何もせずに通す。</summary>
 public class Scenario23Tests
 {
-    private const string Apple = @"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\";
-    private const string Dos = @"C:\usr\games\ROMS\DOS\dsk\";
-    private const string Pc98 = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\";
+    private const string Apple = @"Apple II\";
+    private const string Dos = @"PC\WIZDOS\";
+    private const string Pc98 = @"NEC PC-9801\";
 
     /// <summary>呪文名の表を SCENARIO.DATA から読めること(Apple II #3 は表の位置が #1 と違う)。</summary>
     [Theory]
-    [InlineData(Apple + "APL2_Wozardry I 2.dsk")]
-    [InlineData(Apple + "APL2_Wozardry II 2.dsk")]
-    [InlineData(Apple + "APL2_Wozardry III 2.dsk")]
-    [InlineData(Pc98 + "Wizardry1.FDI")]
+    [InlineData(Apple + "APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")]
+    [InlineData(Apple + "APL2_Wizardry II - Knight of Diamonds (User Disk).dsk")]
+    [InlineData(Apple + "APL2_Wizardry III - Legacy of Llylgamyn (User Disk).dsk")]
+    [InlineData(Pc98 + "PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi")]
     public void SpellTable_IsFoundInScenarioData(string path)
     {
         if (!File.Exists(path))

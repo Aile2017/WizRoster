@@ -7,11 +7,11 @@ namespace WizRoster.Tests;
 /// </summary>
 public class MonsterPictureTests
 {
-    private const string Pc98 = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
+    private const string Pc98 = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
     // 絵を差し替えていない原本のコピー(使っているディスクは tools/msxpics で絵を入れ替えることがある)
-    private const string Pc88 = @"C:\usr\games\ROMS\NEC PC-8801\BAK\PC88_Wizardry I - Proving Grounds of the Mad Overlord.D88";
-    private const string PcDos = @"C:\usr\games\ROMS\DOS\dsk\SAVE1.DSK";
-    private const string Msx = @"C:\usr\games\ROMS\MSX2\.MSX_Wizardry I - Proving Grounds of the Mad Overlord\MSX_Wizardry I - Proving Grounds of the Mad Overlord(User Disk).dsk";
+    private const string Pc88 = @"NEC PC-8801\_bak\PC88_Wizardry I - Proving Grounds of the Mad Overlord.d88";
+    private const string PcDos = @"PC\WIZDOS\SAVE1.DSK";
+    private const string Msx = @"MSX\MSX_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk";
 
     [Theory]
     [InlineData(Pc98, "400.MONSTERS", 80, 1)]
@@ -45,10 +45,10 @@ public class MonsterPictureTests
     }
 
     [Theory]
-    [InlineData(@"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry2.FDI", "400.MONSTERS")]
-    [InlineData(@"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry3.FDI", "400.MONSTERS")]
-    [InlineData(@"C:\usr\games\ROMS\NEC PC-8801\PC88_Wizardry II - Knight of Diamonds.D88", "200.MONSTERS")]
-    [InlineData(@"C:\usr\games\ROMS\NEC PC-8801\PC88_Wizardry III - Legacy of Llylgamyn.D88", "200.MONSTERS")]
+    [InlineData(@"NEC PC-9801\PC98_Wizardry II - Knight of Diamonds.fdi", "400.MONSTERS")]
+    [InlineData(@"NEC PC-9801\PC98_Wizardry III - Legacy of Llylgamyn.fdi", "400.MONSTERS")]
+    [InlineData(@"NEC PC-8801\PC88_Wizardry II - Knight of Diamonds.d88", "200.MONSTERS")]
+    [InlineData(@"NEC PC-8801\PC88_Wizardry III - Legacy of Llylgamyn.d88", "200.MONSTERS")]
     public void AsciiPorts_Scenario2And3_Read41Pictures(string path, string file)
     {
         // 30 枚目以降の区切りの残りは ff a5 ではなく 0
@@ -64,9 +64,9 @@ public class MonsterPictureTests
     }
 
     [Theory]
-    [InlineData(@"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry I 2.dsk", 20, 50)]
-    [InlineData(@"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry II 2.dsk", 30, 50)]
-    [InlineData(@"C:\usr\games\ROMS\Apple II\.APL2_Wizardry\APL2_Wozardry III 2.dsk", 30, 48)] // 文字で組んだ絵
+    [InlineData(@"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk", 20, 50)]
+    [InlineData(@"Apple II\APL2_Wizardry II - Knight of Diamonds (User Disk).dsk", 30, 50)]
+    [InlineData(@"Apple II\APL2_Wizardry III - Legacy of Llylgamyn (User Disk).dsk", 30, 48)] // 文字で組んだ絵
     public void AppleII_ReadsHiresPictures(string path, int count, int height)
     {
         if (!File.Exists(path))
@@ -85,7 +85,7 @@ public class MonsterPictureTests
 
     [Theory]
     [InlineData(Msx)]
-    [InlineData(@"C:\usr\games\ROMS\MSX2\.MSX_Wizardry I - Proving Grounds of the Mad Overlord\MSX_Wizardry I - Proving Grounds of the Mad Overlord(Game Disk).dsk")]
+    [InlineData(@"MSX\MSX_Wizardry I - Proving Grounds of the Mad Overlord (Game Disk).dsk")]
     public void Msx2_ReadsScreen5Pictures(string path)
     {
         if (!File.Exists(path))
@@ -107,7 +107,7 @@ public class MonsterPictureTests
 
     [Theory]
     [InlineData(PcDos)]
-    [InlineData(@"C:\usr\games\ROMS\DOS\dsk\WIZ1.DSK")]
+    [InlineData(@"PC\WIZDOS\WIZ1.DSK")]
     public void PcDos_ReadsCgaPictures(string path)
     {
         if (!File.Exists(path))

@@ -6,8 +6,8 @@ namespace WizRoster.Tests;
 /// <summary>アイテム・モンスターの編集と保存。手元の実イメージのコピーで確かめる(なければ何もせずに通す)。</summary>
 public class RecordEditTests
 {
-    private const string Pc98 = @"C:\usr\games\ROMS\NEC PC-9801\.PC98_Wizardry Collection\Wizardry1.FDI";
-    private const string PcDos = @"C:\usr\games\ROMS\DOS\dsk\WIZ1.DSK";
+    private const string Pc98 = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
+    private const string PcDos = @"PC\WIZDOS\WIZ1.DSK";
 
     private static string? Copy(string path)
     {
