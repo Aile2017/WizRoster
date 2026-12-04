@@ -1,6 +1,6 @@
 namespace WizRoster.Core.Model;
 
-/// <summary>ダイス(THPREC): 数 d 面 + 加算。</summary>
+/// <summary>Dice (THPREC): count d sides + bonus.</summary>
 public readonly record struct Dice(int Count, int Sides, int Bonus)
 {
     public static Dice Read(ReadOnlySpan<byte> b, int offset) =>
@@ -13,10 +13,10 @@ public readonly record struct Dice(int Count, int Sides, int Bonus)
 }
 
 /// <summary>
-/// モンスター表の 1 件(TENEMY, 158 バイト。名前のない版は 94 バイト)。
-/// 名前 4 つ(不確定名・その複数形・名前・その複数形 各 STRING[15])のあとに、
-/// 絵、出現数、HP、種族、AC、攻撃(回数と 7 つのダイス)、経験値、レベル吸収、HP 回復、宝 2 つ、
-/// 仲間とその確率、魔術師・僧侶の呪文のレベル、出現の上限、ブレス、呪文無効化率、抵抗、特殊能力が並ぶ。
+/// One entry of the monster table (TENEMY, 158 bytes; 94 bytes in the versions without names).
+/// After the 4 names (unidentified name, its plural, name, its plural; STRING[15] each) come
+/// the picture, group size, HP, class, AC, attacks (count and 7 dice), experience, level drain, HP regeneration, 2 rewards,
+/// the partner and its chance, mage and priest spell levels, the appearance limit, breath, spell resistance, resistances and special abilities.
 /// </summary>
 public sealed record MonsterDef
 {
@@ -31,54 +31,54 @@ public sealed record MonsterDef
     public required string NamePlural { get; init; }
 
     public required int Picture { get; init; }
-    /// <summary>出現数(CALC1)。</summary>
+    /// <summary>Group size (CALC1).</summary>
     public required Dice GroupSize { get; init; }
-    /// <summary>HP(HPREC)。ダイスの数がモンスターのレベルにあたる。</summary>
+    /// <summary>HP (HPREC). The number of dice is the monster's level.</summary>
     public required Dice HitPoints { get; init; }
-    /// <summary>種族(0〜13)。アイテムの倍打・防御の対象のビットと同じ番号。</summary>
+    /// <summary>Class (0–13). The same numbers as the bits of the item's slay and protection targets.</summary>
     public required int Class { get; init; }
     public required int ArmorClass { get; init; }
-    /// <summary>攻撃の回数(RECSN。0〜7)。</summary>
+    /// <summary>Number of attacks (RECSN; 0–7).</summary>
     public required int AttackCount { get; init; }
-    /// <summary>攻撃のダイス 7 つ(使うのは先頭の AttackCount 個。残りは古い値)。</summary>
+    /// <summary>The 7 attack dice (only the first AttackCount are used; the rest are old values).</summary>
     public required IReadOnlyList<Dice> AttackDice { get; init; }
-    /// <summary>攻撃(RECSN 個のダメージダイス)。</summary>
+    /// <summary>The attacks (RECSN damage dice).</summary>
     public IReadOnlyList<Dice> Attacks => AttackDice.Take(Math.Clamp(AttackCount, 0, MaxAttacks)).ToList();
-    /// <summary>経験値(EXPAMT)。#1 のデータではすべて 0。</summary>
+    /// <summary>Experience (EXPAMT). All 0 in the #1 data.</summary>
     public required long Experience { get; init; }
     public required int LevelDrain { get; init; }
     public required int HealPoints { get; init; }
-    /// <summary>宝(REWARD1 = 徘徊のとき、REWARD2 = 玄室のとき)。宝の表の番号。</summary>
+    /// <summary>Rewards (REWARD1 = wandering, REWARD2 = in a room). Reward table numbers.</summary>
     public required int Reward1 { get; init; }
     public required int Reward2 { get; init; }
-    /// <summary>一緒に出る仲間のモンスター番号とその確率(%)。</summary>
+    /// <summary>The monster number of the partner that appears with it, and its chance (%).</summary>
     public required int Team { get; init; }
     public required int TeamPercent { get; init; }
     public required int MageSpellLevel { get; init; }
     public required int PriestSpellLevel { get; init; }
-    /// <summary>出現の上限(UNIQUE)。−1 は無制限。</summary>
+    /// <summary>The appearance limit (UNIQUE). −1 is unlimited.</summary>
     public required int Unique { get; init; }
-    /// <summary>ブレスの種類(0 = なし)。</summary>
+    /// <summary>The breath type (0 = none).</summary>
     public required int Breath { get; init; }
-    /// <summary>呪文無効化率(%)。</summary>
+    /// <summary>Spell resistance (%).</summary>
     public required int SpellResistance { get; init; }
-    /// <summary>抵抗のビット列(WEPVSTY3)。</summary>
+    /// <summary>Resistance bits (WEPVSTY3).</summary>
     public required int ResistBits { get; init; }
-    /// <summary>特殊能力のビット列(SPPC)。</summary>
+    /// <summary>Special ability bits (SPPC).</summary>
     public required int SpecialBits { get; init; }
 
-    /// <summary>名前付きの 158 バイトのレコード。</summary>
+    /// <summary>A 158-byte record with the names.</summary>
     public static MonsterDef Parse(int index, ReadOnlySpan<byte> r) =>
         FromBody(index, r[64..],
             WizBytes.PascalString(r, 0, 15), WizBytes.PascalString(r, 16, 15),
             WizBytes.PascalString(r, 32, 15), WizBytes.PascalString(r, 48, 15));
 
-    /// <summary>名前なしの 94 バイトのレコード。名前は別の場所から渡す。</summary>
+    /// <summary>A 94-byte record without the names. The names are given from elsewhere.</summary>
     public static MonsterDef ParseWithoutNames(int index, ReadOnlySpan<byte> body,
         string unknownName, string unknownNamePlural, string name, string namePlural) =>
         FromBody(index, body, unknownName, unknownNamePlural, name, namePlural);
 
-    // body は名前のあと(絵から)。
+    // body is after the names (from the picture).
     private static MonsterDef FromBody(int index, ReadOnlySpan<byte> b,
         string unknownName, string unknownNamePlural, string name, string namePlural)
     {
@@ -118,8 +118,8 @@ public sealed record MonsterDef
     }
 
     /// <summary>
-    /// この定義の値のうち、current と違う項目だけを record(モンスター 1 件のバイト列)に書く。
-    /// 知らない項目のバイトや、同じ値のバイトは触らない。経験値(データはすべて 0 で、ゲームが計算していると思われる)は書かない。名前は名前付きのレコード(158 バイト)のときだけ書く。
+    /// Writes into record (the bytes of one monster) only the fields of this definition that differ from current.
+    /// Bytes of unknown fields and bytes with the same value are not touched. Experience is not written (it is 0 in all the data and seems to be calculated by the game). The names are written only for records with the names (158 bytes).
     /// </summary>
     public void WriteChangesTo(Span<byte> record, bool hasNames, MonsterDef current)
     {

@@ -3,10 +3,10 @@ using System.Text;
 
 namespace WizRoster.Core.Model;
 
-/// <summary>p-System(Pascal)のデータ型を読み書きする補助関数。値はすべてリトルエンディアン。</summary>
+/// <summary>Helpers that read and write the p-System (Pascal) data types. All values are little-endian.</summary>
 public static class WizBytes
 {
-    /// <summary>TWIZLONG の最大値(各ワード 0〜9999 の 3 ワード)。</summary>
+    /// <summary>The largest TWIZLONG (3 words of 0–9999 each).</summary>
     public const long WizLongMax = 999_999_999_999L;
 
     public static ushort U16(ReadOnlySpan<byte> b, int offset) => BinaryPrimitives.ReadUInt16LittleEndian(b[offset..]);
@@ -16,14 +16,14 @@ public static class WizBytes
     public static void SetU16(Span<byte> b, int offset, int value) =>
         BinaryPrimitives.WriteUInt16LittleEndian(b[offset..], unchecked((ushort)value));
 
-    /// <summary>STRING[n]: 先頭 1 バイトが長さ。</summary>
+    /// <summary>STRING[n]: the first byte is the length.</summary>
     public static string PascalString(ReadOnlySpan<byte> b, int offset, int maxLength)
     {
         int len = Math.Min(b[offset], maxLength);
         return Encoding.Latin1.GetString(b.Slice(offset + 1, len));
     }
 
-    /// <summary>シフト JIS(PC-98 版などの名前。英数字は ASCII と同じ)。</summary>
+    /// <summary>Shift JIS (names on the PC-98 version and others; letters and digits are the same as ASCII).</summary>
     public static Encoding ShiftJis
     {
         get
@@ -33,14 +33,14 @@ public static class WizBytes
         }
     }
 
-    /// <summary>STRING[n] をシフト JIS として読む(キャラクタの名前。PC-98 版はゲームで漢字の名前を付けられる)。</summary>
+    /// <summary>Reads STRING[n] as Shift JIS (character names; the PC-98 game allows kanji names).</summary>
     public static string PascalStringShiftJis(ReadOnlySpan<byte> b, int offset, int maxLength)
     {
         int len = Math.Min(b[offset], maxLength);
         return ShiftJis.GetString(b.Slice(offset + 1, len));
     }
 
-    /// <summary>STRING[n] をシフト JIS で書く。n はバイト数(漢字は 2 バイト)。残りは 0 で埋める。</summary>
+    /// <summary>Writes STRING[n] as Shift JIS. n is in bytes (a kanji is 2 bytes). The rest is filled with 0.</summary>
     public static void SetPascalStringShiftJis(Span<byte> b, int offset, int maxLength, string value)
     {
         byte[] bytes;
@@ -60,7 +60,7 @@ public static class WizBytes
         bytes.CopyTo(area[1..]);
     }
 
-    /// <summary>STRING[n] を書く。残りは 0 で埋める。</summary>
+    /// <summary>Writes STRING[n]. The rest is filled with 0.</summary>
     public static void SetPascalString(Span<byte> b, int offset, int maxLength, string value)
     {
         if (value.Length > maxLength)
@@ -71,7 +71,7 @@ public static class WizBytes
         Encoding.Latin1.GetBytes(value, area[1..]);
     }
 
-    /// <summary>TWIZLONG: 3 ワード。下位ワードが先頭で、各ワードは 0〜9999 の 10000 進数。</summary>
+    /// <summary>TWIZLONG: 3 words, low word first, each word a base-10000 digit of 0–9999.</summary>
     public static long WizLong(ReadOnlySpan<byte> b, int offset) =>
         U16(b, offset + 4) * 100_000_000L + U16(b, offset + 2) * 10_000L + U16(b, offset);
 
@@ -84,7 +84,7 @@ public static class WizBytes
         SetU16(b, offset + 4, (int)(value / 100_000_000));
     }
 
-    /// <summary>PACKED ARRAY OF 0..31 などの 5 ビット値。1 ワードに 3 つ詰め、ワードをまたがない。</summary>
+    /// <summary>5-bit values such as PACKED ARRAY OF 0..31. Three are packed into a word and none crosses a word.</summary>
     public static int Packed5(ReadOnlySpan<byte> b, int offset, int index)
     {
         int word = U16(b, offset + index / 3 * 2);
@@ -102,7 +102,7 @@ public static class WizBytes
         SetU16(b, pos, word);
     }
 
-    /// <summary>PACKED ARRAY OF BOOLEAN: 要素 n はバイト n/8 のビット n%8。</summary>
+    /// <summary>PACKED ARRAY OF BOOLEAN: element n is bit n%8 of byte n/8.</summary>
     public static bool Bit(ReadOnlySpan<byte> b, int offset, int index) => (b[offset + index / 8] & (1 << (index % 8))) != 0;
 
     public static void SetBit(Span<byte> b, int offset, int index, bool value)

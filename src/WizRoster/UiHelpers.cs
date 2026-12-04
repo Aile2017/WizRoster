@@ -1,6 +1,6 @@
 namespace WizRoster;
 
-/// <summary>コンボボックスの 1 項目。値と表示文字列の組。</summary>
+/// <summary>One combo box entry: a value and its display text.</summary>
 internal sealed record ValueItem(int Value, string Text, bool IsUnknown = false)
 {
     public override string ToString() => Text;
@@ -15,7 +15,7 @@ internal static class UiHelpers
         return cb;
     }
 
-    /// <summary>「値: 名前」の項目を入れ直す(ディスクごとに名前が変わるため)。</summary>
+    /// <summary>Refills the entries "value: name" (the names change with each disk).</summary>
     public static void FillEnumCombo(ComboBox cb, IReadOnlyList<string> names)
     {
         cb.BeginUpdate();
@@ -25,7 +25,7 @@ internal static class UiHelpers
         cb.EndUpdate();
     }
 
-    /// <summary>値の項目を選ぶ。一覧にない値なら、<paramref name="unknownLabel"/>(省略時は「不明な値」)の項目を足して選ぶ。</summary>
+    /// <summary>Selects the entry of a value. If the value is not in the list, adds an entry <paramref name="unknownLabel"/> ("(unknown value)" if omitted) and selects it.</summary>
     public static void SelectValue(ComboBox cb, int value, string? unknownLabel = null)
     {
         for (int i = cb.Items.Count - 1; i >= 0; i--)
@@ -55,7 +55,7 @@ internal static class UiHelpers
         ThousandsSeparator = max >= 100_000,
     };
 
-    /// <summary>範囲外の値は端に寄せて設定する(壊れたデータを開いても例外にしない)。</summary>
+    /// <summary>A value out of range is set to the nearest end (opening broken data does not throw).</summary>
     public static void SetNum(NumericUpDown n, decimal value) => n.Value = Math.Clamp(value, n.Minimum, n.Maximum);
 
     public static TableLayoutPanel FormTable(int columns = 2) => new()

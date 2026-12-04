@@ -4,9 +4,9 @@ using static WizRoster.UiHelpers;
 namespace WizRoster;
 
 /// <summary>
-/// アイテム・モンスターなどの定義 1 件を編集するフォームの土台。
-/// 欄を足すときに「値の読み方」と「値を変えた定義の作り方」を渡す。欄を変えると Commit(定義の差し替え)を呼び、
-/// 返ってきた定義を今の定義にする。読み込み中の欄の変更は無視する。
+/// The base of the forms that edit one definition, such as an item or a monster.
+/// Each field is added with "how to read the value" and "how to make the definition with a changed value". Changing a field calls Commit (replace the definition),
+/// and the definition it returns becomes the current one. Field changes while loading are ignored.
 /// </summary>
 internal abstract class RecordEditPanel<T> : Panel where T : class
 {
@@ -24,17 +24,17 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
         _warnings.Visible = false;
         _warnings.Dock = DockStyle.Top;
         Controls.Add(_pages);
-        Controls.Add(_warnings); // 警告は上に出す(ページより先に領域を取る)
+        Controls.Add(_warnings); // warnings go at the top (take their area before the pages)
     }
 
-    /// <summary>定義を差し替える(作業コピーに書き、読み直した定義を返す)。</summary>
+    /// <summary>Replaces the definition (writes it to the working copy and returns the definition read again).</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public Func<T, T>? Commit { get; set; }
 
-    /// <summary>欄を変えて確定したとき(新しい定義)。</summary>
+    /// <summary>Raised when a field is changed and committed (the new definition).</summary>
     public event Action<T>? Edited;
 
-    /// <summary>今の定義の警告(1 行ずつ)。</summary>
+    /// <summary>The warnings of the current definition (one per line).</summary>
     protected abstract IEnumerable<string> Warnings(T def);
 
     public void Load(T? def)
@@ -71,7 +71,7 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
         if (_loading || _current == null || Commit == null)
             return;
         _current = Commit(change(_current));
-        // 依存する欄(攻撃の回数で有効になるダイスなど)と警告を更新する
+        // Update the dependent fields (such as the dice enabled by the number of attacks) and the warnings
         _loading = true;
         try
         {
@@ -86,9 +86,9 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
         Edited?.Invoke(_current);
     }
 
-    // ---- 欄の追加 ----
+    // ---- Adding fields ----
 
-    /// <summary>以降のグループを入れるページ(サブタブ)を始める。項目が多いので、ページに分けて 1 ページを低く保つ。</summary>
+    /// <summary>Starts a page (sub-tab) for the groups that follow. There are many fields, so they are split into pages to keep each page low.</summary>
     protected void Page(string title)
     {
         _flow = new FlowLayoutPanel
@@ -104,7 +104,7 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
         _pages.TabPages.Add(page);
     }
 
-    /// <summary>以降の欄を入れるグループ(枠)を始める。</summary>
+    /// <summary>Starts a group (frame) for the fields that follow.</summary>
     protected void Group(string title)
     {
         _group = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = true, MaximumSize = new Size(540, 0) };
@@ -186,7 +186,7 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
         return cb;
     }
 
-    /// <summary>ダイス「個数 d 面数 + 加算」。</summary>
+    /// <summary>Dice "count d sides + bonus".</summary>
     protected Control AddDice(string label, Func<T, Dice> get, Func<T, Dice, T> set, bool unconfirmed = false, Func<T, bool>? enabled = null)
     {
         var count = Num(0, 32767, 56);
@@ -208,11 +208,11 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
         return Field(label, unconfirmed, null, count, Label("d"), sides, Label("+"), bonus);
     }
 
-    /// <summary>定義を読むたびに呼ぶ処理(欄の表示・非表示など)。</summary>
+    /// <summary>Called each time a definition is read (showing and hiding fields, etc.).</summary>
     protected void OnLoad(Action<T> action) => _loaders.Add(action);
 
-    /// <summary>ビット列。名前のあるビットだけチェックボックスにし、ほかのビットは元のまま残す。</summary>
-    /// <param name="perRow">1 行に並べる数(0 なら幅で折り返す)。</param>
+    /// <summary>Bits. Only the bits with names get check boxes; the other bits are kept as they are.</summary>
+    /// <param name="perRow">How many per row (0 wraps by width).</param>
     protected void AddBits(string label, IReadOnlyList<string> names, Func<T, int> get, Func<T, int, T> set, bool unconfirmed = false,
         int perRow = 0)
     {
@@ -243,7 +243,7 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
         Field(label, unconfirmed, null, flow);
     }
 
-    /// <summary>ほかの欄の値に合わせて表示を更新する欄(説明文など)。</summary>
+    /// <summary>A field whose display follows the values of other fields (such as a description).</summary>
     protected void AddReadOnlyText(string label, Func<T, string> get)
     {
         var l = new Label { AutoSize = true, Margin = new Padding(3, 6, 10, 3), ForeColor = SystemColors.GrayText };

@@ -5,9 +5,9 @@ using WizRoster.Core.Scenario;
 namespace WizRoster;
 
 /// <summary>
-/// 持ち物 8 件の編集。グリッドで一覧し、選んだ行を上下に動かせる。
-/// 下の詳細欄は、行を選ぶまでは空で、選んだ行のアイテムの情報を出す。
-/// 「(なし)」にした行は、後ろの持ち物を前に詰める(ゲームは先頭から「持ち物の数」だけを読むため)。
+/// Edits the 8 possessions. They are listed in a grid, and the selected row can be moved up and down.
+/// The detail area below is empty until a row is selected, then shows the item of that row.
+/// A row set to "(none)" makes the possessions after it move up (the game reads only "number of possessions" entries from the top).
 /// </summary>
 internal sealed class ItemListEditor : UserControl
 {
@@ -69,7 +69,7 @@ internal sealed class ItemListEditor : UserControl
 
         _grid.CurrentCellDirtyStateChanged += (_, _) =>
         {
-            // コンボボックスとチェックボックスは、選んだ時点で確定させる
+            // Combo boxes and check boxes take effect as soon as they are chosen
             if (_grid.IsCurrentCellDirty)
                 _grid.CommitEdit(DataGridViewDataErrorContexts.Commit);
         };
@@ -78,7 +78,7 @@ internal sealed class ItemListEditor : UserControl
             if (_loading || e.RowIndex < 0)
                 return;
             int row = e.RowIndex;
-            // 編集中のセルの中から一覧を作り直すと再入になるので、処理が戻ってから反映する
+                // Rebuilding the list from inside the cell being edited would re-enter, so apply it after returning
             BeginInvoke(() => ApplyFromGrid(row));
         };
         _grid.SelectionChanged += (_, _) =>
@@ -91,17 +91,17 @@ internal sealed class ItemListEditor : UserControl
         _down.Click += (_, _) => MoveSelected(+1);
     }
 
-    /// <summary>持ち物を変えたとき(並べ替えを含む)。</summary>
+    /// <summary>Raised when the possessions change (including reordering).</summary>
     public event EventHandler? ItemsChanged;
 
-    /// <summary>アイテムの一覧を切り替える(イメージを開いたとき)。</summary>
+    /// <summary>Switches the item list (when an image is opened).</summary>
     public void SetScenario(ScenarioFile scenario)
     {
         _scenario = scenario;
         _choices = [new ValueItem(NoItem, L.T("(none)")), .. scenario.Items.Select(i => new ValueItem(scenario.StoredItemNumber(i.Index), $"{i.Index:D3} {i.Name}"))];
     }
 
-    /// <summary>キャラクタを表示する。行の選択は外し、詳細欄は空にする。</summary>
+    /// <summary>Shows a character. Clears the row selection and empties the detail area.</summary>
     public void Bind(Character? character)
     {
         _character = character;
@@ -148,7 +148,7 @@ internal sealed class ItemListEditor : UserControl
         _detail.MinimumSize = new Size(width, 0);
     }
 
-    /// <summary>キャラクタの持ち物をグリッドに読み直す。<paramref name="selectRow"/> の行を選ぶ(null なら選択なし)。</summary>
+    /// <summary>Reads the character's possessions into the grid again. Selects row <paramref name="selectRow"/> (none if null).</summary>
     private void Reload(int? selectRow)
     {
         _loading = true;
@@ -198,7 +198,7 @@ internal sealed class ItemListEditor : UserControl
         ShowSelected();
     }
 
-    /// <summary>グリッドの内容をキャラクタに書き込む。「(なし)」の行は飛ばして前に詰める。</summary>
+    /// <summary>Writes the grid into the character. "(none)" rows are skipped and the rest packed to the front.</summary>
     private void ApplyFromGrid(int editedRow)
     {
         if (_character == null)
@@ -219,7 +219,7 @@ internal sealed class ItemListEditor : UserControl
         ItemsChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>選んでいる持ち物を上下に動かす。</summary>
+    /// <summary>Moves the selected possession up or down.</summary>
     private void MoveSelected(int delta)
     {
         if (_character == null || SelectedRow() is not int r)
@@ -248,7 +248,7 @@ internal sealed class ItemListEditor : UserControl
         _detail.Text = r is int row ? DetailText(row) : "";
     }
 
-    /// <summary>一覧にない番号の表示名。#3 で 1000 が足されていない番号なら、そのことを示す。</summary>
+    /// <summary>The display name of a number not in the list. On #3, tells when the number lacks the added 1000.</summary>
     private string ItemLabel(int number) =>
         _scenario is { ItemNumberBase: > 0 } && _scenario.FindItem(number) is { } item
             ? L.F("{0}: {1} (without 1000)", number, item.Name)

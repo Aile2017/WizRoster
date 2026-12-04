@@ -1,9 +1,9 @@
 namespace WizRoster.Core.Disk;
 
 /// <summary>
-/// Apple II の 140KB イメージ(DOS 3.3 のセクタ順, .dsk/.do)。
-/// p-System のブロック b はトラック b/8 の、ProDOS 論理セクタ 2k と 2k+1 (k = b%8) に入っている。
-/// ProDOS 論理セクタを DOS 3.3 論理セクタに変換してから読み書きする。
+/// A 140KB Apple II image (DOS 3.3 sector order, .dsk/.do).
+/// p-System block b is in track b/8, ProDOS logical sectors 2k and 2k+1 (k = b%8).
+/// ProDOS logical sectors are converted to DOS 3.3 logical sectors for reading and writing.
 /// </summary>
 public sealed class AppleDosOrderImage : IBlockImage
 {

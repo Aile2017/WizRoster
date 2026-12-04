@@ -1,11 +1,11 @@
 namespace WizRoster.Core.Model;
 
 /// <summary>
-/// 宝の表の 1 行(REWDCALC。9 ワード)。PERCENT% の確率で、ゴールドかアイテムを 1 つ出す。
+/// One row of a reward table (REWDCALC, 9 words). With PERCENT% chance it gives gold or one item.
 /// <list type="bullet">
-/// <item>ゴールド: (A d B + C) × D × (E d F + G)。戦闘の状況によっては、さらに 2 倍になる(条件は確かめていない)。</item>
-/// <item>アイテム: A(MININDX) + B(MFACTOR) × 格上げの回数 + 乱数 mod D(RANGE)。
-/// 格上げは、1d100 が E(PERCBIGR) 以下のあいだ、C(MAXTIMES)回まで続く。</item>
+/// <item>Gold: (A d B + C) × D × (E d F + G). In some fights it is doubled again (the condition has not been checked).</item>
+/// <item>Item: A (MININDX) + B (MFACTOR) × number of upgrades + random mod D (RANGE).
+/// Upgrades go on, up to C (MAXTIMES) times, while 1d100 is E (PERCBIGR) or less.</item>
 /// </list>
 /// docs/analysis/09-encounters-and-rewards.md。
 /// </summary>
@@ -19,7 +19,7 @@ public sealed record RewardEntry(int Percent, bool IsItem, int A, int B, int C, 
         WizBytes.S16(b, offset + 10), WizBytes.S16(b, offset + 12), WizBytes.S16(b, offset + 14),
         WizBytes.S16(b, offset + 16));
 
-    /// <summary>この行の位置 b[offset..] に、current と違う項目だけを書く。current が null(新しい行)ならすべて書く。</summary>
+    /// <summary>Writes only the fields that differ from current at this row's position b[offset..]. Writes everything if current is null (a new row).</summary>
     public void WriteChangesTo(Span<byte> b, int offset, RewardEntry? current)
     {
         void Word(Span<byte> r, int index, int value, int? old)
@@ -39,10 +39,10 @@ public sealed record RewardEntry(int Percent, bool IsItem, int A, int B, int C, 
         Word(b, 8, G, current?.G);
     }
 
-    /// <summary>行を増やしたときの初めの値(ゴールド 1)。</summary>
+    /// <summary>The first values of an added row (1 gold).</summary>
     public static RewardEntry Default { get; } = new(0, false, 1, 1, 0, 1, 1, 1, 0);
 
-    /// <summary>ゴールドの最小・最大。</summary>
+    /// <summary>The smallest and largest gold.</summary>
     public (long Min, long Max) GoldRange()
     {
         static (long, long) Roll(int count, int sides, int bonus) =>
@@ -53,8 +53,8 @@ public sealed record RewardEntry(int Percent, bool IsItem, int A, int B, int C, 
     }
 
     /// <summary>
-    /// 出るアイテムの番号と確率(この行が選ばれたときの)。
-    /// oldFormula は Apple II 版 #1 のゲーム本体の計算(番号が 2 ずれ、格上げの判定も 2 低い)。
+    /// The item numbers and their chances (when this row is chosen).
+    /// oldFormula is the calculation of the Apple II #1 game program (the numbers are off by 2 and the upgrade check is 2 lower).
     /// </summary>
     public IReadOnlyList<(int Item, double Chance)> ItemChances(int itemCount, bool oldFormula = false)
     {
@@ -80,7 +80,7 @@ public sealed record RewardEntry(int Percent, bool IsItem, int A, int B, int C, 
 }
 
 /// <summary>
-/// 宝の表(TREWARD。168 バイト): 宝箱か(BCHEST)、罠のビット(BTRAPTYP)、行の数(REWRDCNT)、行 9 つ。
+/// A reward table (TREWARD, 168 bytes): chest or not (BCHEST), trap bits (BTRAPTYP), number of rows (REWRDCNT), 9 rows.
 /// </summary>
 public sealed record RewardDef
 {
@@ -89,11 +89,11 @@ public sealed record RewardDef
 
     public required int Index { get; init; }
     public required bool HasChest { get; init; }
-    /// <summary>罠のビット(ビット n = <see cref="GameNames.ChestTraps"/>[n])。</summary>
+    /// <summary>Trap bits (bit n = <see cref="GameNames.ChestTraps"/>[n]).</summary>
     public required int TrapBits { get; init; }
     public required IReadOnlyList<RewardEntry> Entries { get; init; }
 
-    /// <summary>current と違う項目のバイトだけを record に書く。</summary>
+    /// <summary>Writes into record only the bytes of the fields that differ from current.</summary>
     public void WriteChangesTo(Span<byte> record, RewardDef current)
     {
         if (Entries.Count > MaxEntries)

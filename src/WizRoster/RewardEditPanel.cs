@@ -4,8 +4,8 @@ using WizRoster.Core.Scenario;
 namespace WizRoster;
 
 /// <summary>
-/// 宝の表 1 件の編集フォーム。行は 9 つまでで、種類(ゴールド・アイテム)に合う欄だけを出す。
-/// 式は docs/analysis/09-encounters-and-rewards.md。
+/// The editing form of one reward table. Up to 9 rows; only the fields that fit the kind (gold or item) are shown.
+/// The formulas are in docs/analysis/09-encounters-and-rewards.md.
 /// </summary>
 internal sealed class RewardEditPanel : RecordEditPanel<RewardDef>
 {
@@ -49,14 +49,14 @@ internal sealed class RewardEditPanel : RecordEditPanel<RewardDef>
         AddCombo(L.T("Type"), [new(0, L.T("Gold")), new(1, L.T("Item"))], d => Get(d).IsItem ? 1 : 0,
             (d, v) => Set(d, e => e with { IsItem = v != 0 }), width: 90);
 
-        // ゴールド: (A d B + C) × D × (E d F + G)
+        // Gold: (A d B + C) × D × (E d F + G)
         var gold1 = AddDice(L.T("Gold"), d => new Dice(Get(d).A, Get(d).B, Get(d).C),
             (d, v) => Set(d, e => e with { A = v.Count, B = v.Sides, C = v.Bonus }));
         var multiplier = AddNumber(L.T("× multiplier"), -32768, 32767, d => Get(d).D, (d, v) => Set(d, e => e with { D = (int)v }));
         var gold2 = AddDice("×", d => new Dice(Get(d).E, Get(d).F, Get(d).G),
             (d, v) => Set(d, e => e with { E = v.Count, F = v.Sides, G = v.Bonus }));
 
-        // アイテム: A + B × 格上げの回数 + 乱数 mod D。格上げは 1d100 が E 以下のあいだ C 回まで
+        // Item: A + B × number of upgrades + random mod D. Upgrades go on, up to C times, while 1d100 is E or less
         var first = AddNumber(L.T("First item number"), -32768, 32767, d => Get(d).A, (d, v) => Set(d, e => e with { A = (int)v }));
         AddReadOnlyText("→", d => _scenario.FindItem(Get(d).A) is { } it ? it.Name : L.T("(no such number)"));
         var range = AddNumber(L.T("Candidates"), -32768, 32767, d => Get(d).D, (d, v) => Set(d, e => e with { D = (int)v }), width: 56);
@@ -64,7 +64,7 @@ internal sealed class RewardEditPanel : RecordEditPanel<RewardDef>
         var times = AddNumber(L.T("Max times"), -32768, 32767, d => Get(d).C, (d, v) => Set(d, e => e with { C = (int)v }), width: 56);
         var step = AddNumber(L.T("Numbers per upgrade"), -32768, 32767, d => Get(d).B, (d, v) => Set(d, e => e with { B = (int)v }));
 
-        // 欄は「見出し + 入力」の入れ物に入っているので、入れ物ごと出し分ける
+        // Each field is in a "label + input" container, so the containers are shown or hidden
         Control group = percent.Parent!.Parent!;
         Control box = group.Parent!;
         Control[] gold = [gold1, multiplier.Parent!, gold2];

@@ -4,18 +4,18 @@ using WizRoster.Core.Ucsd;
 namespace WizRoster.Core.Scenario;
 
 /// <summary>
-/// モンスターの絵 1 枚。<see cref="Pixels"/> は <see cref="Palette"/> の色番号。
-/// <see cref="PixelAspect"/> はドットの縦横比(縦長のドットなら 2。表示では縦をこの倍にする)。
+/// One monster picture. <see cref="Pixels"/> are color numbers of <see cref="Palette"/>.
+/// <see cref="PixelAspect"/> is the height-to-width ratio of a dot (2 for tall dots; the picture is shown that many times taller).
 /// </summary>
 public sealed record MonsterPicture(int Width, int Height, byte[] Pixels, (byte R, byte G, byte B)[] Palette, int PixelAspect);
 
 /// <summary>
-/// モンスターの絵。機種ごとに置き場所と形式が違う(docs/analysis/08-monsters.md)。
+/// The monster pictures. Where they are and their format differ by platform (docs/analysis/08-monsters.md).
 /// <list type="bullet">
-/// <item>PC-98・PC-8801 版: <c>400.MONSTERS</c>(96×80)/ <c>200.MONSTERS</c>(96×40)。絵の番号 n(1 から)が n 枚目</item>
-/// <item>MSX2 版: <c>200.MONSTERS</c>。1 枚 72×40 ドット、16 色(1 ドット 4 ビット)。絵の番号 n(1 から)が n 枚目</item>
-/// <item>PC-DOS 版: <c>200.MONSTERS</c>。1 枚 512 バイト、48×40 ドットの CGA 4 色。絵の番号 n(1 から)が n 枚目</item>
-/// <item>Apple II 版: SCENARIO.DATA の区分 6。1 枚 512 バイトの高解像度の絵(#1・#2 は 70×50、#3 は文字で組んだ 70×48)。絵の番号 n(0 から)が n 件目</item>
+/// <item>PC-98 and PC-8801: <c>400.MONSTERS</c> (96×80) / <c>200.MONSTERS</c> (96×40). Picture number n (from 1) is the n-th</item>
+/// <item>MSX2: <c>200.MONSTERS</c>. 72×40 dots each, 16 colors (4 bits per dot). Picture number n (from 1) is the n-th</item>
+/// <item>PC-DOS: <c>200.MONSTERS</c>. 512 bytes each, 48×40 dots in 4 CGA colors. Picture number n (from 1) is the n-th</item>
+/// <item>Apple II: zone 6 of SCENARIO.DATA. 512-byte hi-res pictures (70×50 on #1 and #2, 70×48 built from characters on #3). Picture number n (from 0) is entry n</item>
 /// </list>
 /// </summary>
 public sealed class MonsterPictures
@@ -30,37 +30,37 @@ public sealed class MonsterPictures
         _decode = decode;
     }
 
-    /// <summary>絵の置き場所(画面表示用)。例: 「400.MONSTERS」「SCENARIO.DATA 区分 6」。</summary>
+    /// <summary>Where the pictures are (for the screen), for example "400.MONSTERS" or "SCENARIO.DATA zone 6".</summary>
     public string Source { get; }
 
-    /// <summary>絵の枚数。</summary>
+    /// <summary>The number of pictures.</summary>
     public int Count { get; }
 
-    /// <summary>最初の絵の番号(PC-98 系は 1、Apple II は 0)。</summary>
+    /// <summary>The first picture number (1 on PC-98 and the like, 0 on Apple II).</summary>
     public int FirstNumber { get; }
 
-    /// <summary>絵の番号の絵。範囲外なら null。</summary>
+    /// <summary>The picture with this number, or null if out of range.</summary>
     public MonsterPicture? Get(int number)
     {
         int k = number - FirstNumber;
         return k >= 0 && k < Count ? _decode(k) : null;
     }
 
-    /// <summary>開いたディスクから絵を探す。読める形式がなければ null。</summary>
+    /// <summary>Finds the pictures on the opened disk. Null if there is no format that can be read.</summary>
     public static MonsterPictures? Load(UcsdDirectory directory, IBlockImage image, ScenarioFile scenario, GameInfo game) =>
         TileFile.Load(directory, image)
         ?? (game.Platform == "MSX2" ? Msx4Bit.Load(directory, image, game.Scenario) : null)
         ?? (game.Platform == "PC-DOS" ? CgaCells.Load(directory, image) : null)
         ?? (game.Platform == "Apple II" ? AppleHires.Load(scenario, game.Scenario) : null);
 
-    // ---- PC-98・PC-8801 版 ----
+    // ---- PC-98 and PC-8801 ----
 
     /// <summary>
-    /// 16 ドット幅のタイルを横 6 × 縦 5 に並べた絵(左上から横へ)。タイルはプレーン 0・1・2 の順に、
-    /// 1 行 2 バイト(左のドットが上位ビット)。1 枚ごとの区切りの残りは ff a5 の繰り返し。
-    /// プレーン 0・1・2 を画面の青・赤・緑のプレーンに書く(PC-98 の SYSTEM.INTERP $1358)。
-    /// 色はデジタル 8 色だが、ゲームが色 1 と 7 を入れ替えている(色 1 = 白、色 7 = 青)。
-    /// PC-98 は I/O A8h〜AEh に 31h・75h・26h・04h、PC-8801 は OUT (55h),7・OUT (5Bh),1。
+    /// A picture of 16-dot-wide tiles, 6 across × 5 down (from the top left, across). Each tile is planes 0, 1, 2 in order,
+    /// 2 bytes per row (the left dot is the high bit). The rest of each picture's slot is ff a5 repeated.
+    /// Planes 0, 1, 2 are written to the blue, red and green planes of the screen (SYSTEM.INTERP $1358 on PC-98).
+    /// The colors are the 8 digital colors, but the game swaps colors 1 and 7 (color 1 = white, color 7 = blue).
+    /// PC-98 writes 31h, 75h, 26h, 04h to I/O A8h–AEh; PC-8801 does OUT (55h),7 and OUT (5Bh),1.
     /// </summary>
     private static class TileFile
     {
@@ -91,8 +91,8 @@ public sealed class MonsterPictures
         private static int DataLength(int tileHeight) => TilesAcross * TilesDown * Planes * tileHeight * 2;
 
         /// <summary>
-        /// 各区切りの残りが ff a5 の繰り返しか 0 で埋まっていて、1 枚目は ff a5 であること
-        /// (#2・#3 は 30 枚目以降の残りが 0。PC-DOS 版・MSX2 版の同名のファイルは別の形式)。
+        /// The rest of each slot must be ff a5 repeated or 0, and the first must be ff a5
+        /// (on #2 and #3 the rest is 0 from picture 30 on; files with the same name on PC-DOS and MSX2 are another format).
         /// </summary>
         private static bool IsValid(byte[] data, int slot, int tileHeight)
         {
@@ -137,14 +137,14 @@ public sealed class MonsterPictures
         }
     }
 
-    // ---- MSX2 版 ----
+    // ---- MSX2 ----
 
     /// <summary>
-    /// <c>200.MONSTERS</c>(61440 バイト)。2048 バイトの区切りに 1 行 48 バイト × 40 行。
-    /// 1 行は 8 バイトずつ 6 組で、各組の先頭 6 バイトが 12 ドット(SCREEN 5 形式。1 バイトに 2 ドット、上位 4 ビットが左)、
-    /// 残り 2 バイトは 0。つまり 1 枚 72×40 ドット。区切りの残り 128 バイトも 0。
-    /// 色はゲームが設定するパレット(ゲームディスクのプログラム部分にある 32 バイトの表。#1 は 0x6420 バイト目)。
-    /// #2・#3 は色 1 と 4 だけが #1 と違う。縦長のドットとして縦を 2 倍で出す。
+    /// <c>200.MONSTERS</c> (61440 bytes). 40 rows of 48 bytes in each 2048-byte slot.
+    /// A row is 6 groups of 8 bytes; the first 6 bytes of each group are 12 dots (SCREEN 5 format: 2 dots per byte, the high 4 bits on the left),
+    /// and the other 2 bytes are 0. So a picture is 72×40 dots. The last 128 bytes of the slot are 0 too.
+    /// The colors are the palette the game sets (a 32-byte table in the program part of the game disk; at byte 0x6420 on #1).
+    /// #2 and #3 differ from #1 only in colors 1 and 4. Shown twice as tall, as tall dots.
     /// </summary>
     private static class Msx4Bit
     {
@@ -158,14 +158,14 @@ public sealed class MonsterPictures
         private const int Height = 40;
         private const int MaxStrayGroups = 8;
 
-        // ゲームが設定するパレット(R, G, B 各 0〜7)。実機の画面と色が一致することを確かめた(#1 の KOBOLD)
+        // The palette the game sets (R, G, B, 0–7 each). Checked that the colors match the real machine's screen (KOBOLD on #1)
         private static readonly (byte, byte, byte)[] Palette1 = Expand(
         [
             (0, 0, 0), (0, 0, 0), (4, 0, 0), (0, 0, 4), (0, 0, 0), (0, 4, 0), (4, 4, 0), (0, 4, 4),
             (4, 4, 4), (6, 0, 0), (0, 0, 6), (6, 0, 6), (0, 6, 0), (6, 6, 0), (0, 6, 6), (7, 7, 7),
         ]);
 
-        // #2・#3: 色 1 が暗い灰色、色 4 が暗い紫
+        // #2 and #3: color 1 is dark gray, color 4 dark purple
         private static readonly (byte, byte, byte)[] Palette23 = Expand(
         [
             (0, 0, 0), (2, 2, 2), (4, 0, 0), (0, 0, 4), (4, 0, 4), (0, 4, 0), (4, 4, 0), (0, 4, 4),
@@ -190,7 +190,7 @@ public sealed class MonsterPictures
                 var rest = data.AsSpan(start + BytesPerRow * Height, Slot - BytesPerRow * Height);
                 if (rest.ContainsAnyExcept((byte)0) || !picture.ContainsAnyExcept((byte)0))
                     return null;
-                // 各組の残り 2 バイトはほぼ 0(#1 の User Disk の 1 枚だけ、数バイト 0 でなかった)
+                // The other 2 bytes of each group are almost always 0 (only one picture on the #1 User Disk had a few non-zero bytes)
                 int stray = 0;
                 for (int i = GroupBytes; i < picture.Length; i += GroupStride)
                 {
@@ -223,14 +223,14 @@ public sealed class MonsterPictures
         }
     }
 
-    // ---- PC-DOS 版 ----
+    // ---- PC-DOS ----
 
     /// <summary>
-    /// <c>200.MONSTERS</c>。1 ブロック(512 バイト)に 1 枚で、絵の番号 n が n − 1 ブロック目
-    /// (SYSTEM.INTERP の画面ドライバが 1 枚ずつ 1 ブロックを読む)。
-    /// 1 枚は 8×8 ドットのセルを横 6 × 縦 5 に並べたもの(左上から横へ)。1 セル 16 バイトで、1 行 2 バイト。
-    /// 1 バイトに 4 ドット(上位 2 ビットが左)の CGA 4 色。30 セル(480 バイト)のあとの 32 バイトは使わない。
-    /// 色は CGA のパレット 1(黒・シアン・マゼンタ・白。ドライバが INT 10h AH=0Bh BX=0101h で選ぶ)。
+    /// <c>200.MONSTERS</c>. One picture per block (512 bytes); picture number n is block n − 1
+    /// (the screen driver in SYSTEM.INTERP reads one block per picture).
+    /// A picture is 8×8-dot cells, 6 across × 5 down (from the top left, across). 16 bytes per cell, 2 bytes per row.
+    /// 4 dots per byte (the high 2 bits on the left), 4 CGA colors. The 32 bytes after the 30 cells (480 bytes) are unused.
+    /// The colors are CGA palette 1 (black, cyan, magenta, white; the driver selects it with INT 10h AH=0Bh BX=0101h).
     /// </summary>
     private static class CgaCells
     {
@@ -277,20 +277,20 @@ public sealed class MonsterPictures
         }
     }
 
-    // ---- Apple II 版 ----
+    // ---- Apple II ----
 
     /// <summary>
-    /// SCENARIO.DATA の区分 6(ZSPCCHRS)。1 件 512 バイトの高解像度の絵。1 バイト 7 ドット(下位ビットが左)、
-    /// 最上位ビットは色の組(0 = 紫・緑、1 = 青・橙)。
+    /// Zone 6 of SCENARIO.DATA (ZSPCCHRS). 512-byte hi-res pictures. 7 dots per byte (the low bit on the left),
+    /// the top bit selects the color group (0 = purple/green, 1 = blue/orange).
     /// <list type="bullet">
-    /// <item>#1・#2: 1 行 10 バイト × 50 行(70×50 ドット)。残り 12 バイトは 0。戦闘の始めに高解像度画面へそのまま描く(CINIT p5)</item>
-    /// <item>#3: 文字 60 個分(1 文字 7×8 ドット = 8 バイト)。横 10 × 縦 6 文字に並べて 70×48 ドット。
-    /// 512 バイトを文字の形として $0A00 に写し、画面の (13, 9) から文字コード 192 から順に書く(COMBAT p1・p3)。
-    /// 文字の 8 バイトは下の行から並ぶ(文字を描く WIZARDRY p36 が 8 バイト目から逆順に上の行へ書く)</item>
+    /// <item>#1 and #2: 50 rows of 10 bytes (70×50 dots). The other 12 bytes are 0. Drawn directly to the hi-res screen when a fight starts (CINIT p5)</item>
+    /// <item>#3: 60 characters (7×8 dots = 8 bytes each), 10 across × 6 down for 70×48 dots.
+    /// The 512 bytes are copied to $0A00 as character shapes and written to the screen from (13, 9) with character codes from 192 on (COMBAT p1, p3).
+    /// The 8 bytes of a character go from the bottom row up (WIZARDRY p36, which draws characters, writes from the 8th byte backwards to the upper rows)</item>
     /// </list>
-    /// 色は NTSC の擬似カラーをまねる: 隣と続くドットは白、単独のドットは列の偶奇と色の組で決まる色、
-    /// 同じ組の色ドットに挟まれた 1 ドットの隙間はその色で埋める。偶奇は絵が自然な色になる向き
-    /// (#1・#2 はスライムが緑、#3 は大蛇が緑)に合わせた。
+    /// The colors imitate NTSC artifact color: dots next to each other are white, a single dot gets the color of its column parity and color group,
+    /// and a one-dot gap between colored dots of the same group is filled with that color. The parity was chosen so that the pictures get natural colors
+    /// (the slime is green on #1 and #2, the serpent green on #3).
     /// </summary>
     private static class AppleHires
     {
@@ -328,13 +328,13 @@ public sealed class MonsterPictures
             if (scenarioNumber == 3)
                 return new MonsterPictures(L.T("SCENARIO.DATA zone 6"), records.Count, 0, k => Decode(FromCells(records[k]), CellRows * CellHeight, 1));
 
-            // 50 行(500 バイト)のあとの 12 バイトは 0(#3 の文字の形式ではこれが合わない)
+            // The 12 bytes after the 50 rows (500 bytes) are 0 (this does not hold for the character format of #3)
             if (records.Any(r => r.AsSpan(LinearHeight * BytesPerRow).ContainsAnyExcept((byte)0)))
                 return null;
             return new MonsterPictures(L.T("SCENARIO.DATA zone 6"), records.Count, 0, k => Decode(records[k], LinearHeight, 1));
         }
 
-        /// <summary>#3 の文字 60 個(文字コード順、1 文字 8 バイトで下の行から)を、上から 1 行 10 バイトの並びに直す。</summary>
+        /// <summary>Turns the 60 characters of #3 (in code order, 8 bytes each from the bottom row) into rows of 10 bytes from the top.</summary>
         private static byte[] FromCells(byte[] r)
         {
             var rows = new byte[CellRows * CellHeight * BytesPerRow];

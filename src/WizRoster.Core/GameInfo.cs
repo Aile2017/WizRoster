@@ -3,10 +3,10 @@ using WizRoster.Core.Ucsd;
 
 namespace WizRoster.Core;
 
-/// <summary>開いたディスクがどの機種の、どのシナリオか。</summary>
-/// <param name="Platform">機種名。分からなければ null。</param>
-/// <param name="PlatformReason">機種を判断した手がかり(画面表示用)。</param>
-/// <param name="Scenario">シナリオ番号(1〜3)。分からなければ null。</param>
+/// <summary>Which platform and which scenario the opened disk is.</summary>
+/// <param name="Platform">The platform name, or null if unknown.</param>
+/// <param name="PlatformReason">What the platform was identified from (for the screen).</param>
+/// <param name="Scenario">The scenario number (1–3), or null if unknown.</param>
 public sealed record GameInfo(string? Platform, string PlatformReason, int? Scenario)
 {
     private static string[] ScenarioNames =>
@@ -14,12 +14,12 @@ public sealed record GameInfo(string? Platform, string PlatformReason, int? Scen
 
     public string ScenarioName => Scenario is int n ? $"#{n} {ScenarioNames[n]}" : L.T("Unknown scenario");
 
-    /// <summary>例: 「PC-DOS 版 #2 ダイヤモンドの騎士」。</summary>
+    /// <summary>For example "PC-DOS #2 The Knight of Diamonds".</summary>
     public string DisplayName => $"{(Platform != null ? L.F("{0} version", Platform) : L.T("Unknown platform"))} {ScenarioName}";
 
     /// <summary>
-    /// ディレクトリのファイル構成と、SCENARIO.DATA の目次から判別する。
-    /// ファイル名や、イメージの形式(生イメージ・D88 など)だけでは機種は決まらないので使わない。
+    /// Identified from the files in the directory and the table of contents of SCENARIO.DATA.
+    /// File names and the image format (raw image, D88, etc.) do not decide the platform, so they are not used.
     /// </summary>
     public static GameInfo Identify(UcsdDirectory directory, ScenarioFile scenario)
     {
@@ -31,8 +31,8 @@ public sealed record GameInfo(string? Platform, string PlatformReason, int? Scen
     {
         bool Has(string name) => dir.Find(name) != null;
 
-        // 機種ごとにしかないファイル(#1〜#3 の全イメージで確認)。
-        // DERF は MSX2 版と PC-DOS 版の #2/#3 の両方に、SYSTEM.INTERP は PC-98 版と PC-DOS 版の両方にあるので決め手にしない。
+        // Files that only one platform has (checked on every #1–#3 image).
+        // DERF is on both the MSX2 and PC-DOS #2/#3, and SYSTEM.INTERP on both PC-98 and PC-DOS, so they do not decide it.
         if (Has("SYSTEM.8801"))
             return ("PC-8801", L.F("{0} is present", "SYSTEM.8801"));
         if (Has("HAS.STROPS") || Has("HAS.CACHE"))
@@ -47,8 +47,8 @@ public sealed record GameInfo(string? Platform, string PlatformReason, int? Scen
     }
 
     /// <summary>
-    /// アイテム数で判別し、シナリオ名で確かめる。
-    /// PC-98 版・PC-8801 版の #1 はシナリオ名の欄が書き換わっているので、アイテム数を優先する。
+    /// Identified by the number of items and checked with the scenario name.
+    /// On PC-98 and PC-8801 #1 the scenario name field has been rewritten, so the number of items comes first.
     /// </summary>
     internal static int? IdentifyScenario(ScenarioFile scenario)
     {

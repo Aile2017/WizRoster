@@ -43,7 +43,7 @@ public class ValueRangeTests
         Assert.Contains("Name", ex.Message);
     }
 
-    /// <summary>Extra は「その他」に出している位置だけ。名前など、ほかの位置は書き換えさせない。</summary>
+    /// <summary>Extra may only hold the positions shown in "Other". Other positions, such as the name, cannot be overwritten.</summary>
     [Fact]
     public void Json_ExtraOnlyAllowsKnownOffsets()
     {
@@ -53,11 +53,11 @@ public class ValueRangeTests
         Assert.Contains("+0", ex.Message);
 
         dto = ValidDto();
-        dto.Extra["+182"] = 40000; // SWINGCNT は符号付き
+        dto.Extra["+182"] = 40000; // SWINGCNT is signed
         Assert.Throws<InvalidDataException>(() => CharacterFile.FromDto(dto));
 
         dto = ValidDto();
-        dto.Extra["+190"] = 0xFFFF; // ビット列は 0〜65535
+        dto.Extra["+190"] = 0xFFFF; // bits are 0–65535
         Assert.Equal(0xFFFF, CharacterFile.FromDto(dto).Word(190));
     }
 
@@ -70,7 +70,7 @@ public class ValueRangeTests
 
         var c = Character.CreateNew("TEST");
         c.SetWord(Character.OffLevel, 40000);
-        c.SetWord(Character.OffGold, 12345); // 1 ワード目が 9,999 を超えている
+        c.SetWord(Character.OffGold, 12345); // the first word is over 9,999
         var warnings = CharacterRules.Check(c, scenario);
 
         Assert.Contains(warnings, w => w.Contains("The Level value 40,000 is out of range") && w.Contains("-25,536"));

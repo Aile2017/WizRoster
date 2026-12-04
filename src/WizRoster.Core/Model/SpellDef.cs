@@ -7,8 +7,8 @@ public enum SpellSchool
 }
 
 /// <summary>
-/// 呪文 1 つ。<see cref="Bit"/> はキャラクタの「覚えている呪文」ビット列での位置で、
-/// アイテムの SPELLPWR と同じ番号(魔術師が 1 から、続けて僧侶)。
+/// One spell. <see cref="Bit"/> is its position in the character's "known spells" bits,
+/// the same number as the item's SPELLPWR (mage spells from 1, then the priest spells).
 /// </summary>
 public sealed record SpellDef(SpellSchool School, int Order, int Level, string Name, int Bit)
 {

@@ -3,11 +3,11 @@ using WizRoster.Core.Model;
 namespace WizRoster.Tests;
 
 /// <summary>
-/// 呪文の回数の計算(CASTLE p18〜p24 の解析結果。docs/analysis/06-game-program.md 3.3)。
+/// The spell point calculation (from the analysis of CASTLE p18–p24; docs/analysis/06-game-program.md 3.3).
 /// </summary>
 public class SpellPointsTests
 {
-    // 段ごとの呪文の数: 魔術師 4, 2, 2, 3, 3, 4, 3 / 僧侶 5, 4, 4, 4, 6, 4, 2
+    // Spells per level: mage 4, 2, 2, 3, 3, 4, 3 / priest 5, 4, 4, 4, 6, 4, 2
     private static readonly int[] MageCounts = [4, 2, 2, 3, 3, 4, 3];
     private static readonly int[] PriestCounts = [5, 4, 4, 4, 6, 4, 2];
 
@@ -53,7 +53,7 @@ public class SpellPointsTests
     [Fact]
     public void LowLevel_KnownCountIsTheFloor()
     {
-        // レベル 1 の魔術師が全呪文を覚えている: 1 段目は max(4, 1)、ほかは覚えている数
+        // A level 1 mage who knows every spell: level 1 is max(4, 1), the others the number known
         var c = Make(1, 1, Mage);
         Assert.Equal(MageCounts, SpellPoints.Compute(c, SpellSchool.Mage, Mage));
     }
@@ -67,11 +67,11 @@ public class SpellPointsTests
     }
 
     [Theory]
-    [InlineData(4, SpellSchool.Mage, 33)]   // 司教
+    [InlineData(4, SpellSchool.Mage, 33)]   // bishop
     [InlineData(4, SpellSchool.Priest, 36)]
-    [InlineData(5, SpellSchool.Mage, 30)]   // 侍
-    [InlineData(6, SpellSchool.Priest, 24)] // 君主
-    [InlineData(2, SpellSchool.Priest, 21)] // 僧侶
+    [InlineData(5, SpellSchool.Mage, 30)]   // samurai
+    [InlineData(6, SpellSchool.Priest, 24)] // lord
+    [InlineData(2, SpellSchool.Priest, 21)] // priest
     public void SeventhReachesNine(int cls, SpellSchool school, int level)
     {
         var spells = school == SpellSchool.Mage ? Mage : Priest;

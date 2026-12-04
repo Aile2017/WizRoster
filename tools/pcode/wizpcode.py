@@ -1,17 +1,17 @@
-"""Wizardry(UCSD p-System 版)のゲーム本体を調べるコマンド(調査用)。
+"""Commands that examine the game program of Wizardry (UCSD p-System versions), for investigation.
 
-使い方(Python 3.10 以降。WizRoster のリポジトリの外のイメージを読むだけで、書き込みはしない):
+Usage (Python 3.10 or later; it only reads images outside the WizRoster repository and writes nothing):
 
-  python -I tools/pcode/wizpcode.py segments <イメージ>
-      セグメントと手続きの数の一覧
-  python -I tools/pcode/wizpcode.py disasm <イメージ> <セグメント名> <手続き番号>
-      手続きの命令を一覧にする
-  python -I tools/pcode/wizpcode.py saves <イメージ>
-      セービングスロー(キャラクタ +48)を読み書きする箇所、汎用の判定の呼び出し元、職業・種族の補正の表
-  python -I tools/pcode/wizpcode.py field <イメージ> <ワード位置>
-      キャラクタのレコードの <ワード位置>(例: 100 = +200)を INC / IND で読み書きする箇所
+  python -I tools/pcode/wizpcode.py segments <image>
+      the segments and their numbers of procedures
+  python -I tools/pcode/wizpcode.py disasm <image> <segment name> <procedure number>
+      lists the instructions of a procedure
+  python -I tools/pcode/wizpcode.py saves <image>
+      the places that read and write the saving throws (character +48), the callers of the general check, the class and race adjustment tables
+  python -I tools/pcode/wizpcode.py field <image> <word position>
+      the places that read and write <word position> of the character record (e.g. 100 = +200) with INC / IND
 
-対応: Apple II の DOS 3.3 順 .dsk(シナリオディスク)、PC-98 の FDI、生イメージ。D88 は未対応。
+Supported: Apple II DOS 3.3 order .dsk (scenario disk), PC-98 FDI, raw images. D88 is not supported.
 """
 import struct
 import sys
@@ -43,7 +43,7 @@ def cmd_segments(code):
             n = len(ucsd.procedures(seg))
         except Exception:
             n = '?'
-        print(f'{i:2} {name:8} {len(seg):6} バイト  手続き {n}')
+        print(f'{i:2} {name:8} {len(seg):6} bytes  procedures {n}')
 
 
 def cmd_disasm(code, segname, proc):
@@ -65,7 +65,7 @@ def cmd_field(code, word):
 def cmd_saves(code):
     procs_by_seg = all_lines(code)
     generic = []
-    print('-- セービングスロー(+48 = 24 ワード目、5 ビット×3/ワード)を読み書きする箇所')
+    print('-- Places that read and write the saving throws (+48 = word 24, 5 bits × 3 per word)')
     for name, (seg, procs) in procs_by_seg.items():
         for p, lines in procs.items():
             for i, (pc, t) in enumerate(lines):
@@ -75,25 +75,25 @@ def cmd_saves(code):
                 if base != 'INC 24' and not (base.startswith('LDA ') and base.endswith(' 25')):
                     continue
                 nxt = lines[i + 1][1]
-                print(f'  {name:8} p{p:2} @{pc:5} {base:7} 番号={idx:8} -> {nxt:6} {strings_of(lines)[:3]}')
+                print(f'  {name:8} p{p:2} @{pc:5} {base:7} number={idx:8} -> {nxt:6} {strings_of(lines)[:3]}')
                 if idx.startswith(('SLDL', 'LDL')) and nxt == 'LDP' and name != 'UTILITIE':
                     generic.append((name, p))
 
     for name, p in generic:
-        print(f'-- 汎用の判定 {name} p{p} の呼び出し元 [効果, 判定に使う番号, 抵抗ビット] 文字列')
+        print(f'-- Callers of the general check {name} p{p} [effect, number used for the check, resistance bit] text')
         for q, lines in procs_by_seg[name][1].items():
             for i, (pc, t) in enumerate(lines):
                 if t in (f'CLP {p}', f'CIP {p}'):
                     ctx = [t2 for _, t2 in lines[max(0, i - 6):i]]
                     consts = [c.split()[1] for c in ctx if c.startswith('SLDC')][-3:]
-                    msg = next((c[4:] for c in reversed(ctx) if c.startswith('LSA')), '(メッセージ番号)')
+                    msg = next((c[4:] for c in reversed(ctx) if c.startswith('LSA')), '(message number)')
                     print(f'     {consts} {msg}')
 
     seg, util = procs_by_seg['UTILITIE']
-    # セービングスローを 1 つ読んで書き戻す手続き(+48 を参照し、IXP 3 5 が 2 回、STP がある)
+    # The procedure that reads one saving throw and writes it back (refers to +48, has IXP 3 5 twice and STP)
     writer = next(p for p, lines in util.items()
                   if (txt := [t for _, t in lines]).count('IXP 3 5') == 2 and 'STP' in txt and 'INC 24' in txt)
-    print(f'-- 補正の表(UTILITIE p{writer}(番号, 引く値) を呼ぶ分岐。最初の分岐が職業 0〜7、次が種族 1〜5)')
+    print(f'-- Adjustment tables (branches calling UTILITIE p{writer}(number, amount subtracted); the first branch is classes 0–7, the next races 1–5)')
     for p, lines in util.items():
         if not any(t == f'CLP {writer}' for _, t in lines):
             continue

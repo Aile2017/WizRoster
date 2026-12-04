@@ -1,12 +1,12 @@
 namespace WizRoster.Core.Scenario;
 
-/// <summary>レコードの一部のバイトの変更(書き込み用)。</summary>
+/// <summary>A change to some bytes of a record (for writing).</summary>
 public sealed record RecordPatch(Zone Zone, int Index, int Offset, byte[] Data);
 
 /// <summary>
-/// アイテム表・モンスター表の編集用の作業コピー。レコードのバイト列を持ち、編集は定義(T)で渡す。
-/// 変えた項目のバイトだけを作業コピーに書き、読み直した定義を返す(知らない項目や、同じ値のバイトは触らない)。
-/// 保存では、保存したときのバイト列と違うバイトだけをイメージに書く(ボルタック商店の在庫など別の画面で書いたバイトを上書きしない)。
+/// A working copy of the item or monster table for editing. It holds the bytes of the records; edits are given as definitions (T).
+/// Only the bytes of the changed fields are written to the working copy, and the definition is read again (bytes of unknown fields and with the same value are not touched).
+/// Saving writes to the image only the bytes that differ from when it was last saved (so bytes written by other screens, such as Boltac's stock, are not overwritten).
 /// </summary>
 internal sealed class EditableRecords<T> where T : class
 {
@@ -16,8 +16,8 @@ internal sealed class EditableRecords<T> where T : class
     private readonly Func<int, byte[], T, T> _reparse;
     private readonly Action<T, byte[], T> _write;
 
-    /// <param name="reparse">(番号, バイト列, 今の定義) → 読み直した定義。名前を別に持つ版は、今の定義から名前を引き継ぐ。</param>
-    /// <param name="write">(新しい定義, バイト列, 今の定義): 違う項目のバイトを書く。</param>
+    /// <param name="reparse">(number, bytes, current definition) → the definition read again. Versions that keep the names elsewhere take the name from the current definition.</param>
+    /// <param name="write">(new definition, bytes, current definition): writes the bytes of the fields that differ.</param>
     public EditableRecords(List<T> defs, List<byte[]> raw, Func<int, byte[], T, T> reparse, Action<T, byte[], T> write)
     {
         _defs = defs;
@@ -53,7 +53,7 @@ internal sealed class EditableRecords<T> where T : class
             Revert(i);
     }
 
-    /// <summary>保存したときと違うバイトの連なりごとの変更。</summary>
+    /// <summary>The changes, one per run of bytes that differ from when it was saved.</summary>
     public IEnumerable<(int Index, int Offset, byte[] Data)> Patches()
     {
         for (int i = 0; i < _raw.Count; i++)
@@ -75,7 +75,7 @@ internal sealed class EditableRecords<T> where T : class
         }
     }
 
-    /// <summary>patch を作業コピーにそのまま当てる(同じシナリオの別のディスクへ変更を写すとき)。</summary>
+    /// <summary>Applies patch to the working copy as it is (when copying changes to another disk of the same scenario).</summary>
     public void Apply(int index, int offset, byte[] data)
     {
         var raw = (byte[])_raw[index].Clone();

@@ -4,7 +4,7 @@ namespace WizRoster.Tests;
 
 public class KrnTests
 {
-    /// <summary>暗号化の逆(テスト用)。文字[i] + 23·(i+1) + 67·(m mod 51)。</summary>
+    /// <summary>The reverse of the decoding (for tests): text[i] + 23·(i+1) + 67·(m mod 51).</summary>
     private static byte[] Encrypt(int number, string text)
     {
         var b = new byte[1 + text.Length];
@@ -14,7 +14,7 @@ public class KrnTests
         return b;
     }
 
-    /// <summary>メッセージ 2 つ(番号 5001, 5002)だけの小さな ASCII.KRN を作る。</summary>
+    /// <summary>Makes a small ASCII.KRN with only 2 messages (numbers 5001 and 5002).</summary>
     private static byte[] BuildFile()
     {
         var data = new byte[3 * 512];
@@ -24,11 +24,11 @@ public class KrnTests
         int second = 8 + (m1.Length + 1) / 2 * 2;
         m2.CopyTo(data, second);
 
-        // ヘッダ: 索引はブロック 1、範囲木はブロック 2
+        // Header: the index in block 1, the range tree in block 2
         void W(int off, int v) => BitConverter.GetBytes((ushort)v).CopyTo(data, off);
         W(0, 1); W(2, 4); W(4, 2); W(6, 20);
         W(512, 8 / 2); W(514, second / 2);
-        // 先頭は見出しの節(使わない)、次が 5001〜5002 → 索引 0〜1
+        // First a heading node (unused), then 5001–5002 → index 0–1
         W(1024, 0x8001); W(1026, 0x8001);
         W(1034, 5001); W(1036, 5002); W(1038, 0);
         return data;

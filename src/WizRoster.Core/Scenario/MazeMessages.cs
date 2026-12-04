@@ -5,13 +5,13 @@ using WizRoster.Core.Ucsd;
 namespace WizRoster.Core.Scenario;
 
 /// <summary>
-/// 迷宮のメッセージ(マスの種類 SCNMSG の AUX1 が番号)。docs/analysis/10-maze.md 2.2。
+/// The maze messages (AUX1 of square type SCNMSG is the number). docs/analysis/10-maze.md 2.2.
 /// <list type="bullet">
-/// <item>Apple II 版: SCENARIO.MESGS。1 行 42 バイト(STRING[39] と、最後の行なら 1 のワード)、1 ブロックに 12 行。番号は行の番号。
-/// #2・#3 は暗号化されている: 文字 = (暗号 + 69 + 行の番号 + 3 × 位置(1 から)) mod 256(SPECIALS p21)</item>
-/// <item>アスキー移植版: ASCII.KRN の 15000 + 50 × 番号 から 1 行ずつ。最後の行の先頭に ^</item>
-/// <item>日本語: KANJI.KRN(漢字かなまじり。PC-98 版)・KANA.KRN(かな。PC-98・PC-8801・MSX2 版)の同じ番号。シフト JIS。
-/// 段落の始まりと終わりの行の先頭に $</item>
+/// <item>Apple II version: SCENARIO.MESGS. 42 bytes per line (STRING[39] and a word that is 1 on the last line), 12 lines per block. The number is the line number.
+/// #2 and #3 are enciphered: char = (cipher + 69 + line number + 3 × position (from 1)) mod 256 (SPECIALS p21)</item>
+/// <item>ASCII ports: one line each from 15000 + 50 × number in ASCII.KRN. The last line starts with ^</item>
+/// <item>Japanese: the same numbers in KANJI.KRN (kanji and kana; PC-98) and KANA.KRN (kana; PC-98, PC-8801 and MSX2). Shift JIS.
+/// The first and last lines of a paragraph start with $</item>
 /// </list>
 /// </summary>
 public sealed class MazeMessages
@@ -41,10 +41,10 @@ public sealed class MazeMessages
         _krn = krn;
     }
 
-    /// <summary>英語のメッセージの出どころ(表示用)。</summary>
+    /// <summary>Where the English messages come from (for the screen).</summary>
     public string Source => _lines != null ? MesgsFile : KrnMessageFile.FileName;
 
-    /// <summary>読める言語(漢字・かな・英語の順。英語は必ずある)。</summary>
+    /// <summary>The languages that can be read (kanji, kana, English, in that order; English is always there).</summary>
     public IReadOnlyList<string> Languages => [.. new[] { Kanji, Kana }.Where(_japanese.ContainsKey), English];
 
     public static MazeMessages? Load(UcsdDirectory directory, IBlockImage image, KrnMessageFile? krn)
@@ -65,7 +65,7 @@ public sealed class MazeMessages
             }
             catch (InvalidDataException)
             {
-                // 読めない写し(古いディレクトリ)などは使わない
+                // Do not use copies that cannot be read (old directories, etc.)
             }
         }
         return messages;
@@ -78,7 +78,7 @@ public sealed class MazeMessages
         {
             byte[] data = image.ReadBytes(entry.FirstBlock, 0, entry.BlockLength * BlockImageExtensions.BlockSize);
             int count = data.Length / BlockImageExtensions.BlockSize * LinesPerBlock;
-            // 暗号化されているか(#2・#3)は、読める文字の多いほうで決める
+                // Whether it is enciphered (#2 and #3) is decided by which gives more readable characters
             bool encrypted = Enumerable.Range(0, Math.Min(count, 24)).Sum(n => Readable(Line(data, n, true)))
                 > Enumerable.Range(0, Math.Min(count, 24)).Sum(n => Readable(Line(data, n, false)));
             var lines = new List<(string, bool)>();
@@ -105,7 +105,7 @@ public sealed class MazeMessages
 
     private static int Readable(byte[] text) => text.Count(c => c is >= 0x20 and < 0x60);
 
-    /// <summary>メッセージ number の行(language は <see cref="Languages"/> のどれか。省略で英語)。なければ空。</summary>
+    /// <summary>The lines of message number (language is one of <see cref="Languages"/>; English if omitted). Empty if there is none.</summary>
     public IReadOnlyList<string> Get(int number, string language = English)
     {
         var result = new List<string>();
@@ -114,7 +114,7 @@ public sealed class MazeMessages
         if (_japanese.TryGetValue(language, out var japanese))
         {
             for (int i = 0; i < KrnStride && japanese.Get(KrnBase + KrnStride * number + i) is string line; i++)
-                result.Add(line.StartsWith('$') ? line[1..] : line); // $ は段落の印
+                result.Add(line.StartsWith('$') ? line[1..] : line); // $ marks a paragraph
             return result;
         }
         if (_lines != null)
@@ -128,7 +128,7 @@ public sealed class MazeMessages
             return result;
         }
         for (int i = 0; i < KrnStride && _krn!.Get(KrnBase + KrnStride * number + i) is string line; i++)
-            result.Add(line.StartsWith('^') ? line[1..] : line); // 先頭の ^ は最後の行の印
+            result.Add(line.StartsWith('^') ? line[1..] : line); // a leading ^ marks the last line
         return result;
     }
 }

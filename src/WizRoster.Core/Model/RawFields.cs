@@ -1,6 +1,6 @@
 namespace WizRoster.Core.Model;
 
-/// <summary>「その他」欄に生の数値で出す項目。名前は Wizardry のソースの変数名と、意味。</summary>
+/// <summary>Fields shown as raw numbers in the "Other" section. The names are the variable names in the Wizardry source, with their meaning.</summary>
 public sealed record RawField(int Offset, string Name, string EnglishDescription, bool Signed)
 {
     /// <summary>The description in the UI language.</summary>

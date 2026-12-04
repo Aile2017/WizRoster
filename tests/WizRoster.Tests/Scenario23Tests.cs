@@ -3,14 +3,14 @@ using WizRoster.Core.Model;
 
 namespace WizRoster.Tests;
 
-/// <summary>#2・#3 と、呪文名の表の探し方(読み込みだけ)。イメージがなければ何もせずに通す。</summary>
+/// <summary>#2 and #3, and how the spell name tables are found (reading only). Passes without doing anything if there are no images.</summary>
 public class Scenario23Tests
 {
     private const string Apple = @"Apple II\";
     private const string Dos = @"PC\WIZDOS\";
     private const string Pc98 = @"NEC PC-9801\";
 
-    /// <summary>呪文名の表を SCENARIO.DATA から読めること(Apple II #3 は表の位置が #1 と違う)。</summary>
+    /// <summary>The spell name tables can be read from SCENARIO.DATA (on Apple II #3 the tables are in another place than on #1).</summary>
     [Theory]
     [InlineData(Apple + "APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")]
     [InlineData(Apple + "APL2_Wizardry II - Knight of Diamonds (User Disk).dsk")]
@@ -31,7 +31,7 @@ public class Scenario23Tests
         Assert.Equal(7, s.PriestSpells[^1].Level);
     }
 
-    /// <summary>#3 の持ち物は「1000 + アイテム番号」(SAVE3 の 6502 は戦士の装備一式)。</summary>
+    /// <summary>#3 possessions are "1000 + item number" (6502 in SAVE3 is a fighter's full equipment).</summary>
     [Fact]
     public void Wiz3_ResolvesItemNumbersPlus1000()
     {
@@ -53,7 +53,7 @@ public class Scenario23Tests
         Assert.All(items, p => Assert.True(s.ResolveItem(p.ItemIndex)!.CanBeUsedBy(c.Class)));
 
         Assert.DoesNotContain(CharacterRules.Check(c, s), w => w.Contains("is not in the item table"));
-        // 1000 を足していない番号はアイテムではなく、警告を出す。読み込みでは 1000 を足す
+        // A number without the added 1000 is not an item and gives a warning. Importing adds 1000
         Assert.Null(s.ResolveItem(28));
         var plain = Character.CreateBlank();
         plain.Name = "TEST";

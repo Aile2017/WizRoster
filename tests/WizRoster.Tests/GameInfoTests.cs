@@ -3,7 +3,7 @@ using WizRoster.Core;
 namespace WizRoster.Tests;
 
 /// <summary>
-/// 手元の実イメージで、機種とシナリオの判別を確かめる(読み込みだけ)。イメージがなければ何もせずに通す。
+/// Checks the platform and scenario identification on the local real images (reading only). Passes without doing anything if there are no images.
 /// </summary>
 public class GameInfoTests
 {
@@ -36,7 +36,7 @@ public class GameInfoTests
     [InlineData(Msx1 + " (Game Disk).dsk", "MSX2", 1)]
     [InlineData(Msx1 + " (User Disk).dsk", "MSX2", 1)]
     [InlineData(Msx2 + " (Game Disk).dsk", "MSX2", 2)]
-    [InlineData(Msx2 + " (User Disk).dsk", "MSX2", 2)] // 2026-11-29 にゲームで作り直した(前は中身が #3 だった)
+    [InlineData(Msx2 + " (User Disk).dsk", "MSX2", 2)] // remade in the game on 2026-11-29 (before, its contents were #3)
     [InlineData(Msx3 + " (Game Disk).dsk", "MSX2", 3)]
     [InlineData(Msx3 + " (User Disk).dsk", "MSX2", 3)]
     public void Identify_RealImages(string path, string platform, int scenario)

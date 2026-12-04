@@ -2,15 +2,15 @@ using WizRoster.Core;
 
 namespace WizRoster.Tests;
 
-/// <summary>種族・職業・状態・属性の名前をディスクから読むこと(読み込みだけ)。</summary>
+/// <summary>The names of races, classes, statuses and alignments are read from the disk (reading only).</summary>
 public class NameTablesTests
 {
     private const string Pc98 = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
     private const string Apple1 = @"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk";
 
     /// <summary>
-    /// アスキー移植版は ASCII.KRN を優先する。KRN にない値(NO RACE)は目次から、
-    /// 目次の属性の欄が壊れている #1 の UNALIGN は既定の名前になる。
+    /// The ASCII ports prefer ASCII.KRN. Values not in the KRN (NO RACE) come from the table of contents,
+    /// and UNALIGN of #1, whose alignment field in the table of contents is broken, gets the built-in name.
     /// </summary>
     [Fact]
     public void Pc98_PrefersKrnThenTocThenDefault()
@@ -28,7 +28,7 @@ public class NameTablesTests
         Assert.Contains("Built-in", n.Source);
     }
 
-    /// <summary>ASCII.KRN のない Apple II 版は、目次の名前だけを使う。</summary>
+    /// <summary>The Apple II version, which has no ASCII.KRN, uses only the names in the table of contents.</summary>
     [Fact]
     public void Apple_UsesTocNames()
     {

@@ -58,7 +58,7 @@ internal sealed class MainForm : Form
 
     private int CurrentSlot => _tabs.SelectedIndex;
 
-    // ---- 画面の組み立て ----
+    // ---- Building the screen ----
 
     private MenuStrip BuildMenu()
     {
@@ -163,7 +163,7 @@ internal sealed class MainForm : Form
         _emptyPanel.Controls.Add(flow);
     }
 
-    // ---- ファイル ----
+    // ---- File ----
 
     private void OpenImageDialog()
     {
@@ -175,8 +175,8 @@ internal sealed class MainForm : Form
     }
 
     /// <summary>
-    /// 迷宮のメッセージの言語。最初はその版のいちばん上(漢字、なければかな)。迷宮タブで選び直せる。
-    /// 同じファイルの別のディスクに切り替えたときは、前の選択を引き継ぐ。
+    /// The language of the maze messages. At first English on the English screen if the disk has it, otherwise the first of the version (kanji, else kana). It can be chosen again on the maze tab.
+    /// When switching to another disk of the same file, the previous choice is kept.
     /// </summary>
     private static void ChooseMessageLanguage(RosterDocument doc, RosterDocument? previous)
     {
@@ -208,7 +208,7 @@ internal sealed class MainForm : Form
 
         ChooseMessageLanguage(doc, _doc);
         _doc = doc;
-        _gameData?.Close(); // 前のディスクの一覧は閉じる
+        _gameData?.Close(); // close the lists of the previous disk
         _editor.SetScenario(doc.Scenario);
         _editor.AllowKanjiNames = doc.Game.Platform == "PC-98";
 
@@ -234,7 +234,7 @@ internal sealed class MainForm : Form
         ShowSelectedSlot();
     }
 
-    /// <summary>1 つのファイルに複数のディスクがあるとき(D88)、切り替えのメニューを作る。</summary>
+    /// <summary>When one file holds several disks (D88), builds the menu to switch between them.</summary>
     private void BuildDiskMenu(RosterDocument doc)
     {
         _diskMenu.DropDownItems.Clear();
@@ -267,7 +267,7 @@ internal sealed class MainForm : Form
                 AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        Validate(); // 編集中の欄の値を確定させる
+        Validate(); // commit the value of the field being edited
         string path = _doc.FilePath;
         if (saveAs)
         {
@@ -283,7 +283,7 @@ internal sealed class MainForm : Form
             path = dlg.FileName;
         }
 
-        // アイテム・モンスターの変更は、同じファイルの別のディスクにも写せる(D88 のデュプリケイトとマスターなど)
+        // Item and monster changes can be copied to the other disks in the same file (such as the D88 duplicate and master)
         bool allDisks = false;
         var others = _doc.Disks.Where(d => d.Index != _doc!.Image.DiskIndex && !d.IsWriteProtected).ToList();
         if (_doc.IsScenarioDirty && others.Count > 0)
@@ -314,7 +314,7 @@ internal sealed class MainForm : Form
         }
     }
 
-    /// <summary>未保存の変更があれば確認する。続けてよければ true。</summary>
+    /// <summary>Asks for confirmation if there are unsaved changes. True if it is fine to go on.</summary>
     private bool ConfirmDiscard()
     {
         if (_doc == null || !_doc.IsAnyDirty)
@@ -336,7 +336,7 @@ internal sealed class MainForm : Form
         return true;
     }
 
-    // ---- スロットの表示 ----
+    // ---- Showing the slots ----
 
     private void ShowSelectedSlot()
     {
@@ -385,7 +385,7 @@ internal sealed class MainForm : Form
             item.Enabled = _doc != null;
     }
 
-    /// <summary>外からキャラクタを書き換えたあとに画面を合わせる。</summary>
+    /// <summary>Updates the screen after a character was changed from outside.</summary>
     private void AfterSlotChange()
     {
         ShowSelectedSlot();
@@ -401,7 +401,7 @@ internal sealed class MainForm : Form
 
     private static string WriteProtectedMark => L.T(" [write-protected]");
 
-    // ---- キャラクタの操作 ----
+    // ---- Character operations ----
 
     private bool RequireCharacter()
     {
@@ -528,8 +528,7 @@ internal sealed class MainForm : Form
         AfterSlotChange();
     }
 
-    /// <summary>アイテム・モンスターの一覧(読み取り専用)。開いたまま編集を続けられる。</summary>
-    /// <summary>アイテム・モンスターを編集したとき: 変更の印を出し、キャラクタの画面のアイテム名などを更新する。</summary>
+    /// <summary>When items or monsters are edited: shows the change mark and updates item names and so on in the character screen.</summary>
     private void OnScenarioRecordsEdited()
     {
         if (_doc == null)

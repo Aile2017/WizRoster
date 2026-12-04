@@ -7,10 +7,10 @@ using WizRoster.Core.Scenario;
 namespace WizRoster.Core.IO;
 
 /// <summary>
-/// キャラクタ 1 人分の書き出しと読み込み。
+/// Exporting and importing one character.
 /// <list type="bullet">
-/// <item>.wchr: 208 バイトの生データ。そのまま復元できる。</item>
-/// <item>.json: 人が読める形式。読み込み時は Raw を土台にして、各項目の値で上書きする。</item>
+/// <item>.wchr: the 208 bytes of raw data. Restored exactly.</item>
+/// <item>.json: a readable form. On import, Raw is the base and each field's value overwrites it.</item>
 /// </list>
 /// </summary>
 public static class CharacterFile
@@ -62,7 +62,7 @@ public static class CharacterFile
         public string? StatusName { get; set; }
         public int Alignment { get; set; }
         public string? AlignmentName { get; set; }
-        /// <summary>力, 知恵, 信仰心, 体力, 素早さ, 運</summary>
+        /// <summary>Strength, IQ, Piety, Vitality, Agility, Luck</summary>
         public int[] Attributes { get; set; } = new int[6];
         public int[] SavingThrows { get; set; } = new int[5];
         public long Gold { get; set; }
@@ -73,14 +73,14 @@ public static class CharacterFile
         public int HpMax { get; set; }
         public int ArmorClass { get; set; }
         public List<ItemDto> Items { get; set; } = [];
-        /// <summary>覚えている呪文のビット番号。</summary>
+        /// <summary>Bit numbers of the known spells.</summary>
         public List<int> Spells { get; set; } = [];
         public List<string>? SpellNames { get; set; }
         public int[] MageSpellPoints { get; set; } = new int[7];
         public int[] PriestSpellPoints { get; set; } = new int[7];
-        /// <summary>意味の分かっていない項目。キーは "+174" のような位置。</summary>
+        /// <summary>Fields whose meaning is not known. The key is the position, such as "+174".</summary>
         public Dictionary<string, int> Extra { get; set; } = [];
-        /// <summary>208 バイトの生データ(16 進)。読み込みの土台にする。</summary>
+        /// <summary>The 208 bytes of raw data (hex). The base for importing.</summary>
         public string? Raw { get; set; }
     }
 
@@ -139,9 +139,9 @@ public static class CharacterFile
     }
 
     /// <summary>
-    /// JSON の値が、画面の入力欄と同じ範囲に入っているか確かめる。範囲外があれば、すべて並べて例外にする。
+    /// Checks that the JSON values are in the same ranges as the input fields on the screen. If any are out of range, throws with all of them listed.
     /// </summary>
-    /// <exception cref="InvalidDataException">範囲外の値があるとき。</exception>
+    /// <exception cref="InvalidDataException">A value is out of range.</exception>
     public static void Validate(CharacterDto dto)
     {
         var errors = new List<string>();
@@ -248,7 +248,7 @@ public static class CharacterFile
         }
         foreach (var (key, value) in dto.Extra)
         {
-            var field = RawFields.Extra.First(f => $"+{f.Offset}" == key); // Validate で確認済み
+            var field = RawFields.Extra.First(f => $"+{f.Offset}" == key); // checked in Validate
             c.SetWord(field.Offset, value);
         }
         return c;

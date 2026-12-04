@@ -1,9 +1,9 @@
 namespace WizRoster.Core.Disk;
 
 /// <summary>
-/// ブロックがファイル内に連続して並んでいるイメージ。
-/// ブロック b の位置は <c>BaseOffset + b * 512</c>。
-/// PC-98 FDI(ヘッダとシリンダ 0 を飛ばす)、PC-DOS の生イメージ、Apple II の ProDOS 順イメージなど。
+/// An image whose blocks follow one another in the file.
+/// Block b is at <c>BaseOffset + b * 512</c>.
+/// PC-98 FDI (skipping the header and cylinder 0), PC-DOS raw images, Apple II ProDOS-order images, etc.
 /// </summary>
 public sealed class LinearImage : IBlockImage
 {

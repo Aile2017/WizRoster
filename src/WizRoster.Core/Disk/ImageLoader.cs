@@ -5,7 +5,7 @@ using WizRoster.Core.Ucsd;
 namespace WizRoster.Core.Disk;
 
 /// <summary>
-/// ファイルの形式を判別し、SCENARIO.DATA を含む UCSD ボリュームとして開ける読み方を探す。
+/// Identifies the file format and looks for a way to read it as a UCSD volume that holds SCENARIO.DATA.
 /// </summary>
 public static class ImageLoader
 {
@@ -21,9 +21,9 @@ public static class ImageLoader
         OpenCandidates(bytes).FirstOrDefault() ?? throw new InvalidDataException(NotFoundMessage);
 
     /// <summary>
-    /// SCENARIO.DATA を含むボリュームとして読める候補を、確からしい順に返す。
-    /// 古いディレクトリの写しが残っているディスク(MSX2 版など)があるので、
-    /// 呼び出し側は中身まで読めた候補を採用すること。
+    /// Returns the ways the file can be read as a volume holding SCENARIO.DATA, most likely first.
+    /// Some disks (such as the MSX2 version) keep a copy of an old directory,
+    /// so the caller should take the first one whose contents can actually be read.
     /// </summary>
     public static IEnumerable<OpenResult> OpenCandidates(byte[] bytes)
     {
@@ -38,7 +38,7 @@ public static class ImageLoader
 
     private static IEnumerable<IBlockImage> Candidates(byte[] bytes)
     {
-        // D88 はセクタごとに見出しが挟まるので、連続したイメージとしては扱わない(書き込むと見出しを壊す)。
+        // D88 has a heading before each sector, so it is not treated as a continuous image (writing would break the headings).
         var d88 = D88Disk.TryParse(bytes);
         if (d88 != null)
         {
@@ -57,7 +57,7 @@ public static class ImageLoader
 
         if (TryFdiHeader(bytes, out int headerSize, out int cylinderBytes))
         {
-            // PC-98 版: ブートセクタがシリンダ 0 を飛ばしてブロックを数える。
+            // PC-98 version: the boot sector counts blocks skipping cylinder 0.
             yield return new LinearImage(bytes, headerSize + cylinderBytes, "PC-98 FDI");
             yield return new LinearImage(bytes, headerSize, "FDI");
         }
@@ -70,12 +70,12 @@ public static class ImageLoader
 
         yield return new LinearImage(bytes, 0, L.T("Raw image"));
 
-        // ブロックが連続していれば、ディレクトリ中のファイル名から先頭位置を逆算できる。
+        // If the blocks are continuous, the start can be worked out from a file name in the directory.
         foreach (long baseOffset in ScanDirectoryBases(bytes))
             yield return new LinearImage(bytes, baseOffset, L.F("Raw image (starts at byte {0})", baseOffset));
     }
 
-    /// <summary>FDI ヘッダ: +8 ヘッダサイズ, +12 データサイズ, +16 セクタ長, +20 セクタ数, +24 面数, +28 シリンダ数。</summary>
+    /// <summary>FDI header: +8 header size, +12 data size, +16 sector length, +20 sectors, +24 sides, +28 cylinders.</summary>
     private static bool TryFdiHeader(byte[] bytes, out int headerSize, out int cylinderBytes)
     {
         headerSize = cylinderBytes = 0;

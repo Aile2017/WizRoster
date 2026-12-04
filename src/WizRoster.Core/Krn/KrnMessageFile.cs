@@ -4,14 +4,14 @@ using WizRoster.Core.Model;
 namespace WizRoster.Core.Krn;
 
 /// <summary>
-/// アスキー移植版(PC-98 / PC-DOS など)のメッセージファイル ASCII.KRN。
-/// ゲームの文字列をメッセージ番号で引けるように持っている。
+/// ASCII.KRN, the message file of the ASCII ports (PC-98, PC-DOS, etc.).
+/// It holds the game's strings so that they can be looked up by message number.
 /// <list type="bullet">
-/// <item>ヘッダ 4 ワード: 索引表の開始ブロック, 索引表のバイト数, 範囲木の開始ブロック, 範囲木のバイト数</item>
-/// <item>索引表: 1 件 1 ワード。値 ×2 がメッセージのバイト位置</item>
-/// <item>範囲木: 1 件 5 ワード(開始番号, 終了番号, 索引の先頭, 左, 右)。番号 m は索引の (先頭 + m − 開始番号) 番目</item>
-/// <item>メッセージ: 1 バイトの文字数に続いて本文。本文は
-///   <c>文字[i] = (暗号[i] − 23·(i+1) − 67·(m mod 51)) mod 256</c> で戻す</item>
+/// <item>Header of 4 words: start block of the index, bytes of the index, start block of the range tree, bytes of the range tree</item>
+/// <item>Index: 1 word per entry. The value × 2 is the byte position of the message</item>
+/// <item>Range tree: 5 words per entry (first number, last number, first index, left, right). Number m is entry (first index + m − first number) of the index</item>
+/// <item>Message: a byte with the length followed by the text. The text is decoded with
+///   <c>text[i] = (cipher[i] − 23·(i+1) − 67·(m mod 51)) mod 256</c></item>
 /// </list>
 /// </summary>
 public sealed class KrnMessageFile
@@ -53,17 +53,17 @@ public sealed class KrnMessageFile
 
     private int DataEnd { get; }
 
-    /// <summary>メッセージ番号の一覧。</summary>
+    /// <summary>The message numbers.</summary>
     public IEnumerable<int> MessageNumbers => _ranges.SelectMany(r => Enumerable.Range(r.Lo, r.Hi - r.Lo + 1)).Where(Has).Order();
 
     public bool Has(int number) => Slot(number) >= 0;
 
-    /// <summary>本文の文字コード。ASCII.KRN は Latin-1、KANJI.KRN・KANA.KRN はシフト JIS。</summary>
+    /// <summary>The character encoding of the text: Latin-1 for ASCII.KRN, Shift JIS for KANJI.KRN and KANA.KRN.</summary>
     public Encoding TextEncoding { get; init; }
 
     /// <summary>
-    /// KANJI.KRN(漢字かなまじり)・KANA.KRN(かな)。ASCII.KRN と同じ形式・同じ暗号で、本文はシフト JIS。
-    /// 迷宮のメッセージ(15000 番台)などの日本語版が入っている(PC-98 版は両方、PC-8801・MSX2 版は KANA.KRN だけ)。
+    /// KANJI.KRN (kanji and kana) and KANA.KRN (kana only). Same format and cipher as ASCII.KRN; the text is Shift JIS.
+    /// They hold Japanese versions of the maze messages (the 15000s) and others (PC-98 has both, PC-8801 and MSX2 only KANA.KRN).
     /// </summary>
     public static KrnMessageFile Japanese(byte[] data)
     {
@@ -71,7 +71,7 @@ public sealed class KrnMessageFile
         return new KrnMessageFile(data) { TextEncoding = Encoding.GetEncoding(932) };
     }
 
-    /// <summary>メッセージを復号して返す(略記はそのまま)。ないときは null。</summary>
+    /// <summary>Decodes a message (abbreviations are left as they are). Null if there is none.</summary>
     public string? Get(int number)
     {
         int slot = Slot(number);
@@ -89,7 +89,7 @@ public sealed class KrnMessageFile
     }
 
     /// <summary>
-    /// アイテム名などで使う小文字の略記を展開する(推測)。
+    /// Expands the lowercase abbreviations used in item names and so on (a guess).
     /// w = " OF ", x = "POTION", y = "SCROLL"。
     /// </summary>
     public static string ExpandAbbreviations(string text)

@@ -10,8 +10,8 @@ public sealed record UcsdFileEntry(string Name, int FirstBlock, int LastBlock, i
 }
 
 /// <summary>
-/// UCSD p-System のディレクトリ(ブロック 2〜5)。
-/// 先頭 26 バイトがボリューム情報、以降 26 バイトずつファイルのエントリ。
+/// The UCSD p-System directory (blocks 2–5).
+/// The first 26 bytes are the volume information, then one file entry every 26 bytes.
 /// </summary>
 public sealed class UcsdDirectory
 {
@@ -31,7 +31,7 @@ public sealed class UcsdDirectory
     public UcsdFileEntry? Find(string name) =>
         Files.FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>ディレクトリとして正しく読めたときだけ結果を返す。</summary>
+    /// <summary>Returns the result only when it reads correctly as a directory.</summary>
     public static UcsdDirectory? TryRead(IBlockImage image)
     {
         if (image.BlockCount < 6)
@@ -40,7 +40,7 @@ public sealed class UcsdDirectory
         return TryParse(dir, image.BlockCount);
     }
 
-    /// <summary>ディレクトリ 2048 バイトを解析する。</summary>
+    /// <summary>Reads the 2048 bytes of the directory.</summary>
     public static UcsdDirectory? TryParse(ReadOnlySpan<byte> dir, int blockCount)
     {
         int firstBlock = BinaryPrimitives.ReadUInt16LittleEndian(dir);

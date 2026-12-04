@@ -6,7 +6,7 @@ using WizRoster.Core.Ucsd;
 
 namespace WizRoster.Core.Scenario;
 
-/// <summary>データの区分(TZSCN)。目次の配列の添字。</summary>
+/// <summary>The data zones (TZSCN). The index of the table-of-contents arrays.</summary>
 public enum Zone
 {
     Zero = 0,
@@ -20,25 +20,25 @@ public enum Zone
 }
 
 /// <summary>
-/// SCENARIO.DATA。先頭ブロックの目次(TSCNTOC)からデータの位置を求める。
+/// SCENARIO.DATA. Data positions come from the table of contents in the first block (TSCNTOC).
 /// <list type="bullet">
-/// <item>+0 シナリオ名 STRING[40]</item>
-/// <item>+42 RECPER2B[8]: 1024 バイトあたりの件数</item>
-/// <item>+58 RECPERDK[8]: 件数</item>
-/// <item>+74 UNUSEDXX[8]: PC-DOS 版では 1 件のバイト数(キャラクタが 208 のときだけ使う)</item>
-/// <item>+90 BLOFF[8]: ファイル先頭からの開始ブロック</item>
+/// <item>+0 scenario name STRING[40]</item>
+/// <item>+42 RECPER2B[8]: records per 1024 bytes</item>
+/// <item>+58 RECPERDK[8]: number of records</item>
+/// <item>+74 UNUSEDXX[8]: on PC-DOS, the bytes per record (used only when the character entry is 208)</item>
+/// <item>+90 BLOFF[8]: start block from the beginning of the file</item>
 /// </list>
-/// アイテム表に名前がない版(PC-DOS)では、アイテム名と呪文名を ASCII.KRN から読む。
+/// In the versions whose item table has no names (PC-DOS), the item and spell names are read from ASCII.KRN.
 /// </summary>
 public sealed class ScenarioFile
 {
     private const int ZoneCount = 8;
     private const int PageSize = 1024;
 
-    // ASCII.KRN のメッセージ番号
+    // Message numbers in ASCII.KRN
     private const int KrnFirstSpell = 5001;
-    private const int KrnItemBase = 14000; // 14000+2n = 未鑑定名, 14000+2n+1 = 名前
-    private const int KrnMonsterBase = 13000; // 13000+4n から 不確定名・その複数形・名前・その複数形
+    private const int KrnItemBase = 14000; // 14000+2n = unidentified name, 14000+2n+1 = name
+    private const int KrnMonsterBase = 13000; // from 13000+4n: unidentified name, its plural, name, its plural
 
     private readonly IBlockImage _image;
     private readonly int _startBlock;
@@ -93,10 +93,10 @@ public sealed class ScenarioFile
         Names = NameTables.Load(toc, messages);
     }
 
-    /// <summary>種族・職業・状態・属性の名前(ディスクにあるもの)。</summary>
+    /// <summary>The names of races, classes, statuses and alignments (from the disk).</summary>
     public NameTables Names { get; }
 
-    /// <summary>職業ごとの、レベルに必要な経験値の表。読めなければ null。</summary>
+    /// <summary>The experience needed for each level, per class. Null if it cannot be read.</summary>
     public ExperienceTable? Experience { get; }
 
     private ExperienceTable? LoadExperience()
@@ -107,13 +107,13 @@ public sealed class ScenarioFile
         return ExperienceTable.TryParse(Read(offset, ExperienceTable.ByteLength));
     }
 
-    /// <summary>アイテム 1 件のバイト数(78、名前のない版は 46)。</summary>
+    /// <summary>The bytes of one item (78; 46 in the versions without names).</summary>
     public int ItemRecordSize { get; }
 
-    /// <summary>アイテム名をどこから読んだか(画面表示用)。</summary>
+    /// <summary>Where the item names were read from (for the screen).</summary>
     public string ItemNameSource { get; private set; } = "SCENARIO.DATA";
 
-    /// <summary>呪文名をどこから読んだか(画面表示用)。</summary>
+    /// <summary>Where the spell names were read from (for the screen).</summary>
     public string SpellNameSource { get; private set; } = "SCENARIO.DATA";
 
     public string Title { get; }
@@ -124,37 +124,37 @@ public sealed class ScenarioFile
 
     public IReadOnlyList<ItemDef> Items => _items.Defs;
 
-    /// <summary>モンスターの表。読めなければ空。</summary>
+    /// <summary>The monster table. Empty if it cannot be read.</summary>
     public IReadOnlyList<MonsterDef> Monsters => _monsters.Defs;
-    /// <summary>迷宮の各階(モンスターの出現に関わるところ)。Level は 1 から。</summary>
+    /// <summary>The maze levels (the parts that concern monster encounters). Level is from 1.</summary>
     public IReadOnlyList<MazeLevel> MazeLevels { get; }
-    /// <summary>宝の表。モンスターの REWARD1・REWARD2 が番号。</summary>
+    /// <summary>The reward tables. The monsters' REWARD1 and REWARD2 are their numbers.</summary>
     public IReadOnlyList<RewardDef> Rewards => _rewards.Defs;
     public IReadOnlyList<SpellDef> MageSpells { get; }
     public IReadOnlyList<SpellDef> PriestSpells { get; }
 
     public IEnumerable<SpellDef> AllSpells => MageSpells.Concat(PriestSpells);
 
-    /// <summary>キャラクタの保存数(Wizardry #1 は 20)。</summary>
+    /// <summary>The number of saved characters (20 in Wizardry #1).</summary>
     public int CharacterCount => RecordCounts[(int)Zone.Character];
 
     public ItemDef? FindItem(int index) => index >= 0 && index < Items.Count ? Items[index] : null;
 
     /// <summary>
-    /// 持ち物の番号に足してある値。#3 は持ち物をすべて「1000 + アイテム番号」で記録する(1000 ちょうどは、なくなった持ち物)。
-    /// #1・#2 は 0。#3 のゲーム本体のプログラムの解析で確かめた(docs/analysis/06-game-program.md)。
+    /// The value added to possession numbers. #3 stores every possession as "1000 + item number" (exactly 1000 is a possession that is gone).
+    /// 0 on #1 and #2. Confirmed by analyzing the #3 game program (docs/analysis/06-game-program.md).
     /// </summary>
     public int ItemNumberBase => GameInfo.IdentifyScenario(this) == 3 ? 1000 : 0;
 
-    /// <summary>アイテム表の番号を、キャラクタの持ち物に書く番号にする。</summary>
+    /// <summary>Turns an item table number into the number written in a character's possessions.</summary>
     public int StoredItemNumber(int index) => ItemNumberBase + index;
 
-    /// <summary>持ち物の番号からアイテムを引く。このシナリオの形でない番号なら null。</summary>
+    /// <summary>Looks up the item of a possession number. Null if the number is not in this scenario's form.</summary>
     public ItemDef? ResolveItem(int number) => FindItem(number - ItemNumberBase);
 
     /// <summary>
-    /// #3 で、持ち物の番号が 1000 を足していない形(0〜アイテム数−1)なら、1000 を足す。
-    /// 書き出したファイルを読み込むときに使う。直した件数を返す。
+    /// On #3, adds 1000 to possession numbers that lack it (0 to number of items − 1).
+    /// Used when importing an exported file. Returns the number of entries fixed.
     /// </summary>
     public int NormalizeItemNumbers(Character c)
     {
@@ -170,7 +170,7 @@ public sealed class ScenarioFile
 
     public SpellDef? FindSpell(int bit) => AllSpells.FirstOrDefault(s => s.Bit == bit);
 
-    /// <summary>区分 zone の index 番目のレコードの位置(SCENARIO.DATA 先頭からのバイト数)。</summary>
+    /// <summary>The position of record index of zone zone (bytes from the start of SCENARIO.DATA).</summary>
     public int RecordOffset(Zone zone, int index, int recordSize)
     {
         int z = (int)zone;
@@ -178,9 +178,9 @@ public sealed class ScenarioFile
         return BlockOffsets[z] * BlockImageExtensions.BlockSize + index / perPage * PageSize + index % perPage * recordSize;
     }
 
-    // ---- アイテム・モンスター・宝の表の編集 ----
+    // ---- Editing the item, monster and reward tables ----
 
-    /// <summary>アイテム index を def に変える(作業コピーだけ。<see cref="WriteRecordEdits"/> でイメージに書く)。</summary>
+    /// <summary>Changes item index to def (only in the working copy; <see cref="WriteRecordEdits"/> writes it to the image).</summary>
     public void SetItem(int index, ItemDef def) => _items.Set(index, def);
 
     public void SetMonster(int index, MonsterDef def) => _monsters.Set(index, def);
@@ -195,7 +195,7 @@ public sealed class ScenarioFile
 
     public bool IsMonsterDirty(int index) => _monsters.IsDirty(index);
 
-    /// <summary>アイテム・モンスター・宝の表に、まだ書いていない変更があるか。</summary>
+    /// <summary>Whether the item, monster or reward tables have changes not written yet.</summary>
     public bool HasRecordEdits => _items.AnyDirty || _monsters.AnyDirty || _rewards.AnyDirty;
 
     public void RevertItem(int index) => _items.Revert(index);
@@ -209,18 +209,18 @@ public sealed class ScenarioFile
         _rewards.RevertAll();
     }
 
-    /// <summary>名前がレコードの中にある版か(ない版の名前は ASCII.KRN にあり、編集できない)。</summary>
+    /// <summary>Whether this version has the names inside the records (in the others the names are in ASCII.KRN and cannot be edited).</summary>
     public bool RecordsHaveNames => ItemRecordSize == ItemDef.RecordSize;
 
     private int MonsterRecordSize => RecordsHaveNames ? MonsterDef.RecordSize : MonsterDef.RecordSizeWithoutNames;
 
-    /// <summary>まだ書いていない変更(別のディスクに写すとき用)。</summary>
+    /// <summary>The changes not written yet (for copying them to another disk).</summary>
     public IReadOnlyList<RecordPatch> RecordPatches() =>
         [.. _items.Patches().Select(p => new RecordPatch(Zone.Item, p.Index, p.Offset, p.Data)),
          .. _monsters.Patches().Select(p => new RecordPatch(Zone.Enemy, p.Index, p.Offset, p.Data)),
          .. _rewards.Patches().Select(p => new RecordPatch(Zone.Reward, p.Index, p.Offset, p.Data))];
 
-    /// <summary>変更を作業コピーに当てる(同じシナリオの別のディスクへ写すとき)。</summary>
+    /// <summary>Applies changes to the working copy (when copying them to another disk of the same scenario).</summary>
     public void ApplyRecordPatches(IEnumerable<RecordPatch> patches)
     {
         foreach (var p in patches)
@@ -234,7 +234,7 @@ public sealed class ScenarioFile
         }
     }
 
-    /// <summary>変えたレコードの変えたバイトだけをイメージに書く。</summary>
+    /// <summary>Writes to the image only the changed bytes of the changed records.</summary>
     public void WriteRecordEdits()
     {
         foreach (var p in RecordPatches())
@@ -265,8 +265,8 @@ public sealed class ScenarioFile
     }
 
     /// <summary>
-    /// アイテム index のボルタック商店の在庫数(BOLTACXX)の位置。名前付きのレコードは +50、名前なしは +18。
-    /// ゲームは買うと 1 減らし、売ると 1 増やして(−1 = 無限のときはそのまま)レコードを書き戻す(SHOPS p15・p19)。
+    /// The position of the Boltac's Trading Post stock count (BOLTACXX) of item index: +50 in records with names, +18 without.
+    /// The game takes 1 on a purchase and adds 1 on a sale (unchanged when −1 = unlimited) and writes the record back (SHOPS p15, p19).
     /// </summary>
     private int BoltacStockOffset(int index)
     {
@@ -284,7 +284,7 @@ public sealed class ScenarioFile
         Write(BoltacStockOffset(index), b);
     }
 
-    /// <summary>SCENARIO.DATA 内の位置からイメージファイル内の位置へ(連続イメージのときだけ意味がある。表示用)。</summary>
+    /// <summary>From a position in SCENARIO.DATA to a position in the image file (meaningful only for continuous images; for the screen).</summary>
     public string DescribeLocation(int offset)
     {
         int block = _startBlock + offset / BlockImageExtensions.BlockSize;
@@ -343,8 +343,8 @@ public sealed class ScenarioFile
     }
 
     /// <summary>
-    /// 区分 zone のレコードを順に読む。目次の値がおかしいときや読めないときは、そこまで(またはなし)。
-    /// 迷宮は parse に階(1 から)、宝の表は番号(0 から)を渡す。
+    /// Reads the records of zone zone in order. If the table of contents looks wrong or reading fails, stops there (or gives none).
+    /// For the maze, parse gets the level (from 1); for the reward tables, the number (from 0).
     /// </summary>
     private List<T> LoadRecords<T>(Zone zone, int size, Func<int, byte[], T> parse)
     {
@@ -370,7 +370,7 @@ public sealed class ScenarioFile
     }
 
     /// <summary>
-    /// モンスターの表(区分 ZENEMY)。名前のない版(アイテムが 46 バイトの版)は 94 バイトで、名前は ASCII.KRN の 13000 + 4n から。
+    /// The monster table (zone ZENEMY). In the versions without names (items of 46 bytes) it is 94 bytes, and the names come from 13000 + 4n in ASCII.KRN.
     /// </summary>
     private List<MonsterDef> LoadMonsters(KrnMessageFile? messages, out List<byte[]> rawRecords)
     {
@@ -404,9 +404,9 @@ public sealed class ScenarioFile
     }
 
     /// <summary>
-    /// 呪文名の表。迷宮データの 2 ブロック前が魔術師、1 ブロック前が僧侶。
-    /// 名前は 0Dh 区切りで、2 つ目以降のレベルの先頭に '*' が付く。
-    /// アイテム表に名前がない版、または表が読めないときは ASCII.KRN の 5001 番以降を使う。
+    /// The spell name tables. The mage table is 2 blocks before the maze data, the priest table 1 block before.
+    /// Names are separated by 0Dh, and the first name of each level from the second on starts with '*'.
+    /// When the item table has no names, or the tables cannot be read, 5001 and on in ASCII.KRN are used.
     /// </summary>
     private (List<SpellDef>, List<SpellDef>) LoadSpells(KrnMessageFile? messages)
     {
@@ -422,7 +422,7 @@ public sealed class ScenarioFile
             return ([], []);
         }
 
-        // 5001 番から続けて並ぶ。'*' がレベルの区切りで、レベル 7 の次の '*' から僧侶。
+        // They follow one another from 5001. '*' separates the levels; the priest spells start at the '*' after level 7.
         var mageList = new List<string>();
         var priestList = new List<string>();
         int levelMarks = 0;
@@ -441,9 +441,9 @@ public sealed class ScenarioFile
     }
 
     /// <summary>
-    /// 魔術師と僧侶の呪文名の表(続いた 2 ブロック)を探す。
-    /// まず迷宮データの直前(#1・#2 の多く)を見て、なければ目次と最初のデータの間を探す
-    /// (Apple II 版の #3 は 1・2 ブロック目にあり、データの並び順が違うので直前の規則が外れる)。
+    /// Finds the mage and priest spell name tables (2 blocks in a row).
+    /// First looks just before the maze data (most of #1 and #2), then between the table of contents and the first data
+    /// (Apple II #3 has them in blocks 1 and 2; its data is in another order, so the "just before" rule does not hold).
     /// </summary>
     private (List<string> Mage, List<string> Priest)? FindSpellTables()
     {
@@ -462,15 +462,15 @@ public sealed class ScenarioFile
         return null;
     }
 
-    /// <summary>呪文名の表らしいか。名前は英大文字だけで、レベル 1〜7 の区切り '*' が 6 つ以上ある。</summary>
+    /// <summary>Whether it looks like a spell name table: only uppercase names, and at least 6 '*' separating levels 1–7.</summary>
     private static bool LooksLikeSpellTable(List<string>? names) =>
         names is { Count: >= 7 } &&
         names.All(n => n.TrimStart('*') is { Length: >= 2 and <= 15 } s && s.All(ch => ch is >= 'A' and <= 'Z')) &&
         names.Skip(1).Count(n => n.StartsWith('*')) >= 6;
 
     /// <summary>
-    /// 呪文名の表を 1 ブロック読む。途中に空の行がある(壊れている)ときは null。
-    /// MSX2 版のユーザーディスクでは、先頭の名前が 0Dh で上書きされていた。
+    /// Reads one block of a spell name table. Null if there is an empty line in it (broken).
+    /// On the MSX2 user disk the first name had been overwritten with 0Dh.
     /// </summary>
     private List<string>? ReadSpellBlock(int block)
     {
@@ -481,13 +481,13 @@ public sealed class ScenarioFile
         string text = Encoding.ASCII.GetString(data, 0, end < 0 ? data.Length : end);
         var parts = text.Split('\r').ToList();
         while (parts.Count > 0 && parts[^1].Length == 0)
-            parts.RemoveAt(parts.Count - 1); // 末尾の区切りは正常
+            parts.RemoveAt(parts.Count - 1); // a separator at the end is normal
         if (parts.Any(p => p.Trim('*').Length == 0))
             return null;
         return parts;
     }
 
-    /// <summary>名前の並びから呪文を作る。'*' で次のレベルへ(先頭の '*' はレベル 1 のまま)。</summary>
+    /// <summary>Makes the spells from the names. '*' moves to the next level (a leading '*' stays at level 1).</summary>
     private static List<SpellDef> BuildSpells(IReadOnlyList<string> names, SpellSchool school, int firstBit)
     {
         var result = new List<SpellDef>();

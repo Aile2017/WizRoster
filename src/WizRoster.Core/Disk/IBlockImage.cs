@@ -1,27 +1,27 @@
 namespace WizRoster.Core.Disk;
 
 /// <summary>
-/// UCSD p-System の 512 バイトブロック単位でディスクイメージを読み書きする。
-/// 機種ごとのイメージ形式(FDI, 生イメージ, Apple II DOS 順など)の違いはここで吸収する。
+/// Reads and writes a disk image in UCSD p-System 512-byte blocks.
+/// The differences between the image formats of the platforms (FDI, raw images, Apple II DOS order, etc.) are handled here.
 /// </summary>
 public interface IBlockImage
 {
-    /// <summary>形式の説明(画面表示用)。</summary>
+    /// <summary>A description of the format (for the screen).</summary>
     string FormatName { get; }
 
-    /// <summary>イメージファイル全体のバイト列。書き込みはこの配列に反映される。</summary>
+    /// <summary>The bytes of the whole image file. Writes go into this array.</summary>
     byte[] FileBytes { get; }
 
-    /// <summary>扱えるブロック数。</summary>
+    /// <summary>The number of blocks that can be used.</summary>
     int BlockCount { get; }
 
-    /// <summary>書き込み禁止のディスク(D88 のマスターディスクなど)。保存しない。</summary>
+    /// <summary>A write-protected disk (such as the D88 master disk). It is not saved.</summary>
     bool IsWriteProtected => false;
 
-    /// <summary>1 つのファイルに複数のディスクが入っている形式(D88)で、何枚目か(0 から)。</summary>
+    /// <summary>In formats with several disks in one file (D88), which disk this is (from 0).</summary>
     int DiskIndex => 0;
 
-    /// <summary>ディスクの表示名(複数のディスクが入っている形式のときだけ)。</summary>
+    /// <summary>The disk's display name (only in formats with several disks).</summary>
     string? DiskLabel => null;
 
     void ReadBlock(int block, Span<byte> destination);
@@ -33,7 +33,7 @@ public static class BlockImageExtensions
 {
     public const int BlockSize = 512;
 
-    /// <summary>ブロック <paramref name="startBlock"/> の先頭から <paramref name="offset"/> バイト目以降を読む。</summary>
+    /// <summary>Reads from byte <paramref name="offset"/> of block <paramref name="startBlock"/> on.</summary>
     public static byte[] ReadBytes(this IBlockImage image, int startBlock, int offset, int length)
     {
         var result = new byte[length];

@@ -4,12 +4,12 @@ using WizRoster.Core.Model;
 namespace WizRoster.Core.Scenario;
 
 /// <summary>
-/// 種族・職業・状態・属性の名前。ディスクにあるものを使う。
+/// The names of races, classes, statuses and alignments. The ones on the disk are used.
 /// <list type="number">
-/// <item>ASCII.KRN(アスキー移植版): 種族 10000+(値−1)、属性 10010+(値−1)、職業 10030+値、状態 10040+値</item>
-/// <item>SCENARIO.DATA の目次: +106 種族×6、+166 職業×8、+246 状態×8、+326 属性×4(各 STRING[9])。
-///   アスキー移植版の #1 は属性の欄が壊れているので、英字として正しい名前だけを使う</item>
-/// <item>どちらにもないときは、日本語の既定の名前(<see cref="GameNames"/>)</item>
+/// <item>ASCII.KRN (ASCII ports): race 10000+(value−1), alignment 10010+(value−1), class 10030+value, status 10040+value</item>
+/// <item>The table of contents of SCENARIO.DATA: +106 races×6, +166 classes×8, +246 statuses×8, +326 alignments×4 (STRING[9] each).
+///   On #1 of the ASCII ports the alignment field is broken, so only names that are valid letters are used</item>
+/// <item>When neither has them, the built-in names (<see cref="GameNames"/>)</item>
 /// </list>
 /// </summary>
 public sealed class NameTables
@@ -28,10 +28,10 @@ public sealed class NameTables
     public IReadOnlyList<string> Statuses { get; }
     public IReadOnlyList<string> Alignments { get; }
 
-    /// <summary>名前をどこから読んだか(画面表示用)。</summary>
+    /// <summary>Where the names were read from (for the screen).</summary>
     public string Source { get; }
 
-    /// <summary>日本語の既定の名前だけの表(ディスクがないとき)。</summary>
+    /// <summary>A table of only the built-in names (when there is no disk).</summary>
     public static NameTables Default { get; } = new(
         GameNames.Races, GameNames.Classes, GameNames.Statuses, GameNames.Alignments, L.T("Built-in"));
 
@@ -77,7 +77,7 @@ public sealed class NameTables
         return new NameTables(races, classes, statuses, aligns, string.Join(" + ", used));
     }
 
-    /// <summary>英大文字の名前として正しければ前後の空白を除いて返す。壊れていれば null。</summary>
+    /// <summary>The name without surrounding spaces if it is a valid uppercase name; null if it is broken.</summary>
     private static string? Clean(string? text)
     {
         if (text == null)

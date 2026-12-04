@@ -6,8 +6,8 @@ using static WizRoster.UiHelpers;
 namespace WizRoster;
 
 /// <summary>
-/// キャラクタ 1 人分の編集画面。20 個のタブで 1 つを使い回す。
-/// 入力はすぐに <see cref="Character"/> の生データへ書き込む。
+/// The editing screen of one character. One instance is shared by the 20 tabs.
+/// Input is written to the raw data of the <see cref="Character"/> at once.
 /// </summary>
 internal sealed class CharacterEditor : UserControl
 {
@@ -15,7 +15,7 @@ internal sealed class CharacterEditor : UserControl
     private Character? _character;
     private bool _loading;
 
-    // 基本
+    // Basics
     private readonly TextBox _name = new() { MaxLength = 15, Width = 160 };
     private readonly TextBox _password = new() { MaxLength = 15, Width = 160 };
     private readonly ComboBox _race = EnumCombo(GameNames.Races);
@@ -40,16 +40,16 @@ internal sealed class CharacterEditor : UserControl
     private readonly NumericUpDown[] _attrs = Enumerable.Range(0, 6).Select(_ => Num(0, ValueRanges.Packed5Max, 60)).ToArray();
     private readonly NumericUpDown[] _saves = Enumerable.Range(0, 5).Select(_ => Num(0, ValueRanges.Packed5Max, 60)).ToArray();
 
-    // 持ち物
+    // Possessions
     private readonly ItemListEditor _items = new() { Dock = DockStyle.Top };
 
-    // 呪文
+    // Spells
     private readonly CheckedListBox _mageSpells = new() { CheckOnClick = true, IntegralHeight = false, Height = 220, Width = 180 };
     private readonly CheckedListBox _priestSpells = new() { CheckOnClick = true, IntegralHeight = false, Height = 220, Width = 180 };
     private readonly NumericUpDown[] _mageSp = Enumerable.Range(0, 7).Select(_ => Num(0, ValueRanges.SpellPointsMax, 40)).ToArray();
     private readonly NumericUpDown[] _priestSp = Enumerable.Range(0, 7).Select(_ => Num(0, ValueRanges.SpellPointsMax, 40)).ToArray();
 
-    // その他
+    // Other
     private readonly DataGridView _rawGrid = new()
     {
         Dock = DockStyle.Fill,
@@ -80,12 +80,12 @@ internal sealed class CharacterEditor : UserControl
         Enabled = false;
     }
 
-    /// <summary>入力で内容が変わったとき。</summary>
+    /// <summary>Raised when input changes the contents.</summary>
     public event EventHandler? CharacterChanged;
 
     public Character? Character => _character;
 
-    /// <summary>マスタデータを切り替える(イメージを開いたとき)。</summary>
+    /// <summary>Switches the master data (when an image is opened).</summary>
     public void SetScenario(ScenarioFile scenario)
     {
         _scenario = scenario;
@@ -113,7 +113,7 @@ internal sealed class CharacterEditor : UserControl
         LoadAll();
     }
 
-    /// <summary>空きスロットを表示している間は、どのキャラクタも編集しない。</summary>
+    /// <summary>While an empty slot is shown, no character is edited.</summary>
     public void Unbind()
     {
         _character = null;
@@ -121,10 +121,10 @@ internal sealed class CharacterEditor : UserControl
         Enabled = false;
     }
 
-    /// <summary>キャラクタの内容を画面に読み直す(外から書き換えたとき)。</summary>
+    /// <summary>Reads the character into the screen again (after it was changed from outside).</summary>
     public void Reload() => LoadAll();
 
-    // ---- 便利な一括操作 ----
+    // ---- Handy bulk operations ----
 
     public void LearnAllSpells(SpellSchool school)
     {
@@ -134,7 +134,7 @@ internal sealed class CharacterEditor : UserControl
         foreach (var s in spells)
             _character.SetKnowsSpell(s.Bit, true);
 
-        // 回数も、ゲームがこの職業・レベルで計算する値にする
+        // The spell points too are set to what the game calculates for this class and level
         var points = SpellPoints.Compute(_character, school, spells);
         for (int lv = 1; lv <= 7; lv++)
         {
@@ -155,7 +155,7 @@ internal sealed class CharacterEditor : UserControl
         AfterBulkChange();
     }
 
-    /// <summary>経験値を、今のレベルに必要な最小の値にする。経験値の表がないときは何もしない。</summary>
+    /// <summary>Sets the experience to the smallest value needed for the current level. Does nothing if there is no experience table.</summary>
     public void SyncExperienceToLevel()
     {
         if (_character == null || _scenario?.Experience is not { } table || !ExperienceTable.IsValidClass(_character.Class))
@@ -194,7 +194,7 @@ internal sealed class CharacterEditor : UserControl
         CharacterChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    // ---- 画面の組み立て ----
+    // ---- Building the screen ----
 
     private void BuildLayout()
     {
@@ -204,7 +204,7 @@ internal sealed class CharacterEditor : UserControl
             ColumnCount = 3,
             RowCount = 1,
             AutoScroll = true,
-            AutoScrollMinSize = new Size(1250, 740), // これより狭いとスクロールする
+            AutoScrollMinSize = new Size(1250, 740), // scrolls when narrower than this
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -302,7 +302,7 @@ internal sealed class CharacterEditor : UserControl
             sp.Controls.Add(Label($"Lv{lv + 1}"), lv + 1, 0);
         sp.Controls.Add(Label(L.T("Mage")), 0, 1);
         sp.Controls.Add(Label(L.T("Priest")), 0, 2);
-        // タブ順は追加した順になるので、魔術師の Lv1〜7 を先に、続けて僧侶の Lv1〜7
+        // The tab order follows the order of adding, so mage Lv1–7 first, then priest Lv1–7
         for (int lv = 0; lv < 7; lv++)
             sp.Controls.Add(_mageSp[lv], lv + 1, 1);
         for (int lv = 0; lv < 7; lv++)
@@ -353,7 +353,7 @@ internal sealed class CharacterEditor : UserControl
         return split;
     }
 
-    // ---- イベント ----
+    // ---- Events ----
 
     private void WireEvents()
     {
@@ -411,15 +411,15 @@ internal sealed class CharacterEditor : UserControl
         _rawGrid.CellValueChanged += OnRawCellValueChanged;
     }
 
-    /// <summary>名前に漢字・かな(シフト JIS)を使えるか。PC-98 版はゲームで漢字の名前を付けられる。</summary>
+    /// <summary>Whether names can use kanji and kana (Shift JIS). The PC-98 game allows kanji names.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public bool AllowKanjiNames { get; set; }
 
-    /// <summary>名前・パスワードは ASCII だけ。それ以外の文字は取り除く。</summary>
+    /// <summary>Names and passwords are ASCII only. Other characters are removed.</summary>
     private static string AsciiOnly(TextBox box) =>
         Filter(box, new(box.Text.Where(ch => ch is >= ' ' and <= '~').ToArray()));
 
-    /// <summary>シフト JIS で書ける文字だけ、15 バイトまで(漢字は 2 バイト)。</summary>
+    /// <summary>Only characters that Shift JIS can write, up to 15 bytes (a kanji is 2 bytes).</summary>
     private static string ShiftJisOnly(TextBox box)
     {
         var sjis = WizBytes.ShiftJis;
@@ -516,7 +516,7 @@ internal sealed class CharacterEditor : UserControl
         return int.TryParse(text, out value);
     }
 
-    // ---- 画面への読み込み ----
+    // ---- Reading into the screen ----
 
     private void LoadAll()
     {
@@ -577,7 +577,7 @@ internal sealed class CharacterEditor : UserControl
             list.Items.Add(s);
     }
 
-    /// <summary>入力欄以外の表示(年齢、生の値、16 進、警告)を更新する。</summary>
+    /// <summary>Updates what is not an input field (age, raw values, hex, warnings).</summary>
     private void UpdateDerived()
     {
         var c = _character;
@@ -586,7 +586,7 @@ internal sealed class CharacterEditor : UserControl
 
         _ageYears.Text = L.F("({0} years {1} weeks)", c.Age / 52, c.Age % 52);
 
-        // 毒(+200)。迷宮に置き去りのときは同じ場所が位置なので編集させない(「その他」の欄で見られる)
+        // Poison (+200). When the character is left in the maze the same place is the position, so it cannot be edited (it can be seen in the "Other" section)
         bool left = c.IsLeftInMaze;
         _poison.Enabled = !left;
         _poisonNote.Text = left ? L.T("(left in the maze; +200 to +204 are the position)") : L.T("(0 = none; HP goes down each step)");

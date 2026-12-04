@@ -3,7 +3,7 @@ using WizRoster.Core.Scenario;
 
 namespace WizRoster;
 
-/// <summary>アイテム 1 件の編集フォーム。「(未確認)」は、資料で意味を確かめていない項目。</summary>
+/// <summary>The editing form of one item. "(unconfirmed)" marks fields whose meaning has not been checked in the sources.</summary>
 internal sealed class ItemEditPanel : RecordEditPanel<ItemDef>
 {
     private readonly ScenarioFile _scenario;
@@ -29,7 +29,7 @@ internal sealed class ItemEditPanel : RecordEditPanel<ItemDef>
         AddNumber(L.T("Price"), 0, WizBytes.WizLongMax, d => d.Price, (d, v) => d with { Price = (long)v }, width: 130);
 
         Group(L.T("Classes that can equip"));
-        // 一般職業(戦士・魔術師・僧侶・盗賊)と上級職業(司教・侍・君主・忍者)を 2 段に並べる
+        // The basic classes (fighter, mage, priest, thief) and the elite classes (bishop, samurai, lord, ninja) on two rows
         AddBits(L.T("Class"), Enumerable.Range(0, Math.Min(8, scenario.Names.Classes.Count)).Select(i => scenario.Names.Classes[i]).ToList(),
             d => d.ClassUse, (d, v) => d with { ClassUse = v }, perRow: 4);
 
@@ -60,7 +60,7 @@ internal sealed class ItemEditPanel : RecordEditPanel<ItemDef>
 
         Page(L.T("Targets"));
         Group(L.T("Targets"));
-        // モンスターの種族は 7 つ(戦士〜神話)と 7 つ(竜〜魔法生物)の 2 段
+        // The monster classes on two rows of 7 (fighter to mythical, and dragon to enchanted)
         AddBits(L.T("Purposed against"), GameNames.MonsterClasses, d => d.PurposedVs, (d, v) => d with { PurposedVs = v }, perRow: 7);
         AddBits(L.T("Protects against"), GameNames.MonsterClasses, d => d.ProtectVs, (d, v) => d with { ProtectVs = v }, perRow: 7);
         AddBits(L.T("Resists"), GameNames.ResistBits, d => d.ResistVs, (d, v) => d with { ResistVs = v }, perRow: 4);
@@ -86,7 +86,7 @@ internal sealed class ItemEditPanel : RecordEditPanel<ItemDef>
     private static string Signed(int v) => v == 0 ? "0" : v.ToString("+0;-0");
 }
 
-/// <summary>モンスター 1 件の編集フォーム。</summary>
+/// <summary>The editing form of one monster.</summary>
 internal sealed class MonsterEditPanel : RecordEditPanel<MonsterDef>
 {
     private readonly ComboBox _reward1;
@@ -177,10 +177,10 @@ internal sealed class MonsterEditPanel : RecordEditPanel<MonsterDef>
             yield return L.F("There is no picture number {0}.", d.Picture);
     }
 
-    /// <summary>宝の表を編集したあと、選ぶ欄の説明を作り直す(あとで Load して選び直すこと)。</summary>
+    /// <summary>After a reward table is edited, rebuilds the descriptions of the choices (Load and choose again afterwards).</summary>
     public void RefreshRewardLabels()
     {
-        // 読み込んでいない状態にしてから差し替える(差し替えで定義を変えないように)
+        // Put it into the not-loaded state before replacing (so replacing does not change the definition)
         Load(null);
         foreach (var combo in new[] { _reward1, _reward2 })
         {

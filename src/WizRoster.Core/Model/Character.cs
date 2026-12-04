@@ -1,11 +1,11 @@
 namespace WizRoster.Core.Model;
 
-/// <summary>持ち物 1 件(8 バイト)。</summary>
+/// <summary>One possession (8 bytes).</summary>
 public readonly record struct Possession(bool Equipped, bool Cursed, bool Identified, int ItemIndex);
 
 /// <summary>
-/// キャラクタ 1 人分のレコード(TCHAR, 208 バイト)。
-/// 値はすべて <see cref="Raw"/> に直接読み書きするので、意味の分からない部分もそのまま残る。
+/// The record of one character (TCHAR, 208 bytes).
+/// Every value is read and written directly in <see cref="Raw"/>, so the parts whose meaning is unknown are kept as they are.
 /// </summary>
 public sealed class Character
 {
@@ -13,7 +13,7 @@ public sealed class Character
     public const int MaxItems = 8;
     public const int SpellBitCount = 51;
 
-    // 項目の位置
+    // Field positions
     public const int OffName = 0;
     public const int OffPassword = 16;
     public const int OffInMaze = 32;
@@ -48,10 +48,10 @@ public sealed class Character
 
     public Character Clone() => new((byte[])Raw.Clone());
 
-    /// <summary>名前が空なら空きスロット。</summary>
+    /// <summary>An empty name means an empty slot.</summary>
     public bool IsEmpty => Raw[OffName] == 0;
 
-    /// <summary>名前(STRING[15])。シフト JIS として読み書きする(英数字は ASCII と同じ。PC-98 版は漢字の名前を付けられる)。</summary>
+    /// <summary>The name (STRING[15]). Read and written as Shift JIS (letters and digits are the same as ASCII; the PC-98 version allows kanji names).</summary>
     public string Name
     {
         get => WizBytes.PascalStringShiftJis(Raw, OffName, 15);
@@ -72,18 +72,18 @@ public sealed class Character
 
     public int Race { get => Word(OffRace); set => SetWord(OffRace, value); }
     public int Class { get => Word(OffClass); set => SetWord(OffClass, value); }
-    /// <summary>年齢(週)。</summary>
+    /// <summary>Age (in weeks).</summary>
     public int Age { get => Word(OffAge); set => SetWord(OffAge, value); }
     public int Status { get => Word(OffStatus); set => SetWord(OffStatus, value); }
     public int Alignment { get => Word(OffAlign); set => SetWord(OffAlign, value); }
 
-    /// <summary>能力値(0:力 1:知恵 2:信仰心 3:体力 4:素早さ 5:運)。0〜31。</summary>
+    /// <summary>Attributes (0: strength 1: IQ 2: piety 3: vitality 4: agility 5: luck). 0–31.</summary>
     public int GetAttribute(int index) => WizBytes.Packed5(Raw, OffAttrib, CheckIndex(index, 6));
     public void SetAttribute(int index, int value) => WizBytes.SetPacked5(Raw, OffAttrib, CheckIndex(index, 6), value);
 
     /// <summary>
-    /// セービングスロー(LUCKSKIL)5 つ。0〜31。用途は <see cref="GameNames.SavingThrows"/>
-    /// (0: 毒・麻痺・即死、1: 石化、2: 未使用、3: ブレス・ガス、4: 呪文・罠)。
+    /// The 5 saving throws (LUCKSKIL). 0–31. What each is for: <see cref="GameNames.SavingThrows"/>
+    /// (0: poison, paralysis and instant death, 1: stoning, 2: unused, 3: breath and gas, 4: spells and traps).
     /// </summary>
     public int GetSavingThrow(int index) => WizBytes.Packed5(Raw, OffSaves, CheckIndex(index, 5));
     public void SetSavingThrow(int index, int value) => WizBytes.SetPacked5(Raw, OffSaves, CheckIndex(index, 5), value);
@@ -108,7 +108,7 @@ public sealed class Character
         SetWord(o + 6, item.ItemIndex);
     }
 
-    /// <summary>持ち物を前に詰めて書き込み、残りの欄は 0 にする。</summary>
+    /// <summary>Writes the possessions packed to the front and sets the remaining entries to 0.</summary>
     public void SetItems(IReadOnlyList<Possession> items)
     {
         if (items.Count > MaxItems)
@@ -126,16 +126,16 @@ public sealed class Character
     public IReadOnlyList<Possession> GetItems() =>
         Enumerable.Range(0, Math.Clamp(ItemCount, 0, MaxItems)).Select(GetItem).ToList();
 
-    /// <summary>最高到達レベル(MAXLEVAC)。</summary>
+    /// <summary>The highest level reached (MAXLEVAC).</summary>
     public int MaxLevel { get => Word(OffMaxLevel); set => SetWord(OffMaxLevel, value); }
     public int Level { get => Word(OffLevel); set => SetWord(OffLevel, value); }
     public int Hp { get => Word(OffHp); set => SetWord(OffHp, value); }
     public int HpMax { get => Word(OffHpMax); set => SetWord(OffHpMax, value); }
 
     /// <summary>
-    /// +200〜+206(LOSTXYL)。場面で意味が変わる共用の領域(ゲームのプログラムで確認)。
-    /// パーティーにいるとき: +200 = 毒の量。迷宮に置き去りのとき: +200, +202, +204 = 位置 X, Y, 階(−1 は行方不明)。
-    /// +206 は称号のビット。
+    /// +200–+206 (LOSTXYL). A shared area whose meaning depends on the situation (confirmed in the game program).
+    /// In the party: +200 = the amount of poison. Left in the maze: +200, +202, +204 = position X, Y and level (−1 is lost).
+    /// +206 holds the title bits.
     /// </summary>
     public const int OffLostXyl = 200;
     public const int OffPoison = OffLostXyl;
@@ -145,18 +145,18 @@ public sealed class Character
     public const int OffAwards = OffLostXyl + 6;
 
     /// <summary>
-    /// 毒の量(0 = なし)。迷宮を 1 歩進むごとに HP がこの値だけ減り、ステータスに「POISON」と出る。
-    /// 迷宮に置き去りのときは位置 X と同じ場所なので、<see cref="IsLeftInMaze"/> を確かめてから使う。
+    /// The amount of poison (0 = none). Each step in the maze takes this much HP, and the status shows "POISON".
+    /// It is the same place as position X when the character is left in the maze, so check <see cref="IsLeftInMaze"/> first.
     /// </summary>
     public int Poison { get => SignedWord(OffPoison); set => SetWord(OffPoison, value); }
 
     /// <summary>
-    /// 迷宮に置き去り(キャンプからの中断や全滅)。+204 の階が 0 でないとき。
-    /// このとき +200〜+204 は毒ではなく位置で、城では「OUT」と表示される。
+    /// Left in the maze (quit from camp, or the party was wiped out). True when the level at +204 is not 0.
+    /// Then +200–+204 are the position, not poison, and the castle shows "OUT".
     /// </summary>
     public bool IsLeftInMaze => SignedWord(OffLeftMazeLevel) != 0;
 
-    /// <summary>状態を正常にし、HP が 0 以下なら最大まで戻し、毒を消す(置き去りのときは位置を壊さないよう毒は触らない)。</summary>
+    /// <summary>Makes the status OK, restores HP to the maximum if it is 0 or less, and removes poison (poison is left alone when the character is in the maze, so the position is not broken).</summary>
     public void Cure()
     {
         Status = 0;
@@ -166,21 +166,21 @@ public sealed class Character
             Poison = 0;
     }
 
-    /// <summary>アーマークラス(符号付き)。</summary>
+    /// <summary>Armor class (signed).</summary>
     public int ArmorClass { get => WizBytes.S16(Raw, OffArmorClass); set => SetWord(OffArmorClass, value); }
 
-    /// <summary>覚えている呪文のビット(SpellDef.Bit)。</summary>
+    /// <summary>Bits of the known spells (SpellDef.Bit).</summary>
     public bool KnowsSpell(int bit) => WizBytes.Bit(Raw, OffSpells, CheckIndex(bit, SpellBitCount));
     public void SetKnowsSpell(int bit, bool value) => WizBytes.SetBit(Raw, OffSpells, CheckIndex(bit, SpellBitCount), value);
 
-    /// <summary>魔術師呪文のレベル別回数(level は 1〜7)。</summary>
+    /// <summary>Mage spell points per level (level is 1–7).</summary>
     public int GetMageSpellPoints(int level) => Word(OffMageSp + (CheckIndex(level - 1, 7) * 2));
     public void SetMageSpellPoints(int level, int value) => SetWord(OffMageSp + CheckIndex(level - 1, 7) * 2, value);
 
     public int GetPriestSpellPoints(int level) => Word(OffPriestSp + (CheckIndex(level - 1, 7) * 2));
     public void SetPriestSpellPoints(int level, int value) => SetWord(OffPriestSp + CheckIndex(level - 1, 7) * 2, value);
 
-    /// <summary>任意の位置の 16 ビット値(符号なし)。</summary>
+    /// <summary>The 16-bit value at any position (unsigned).</summary>
     public int Word(int offset) => WizBytes.U16(Raw, offset);
 
     public int SignedWord(int offset) => WizBytes.S16(Raw, offset);
@@ -192,7 +192,7 @@ public sealed class Character
         WizBytes.SetU16(Raw, offset, value);
     }
 
-    /// <summary>BOOLEAN を書く。すでに真なら元の値(1 や 0xFFFF)を残す。</summary>
+    /// <summary>Writes a BOOLEAN. If it is already true, the original value (1 or 0xFFFF) is kept.</summary>
     private void SetBool(int offset, bool value)
     {
         if (value && Word(offset) != 0)
@@ -203,10 +203,10 @@ public sealed class Character
     private static int CheckIndex(int index, int count) =>
         index >= 0 && index < count ? index : throw new ArgumentOutOfRangeException(nameof(index));
 
-    /// <summary>空きスロットのテンプレートが見つからないときに使う、空のレコード。</summary>
+    /// <summary>An empty record, used when no empty-slot template is found.</summary>
     public static Character CreateBlank() => new(new byte[RecordSize]);
 
-    /// <summary>新規キャラクタの初期値(レベル 1 の人間の戦士)。</summary>
+    /// <summary>The initial values of a new character (a level 1 human fighter).</summary>
     public static Character CreateNew(string name)
     {
         var c = CreateBlank();
@@ -221,8 +221,8 @@ public sealed class Character
         c.MaxLevel = 1;
         c.Hp = c.HpMax = 10;
         c.ArmorClass = 10;
-        c.SetWord(182, 1); // 攻撃回数
-        c.SetWord(184, 2); // 素手のダメージ 2d2
+        c.SetWord(182, 1); // number of attacks
+        c.SetWord(184, 2); // bare-hand damage 2d2
         c.SetWord(186, 2);
         return c;
     }

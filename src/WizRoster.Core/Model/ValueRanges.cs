@@ -1,8 +1,8 @@
 namespace WizRoster.Core.Model;
 
 /// <summary>
-/// 入力できる値の範囲。画面の入力欄、JSON の読み込み、範囲外の警告で同じ値を使う。
-/// p-System の Pascal の INTEGER は符号付き 16 ビットなので、32,768 以上はゲームからは負の数に見える。
+/// The ranges of values that can be entered. The input fields, JSON import and the out-of-range warnings use the same values.
+/// A p-System Pascal INTEGER is signed 16 bits, so 32,768 and above look negative to the game.
 /// </summary>
 public static class ValueRanges
 {
@@ -12,7 +12,7 @@ public static class ValueRanges
     public const int SpellPointsMax = 9;
     public const int NameMaxLength = 15;
 
-    /// <summary>0〜32,767 の項目(位置と名前)。範囲外の警告に使う。</summary>
+    /// <summary>The fields with 0–32,767 (position and name). Used for the out-of-range warnings.</summary>
     public static IReadOnlyList<(int Offset, string Name)> NonNegativeIntegers =>
     [
         (Character.OffAge, L.T("Age")),
@@ -22,18 +22,18 @@ public static class ValueRanges
         (Character.OffHpMax, L.T("Max HP")),
     ];
 
-    /// <summary>TWIZLONG の項目(位置と名前)。各ワードが 0〜9,999 でないと形式として正しくない。</summary>
+    /// <summary>The TWIZLONG fields (position and name). The format is wrong unless each word is 0–9,999.</summary>
     public static IReadOnlyList<(int Offset, string Name)> WizLongs =>
     [
         (Character.OffGold, L.T("Gold")),
         (Character.OffExp, L.T("Experience")),
     ];
 
-    /// <summary>TWIZLONG の 3 ワードが正しい形式か。</summary>
+    /// <summary>Whether the 3 words of a TWIZLONG are in the right format.</summary>
     public static bool IsValidWizLong(ReadOnlySpan<byte> b, int offset) =>
         WizBytes.U16(b, offset) <= 9999 && WizBytes.U16(b, offset + 2) <= 9999 && WizBytes.U16(b, offset + 4) <= 9999;
 
-    /// <summary>名前・パスワードに使える文字(画面と同じく、空白から ~ までの ASCII)。</summary>
+    /// <summary>Characters allowed in names and passwords (as on the screen, ASCII from space to ~).</summary>
     public static bool IsValidNameText(string text) =>
         text.Length <= NameMaxLength && text.All(ch => ch is >= ' ' and <= '~');
 }

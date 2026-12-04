@@ -1,11 +1,11 @@
-"""Apple II 版の機械語の手続き(6502)の命令を一覧にする簡易ツール。
+"""A simple tool that lists the instructions of the Apple II machine-code procedures (6502).
 
-    python -I tools/pcode/d6502.py <イメージ> <セグメント名> <開始バイト> <終了バイト>
+    python -I tools/pcode/d6502.py <image> <segment name> <start byte> <end byte>
 
-バイト位置はセグメントの先頭から(wizpcode.py disasm の行頭の数字と同じ)。
-例: #3 の文字描画(戦闘のモンスターの絵もこれで描く)
+Byte positions are from the start of the segment (the same as the numbers at the start of the lines of wizpcode.py disasm).
+Example: the character drawing of #3 (the monster pictures in fights are drawn with it too)
     python -I tools/pcode/d6502.py "APL2_Wizardry III - Legacy of Llylgamyn (User Disk).dsk" WIZARDRY 3396 3660
-分岐先も同じバイト位置で出す。データ部分も命令として読むので、??? や BRK の並びは区切りの目安にする。
+Branch targets are shown as the same byte positions. Data is read as instructions too, so runs of ??? and BRK hint at the boundaries.
 """
 import sys
 from pathlib import Path

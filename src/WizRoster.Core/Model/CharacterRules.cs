@@ -3,24 +3,24 @@ using WizRoster.Core.Scenario;
 namespace WizRoster.Core.Model;
 
 /// <summary>
-/// ゲームのルールに合わない組み合わせを調べる。入力は止めず、警告として表示するだけ。
+/// Finds combinations that break the game's rules. Input is not blocked; they are only shown as warnings.
 /// </summary>
 public static class CharacterRules
 {
-    // 職業ごとの能力値の条件(力, 知恵, 信仰心, 体力, 素早さ, 運)と、なれる属性(善, 中立, 悪)。
+    // Each class's attribute requirements (strength, IQ, piety, vitality, agility, luck) and allowed alignments (good, neutral, evil).
     private static readonly (int[] Min, bool[] Align)[] ClassRequirements =
     [
-        ([11, 0, 0, 0, 0, 0], [true, true, true]),         // 戦士
-        ([0, 11, 0, 0, 0, 0], [true, true, true]),         // 魔術師
-        ([0, 0, 11, 0, 0, 0], [true, false, true]),        // 僧侶
-        ([0, 0, 0, 0, 11, 0], [false, true, true]),        // 盗賊
-        ([0, 12, 12, 0, 0, 0], [true, false, true]),       // 司教
-        ([15, 11, 10, 14, 10, 0], [true, true, false]),    // 侍
-        ([15, 12, 12, 15, 14, 15], [true, false, false]),  // 君主
-        ([17, 17, 17, 17, 17, 17], [false, false, true]),  // 忍者
+        ([11, 0, 0, 0, 0, 0], [true, true, true]),         // fighter
+        ([0, 11, 0, 0, 0, 0], [true, true, true]),         // mage
+        ([0, 0, 11, 0, 0, 0], [true, false, true]),        // priest
+        ([0, 0, 0, 0, 11, 0], [false, true, true]),        // thief
+        ([0, 12, 12, 0, 0, 0], [true, false, true]),       // bishop
+        ([15, 11, 10, 14, 10, 0], [true, true, false]),    // samurai
+        ([15, 12, 12, 15, 14, 15], [true, false, false]),  // lord
+        ([17, 17, 17, 17, 17, 17], [false, false, true]),  // ninja
     ];
 
-    // 装備部位ごとに 1 つまで(武器, 鎧, 盾, 兜, 小手)
+    // At most one per equipment slot (weapon, armor, shield, helmet, gauntlets)
     private const int EquipSlotTypes = 5;
 
     public static IReadOnlyList<string> Check(Character c, ScenarioFile scenario)
@@ -38,7 +38,7 @@ public static class CharacterRules
         if (c.Alignment is < 1 or > 3)
             w.Add(L.F("The alignment value {0} is outside the game's range.", c.Alignment));
 
-        // データとして範囲外の値(画面では範囲の端に丸めて表示しているので、ここで知らせる)
+        // Values out of range as data (the screen clamps them to the end of the range, so they are reported here)
         foreach (var (offset, name) in ValueRanges.NonNegativeIntegers)
         {
             int raw = c.Word(offset);
@@ -78,7 +78,7 @@ public static class CharacterRules
         if (c.Status >= 5 && c.Hp > 0)
             w.Add(L.T("The status is dead or worse, but HP is left."));
 
-        // 経験値がレベルより多いのは、宿屋でまだレベルが上がっていないだけなので警告しない
+        // More experience than the level only means the level has not gone up at the inn yet, so no warning
         if (scenario.Experience is { } table && ExperienceTable.IsValidClass(c.Class) && c.Level > 1)
         {
             int byExp = table.LevelFor(c.Class, c.Experience);

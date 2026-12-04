@@ -3,7 +3,7 @@ using WizRoster.Core.Model;
 
 namespace WizRoster.Tests;
 
-/// <summary>アイテム・モンスターの編集と保存。手元の実イメージのコピーで確かめる(なければ何もせずに通す)。</summary>
+/// <summary>Editing and saving items and monsters. Checked on copies of the local real images (passes without doing anything if there are none).</summary>
 public class RecordEditTests
 {
     private const string Pc98 = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
@@ -15,7 +15,7 @@ public class RecordEditTests
             return null;
         string temp = Path.Combine(Path.GetTempPath(), $"wizroster_{Guid.NewGuid():N}{Path.GetExtension(path)}");
         File.Copy(path, temp);
-        File.SetAttributes(temp, FileAttributes.Normal); // 元が読み取り専用でも消せるように
+        File.SetAttributes(temp, FileAttributes.Normal); // so it can be deleted even if the original is read-only
         return temp;
     }
 
@@ -50,7 +50,7 @@ public class RecordEditTests
             Assert.Equal((12345L, 12, true), (again.Price, again.DamageSides, again.Cursed));
             Assert.Equal(item.ArmorMod, again.ArmorMod);
             Assert.Equal(item.SpellPower, again.SpellPower);
-            // 価格(最大 6 バイト)・面数 2 バイト・呪い 2 バイトのうち、値が変わったバイトだけ
+            // Of the price (up to 6 bytes), sides (2 bytes) and cursed (2 bytes), only the bytes whose value changed
             Assert.InRange(DifferentBytes(Pc98, temp), 1, 8);
         }
         finally
@@ -71,7 +71,7 @@ public class RecordEditTests
             var reward = doc.Scenario.Rewards.First(r => r.Entries.Any(e => e.IsItem));
             int row = reward.Entries.ToList().FindIndex(e => e.IsItem);
 
-            // 同じ内容で置き換えても変更にならない
+            // Replacing with the same contents is not a change
             doc.Scenario.SetReward(reward.Index, reward with { Entries = reward.Entries.ToArray() });
             Assert.False(doc.IsAnyDirty);
 
@@ -133,7 +133,7 @@ public class RecordEditTests
         {
             var doc = RosterDocument.Open(temp);
             var maelific = doc.Scenario.Monsters.First(m => m.Name == "MAELIFIC");
-            Assert.NotEqual(new Dice(1, 4, 0), maelific.Attacks[1]); // 元の値は手元のイメージによって違う
+            Assert.NotEqual(new Dice(1, 4, 0), maelific.Attacks[1]); // the original value differs between local images
 
             var dice = maelific.AttackDice.ToArray();
             dice[1] = new Dice(1, 4, 0);
@@ -146,7 +146,7 @@ public class RecordEditTests
             Assert.Equal(maelific.HitPoints, again.HitPoints);
             Assert.Equal(maelific.Name, again.Name);
 
-            // 攻撃を 3 回にすると、使うのは先頭の 3 つ(残りのダイスは元の値のまま)
+            // With 3 attacks, the first 3 dice are used (the other dice keep their original values)
             doc = RosterDocument.Open(temp);
             doc.Scenario.SetMonster(maelific.Index, again with { AttackCount = 3 });
             Assert.Equal(3, doc.Scenario.Monsters[maelific.Index].Attacks.Count);
@@ -173,7 +173,7 @@ public class RecordEditTests
 
             doc.Scenario.RevertItem(1);
             Assert.Equal(item.Price, doc.Scenario.Items[1].Price);
-            Assert.True(doc.IsScenarioDirty); // モンスターの変更が残っている
+            Assert.True(doc.IsScenarioDirty); // the monster change is still there
             doc.Scenario.RevertAllRecords();
             Assert.False(doc.IsAnyDirty);
         }
@@ -194,7 +194,7 @@ public class RecordEditTests
             var doc = RosterDocument.Open(temp);
             Assert.False(doc.Scenario.RecordsHaveNames);
             var item = doc.Scenario.Items[86];
-            // 名前を変えても、名前のない版ではレコードに書かれない(変更なし)
+            // Changing the name is not written to the record in the versions without names (no change)
             doc.Scenario.SetItem(86, item with { Name = "OTHER" });
             Assert.False(doc.Scenario.IsItemDirty(86));
             doc.Scenario.SetItem(86, item with { Price = item.Price + 1 });

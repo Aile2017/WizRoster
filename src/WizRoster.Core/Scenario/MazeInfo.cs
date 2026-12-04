@@ -2,7 +2,7 @@ using WizRoster.Core.Model;
 
 namespace WizRoster.Core.Scenario;
 
-/// <summary>迷宮のマスの説明(docs/analysis/10-maze.md)。</summary>
+/// <summary>Descriptions of maze squares (docs/analysis/10-maze.md).</summary>
 public static class MazeInfo
 {
     // The letter drawn on the map for each kind of square: English, Japanese.
@@ -22,11 +22,11 @@ public static class MazeInfo
         [12] = ("B", "戦"), // l10n-ok
     };
 
-    /// <summary>地図に書く 1 文字。</summary>
+    /// <summary>The one letter written on the map.</summary>
     public static string Symbol(MazeLevel level, int k) =>
         Symbols.TryGetValue(level.SquareType(k), out var s) ? (L.IsJapanese ? s.Ja : s.En) : "";
 
-    /// <summary>特殊 k の説明(1 行)。</summary>
+    /// <summary>A description of special k (one line).</summary>
     public static string SpecialText(ScenarioFile s, MazeLevel level, int k)
     {
         int a0 = level.Aux0(k), a1 = level.Aux1(k), a2 = level.Aux2(k);
@@ -66,11 +66,11 @@ public static class MazeInfo
         }
     }
 
-    /// <summary>特殊 k がメッセージ(SCNMSG)なら、その本文の行。</summary>
+    /// <summary>The lines of the text if special k is a message (SCNMSG).</summary>
     public static IReadOnlyList<string> MessageLines(MazeLevel level, int k, MazeMessages? messages, string language = MazeMessages.English) =>
         messages != null && k != 0 && level.SquareType(k) == 11 ? messages.Get(level.Aux1(k), language) : [];
 
-    /// <summary>マス (x, y) の説明。メッセージは 1 行目だけ。</summary>
+    /// <summary>A description of square (x, y). Only the first line of a message.</summary>
     public static string SquareText(ScenarioFile s, MazeLevel level, int x, int y, MazeMessages? messages = null,
         string language = MazeMessages.English)
     {
@@ -86,7 +86,7 @@ public static class MazeInfo
         return string.Join("  ", parts);
     }
 
-    /// <summary>この階の特殊なマスの一覧(特殊の番号ごとに、置かれているマス)。</summary>
+    /// <summary>The special squares of this level (for each special number, the squares it is placed on).</summary>
     public static string LevelText(ScenarioFile s, MazeLevel level, MazeMessages? messages = null,
         string language = MazeMessages.English)
     {
@@ -116,8 +116,8 @@ public static class MazeInfo
         m >= 0 && m < s.Monsters.Count ? $"{m:D3} {s.Monsters[m].Name}" : L.F("Monster {0}", m);
 
     /// <summary>
-    /// メッセージのマスの種類(AUX2)ごとの動き(SPECIALS p17 の case 文。docs/analysis/10-maze.md 2.1)。
-    /// 種類 1・4・8 は AUX0 が残りの回数を兼ねる(0 なら出ない)。
+    /// What each message square type (AUX2) does (the case statement in SPECIALS p17; docs/analysis/10-maze.md 2.1).
+    /// For types 1, 4 and 8, AUX0 is also the number of times left (nothing happens at 0).
     /// </summary>
     private static string MessageAction(ScenarioFile s, int type, int a0)
     {

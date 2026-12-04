@@ -5,7 +5,7 @@ using WizRoster.Core.Scenario;
 namespace WizRoster.Tests;
 
 /// <summary>
-/// 迷宮の出現データと宝の表(docs/analysis/09-encounters-and-rewards.md)。手元の実イメージで確かめる(なければ何もせずに通す)。
+/// The maze encounter data and the reward tables (docs/analysis/09-encounters-and-rewards.md). Checked on the local real images (passes without doing anything if there are none).
 /// </summary>
 public class EncounterTests
 {
@@ -24,7 +24,7 @@ public class EncounterTests
         var s = RosterDocument.Open(path).Scenario;
         Assert.Equal(levels, s.MazeLevels.Count);
         Assert.Equal(rewards, s.Rewards.Count);
-        // 各階で、範囲の 3 組の確率の合計は 1(出ない番号を選ぶ範囲はない)
+        // On each level the chances of the 3 ranges add up to 1 (no range picks a number that does not appear)
         foreach (var level in s.MazeLevels)
             Assert.Equal(1.0, Enumerable.Range(0, 300).Sum(level.WanderingChance), 6);
     }
@@ -37,15 +37,15 @@ public class EncounterTests
             return;
         var s = RosterDocument.Open(path).Scenario;
 
-        // BUBBLY SLIME は 1 階だけ。1 階の 1 組目(0〜3 番)が 3/4 × 1/4、2 組目(1〜5 番)には入らない
+        // BUBBLY SLIME is only on level 1. 3/4 × 1/4 in the first range of level 1 (numbers 0–3); not in the second range (1–5)
         Assert.Equal("L1", EncounterInfo.LevelsText(s, 0));
         Assert.Equal(0.1875, s.MazeLevels[0].WanderingChance(0), 6);
 
-        // WERDNA は 10 階の決まったマス、MURPHY'S GHOST は 1 階のマスを調べると出る
+        // WERDNA appears on a fixed square of level 10, MURPHY'S GHOST when searching a square of level 1
         Assert.Contains(EncounterInfo.Fixed(s, 96), x => x.Level == 10 && !x.Encounter.Search);
         Assert.Contains(EncounterInfo.Fixed(s, 77), x => x.Level == 1 && x.Encounter.Search);
 
-        // 宝の表 10(BUBBLY SLIME の玄室): 宝箱、ゴールド 20〜100、10% でアイテム 1〜15 番
+        // Reward table 10 (BUBBLY SLIME in a room): a chest, 20–100 gold, items 1–15 at 10%
         var r = s.Rewards[s.Monsters[0].Reward2];
         Assert.True(r.HasChest);
         Assert.Equal((20L, 100L), r.Entries[0].GoldRange());
@@ -53,7 +53,7 @@ public class EncounterTests
         Assert.Equal(Enumerable.Range(1, 15), items.Select(x => x.Item));
         Assert.Equal(1.0, items.Sum(x => x.Chance), 6);
 
-        // 宝の表 20 は WERDNA'S AMULET だけ
+        // Reward table 20 is only WERDNA'S AMULET
         Assert.Equal([(94, 1.0)], s.Rewards[20].Entries[0].ItemChances(s.Items.Count));
     }
 
@@ -68,7 +68,7 @@ public class EncounterTests
     }
 }
 
-/// <summary>迷宮の地図(docs/analysis/10-maze.md)。</summary>
+/// <summary>The maze maps (docs/analysis/10-maze.md).</summary>
 public class MazeTests
 {
     private const string Pc98 = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
@@ -84,7 +84,7 @@ public class MazeTests
         Assert.Equal(MazeLevel.SquareStairs, l1.SquareType(l1.SpecialAt(0, 10)));
         Assert.Equal(2, l1.Aux0(l1.SpecialAt(0, 10)));
         Assert.Equal("Elevator: levels 1–4", MazeInfo.SpecialText(s, l1, l1.SpecialAt(10, 8)));
-        // (0, 0) の西と南は壁(迷宮は端がつながっているので、外周がすべて壁とは限らない)
+        // West and south of (0, 0) are walls (the maze wraps around at the edges, so the outer edge is not always all walls)
         Assert.Equal(Wall.Wall, l1.WallAt(0, 0, Direction.West));
         Assert.Equal(Wall.Wall, l1.WallAt(0, 0, Direction.South));
     }
@@ -94,7 +94,7 @@ public class MazeTests
     {
         if (!File.Exists(Pc98))
             return;
-        // あるマスの東の壁と、東隣のマスの西の壁はほとんど同じ(違うのは一方通行など)
+        // The east wall of a square and the west wall of the square east of it are almost always the same (one-way walls and so on differ)
         foreach (var level in RosterDocument.Open(Pc98).Scenario.MazeLevels)
         {
             int same = 0;
@@ -108,12 +108,12 @@ public class MazeTests
                         same++;
                 }
             }
-            Assert.True(same >= 760, $"{level.Level}階: {same}/800");
+            Assert.True(same >= 760, $"level {level.Level}: {same}/800");
         }
     }
 }
 
-/// <summary>迷宮のメッセージ(docs/analysis/10-maze.md 2.2)。</summary>
+/// <summary>The maze messages (docs/analysis/10-maze.md 2.2).</summary>
 public class MazeMessageTests
 {
     [Theory]
@@ -129,7 +129,7 @@ public class MazeMessageTests
         Assert.Equal("A LARGE SIGN ON THE WALL READS:", doc.MazeMessages.Get(0)[0]);
         Assert.StartsWith("A STRANGE GLOW", doc.MazeMessages.Get(3)[0]);
         Assert.DoesNotContain(doc.MazeMessages.Get(3), l => l.StartsWith('^'));
-        // 4 階の (10, 1) は BLUE RIBBON がないと通れない
+        // (10, 1) on level 4 cannot be passed without the BLUE RIBBON
         var l4 = doc.Scenario.MazeLevels[3];
         Assert.EndsWith(", cannot pass without 100 BLUE RIBBON", MazeInfo.SpecialText(doc.Scenario, l4, l4.SpecialAt(10, 1)));
     }
@@ -174,11 +174,11 @@ public class ItemSourceTests
         if (!File.Exists(path))
             return;
         var s = RosterDocument.Open(path).Scenario;
-        // LONG SWORD は宝の表 10 の 10% の行(乱数 mod 100 ≤ 10 なので 11%)から 15 種類の 1 つ
+        // LONG SWORD is one of 15 kinds from the 10% row of reward table 10 (random mod 100 ≤ 10, so 11%)
         Assert.Equal(0.11 / 15, EncounterInfo.ItemChance(s, s.Rewards[10], 1, false), 6);
-        // MURAMASA BLADE は宝の表 18・19 だけ
+        // MURAMASA BLADE is only in reward tables 18 and 19
         Assert.Equal([18, 19], s.Rewards.Where(r => EncounterInfo.ItemChance(s, r, 86, false) > 0).Select(r => r.Index));
-        // BLUE RIBBON は 4 階 (11, 10)、BRONZE KEY は 1 階 (13, 3)
+        // BLUE RIBBON is at (11, 10) on level 4, BRONZE KEY at (13, 3) on level 1
         Assert.Contains((4, 11, 10, "Given"), EncounterInfo.ItemSquares(s, 100));
         Assert.Contains(EncounterInfo.ItemSquares(s, 97), x => (x.Level, x.X, x.Y) == (1, 13, 3));
         Assert.Contains("None (not obtained in battle)", EncounterInfo.ItemSourcesText(s, 97, false));

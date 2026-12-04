@@ -4,12 +4,12 @@ using WizRoster.Core.Model;
 namespace WizRoster.Core.Disk;
 
 /// <summary>
-/// D88 形式のディスク 1 枚。1 つのファイルに複数枚が続けて入っていることがある。
+/// One disk in D88 format. One file can hold several disks one after another.
 /// <list type="bullet">
-/// <item>ヘッダ(0x2B0 バイト): +0 ディスク名(17), +0x1A 書き込み禁止(0x10), +0x1B 媒体, +0x1C ディスクの大きさ, +0x20 トラックの位置の表(最大 164 件)</item>
-/// <item>セクタ: 16 バイトの見出し(C, H, R, N, +4 トラック内のセクタ数, +14 データの大きさ)と、それに続くデータ</item>
+/// <item>Header (0x2B0 bytes): +0 disk name (17), +0x1A write-protected (0x10), +0x1B media, +0x1C disk size, +0x20 table of track positions (up to 164 entries)</item>
+/// <item>Sector: a 16-byte heading (C, H, R, N, +4 sectors in the track, +14 data size) followed by the data</item>
 /// </list>
-/// セクタは「トラックの表の順 → トラック内はセクタ番号 R の順」に並べて、論理セクタ番号を付ける。
+/// Logical sector numbers are given in the order of the track table, and within a track in the order of the sector number R.
 /// </summary>
 public sealed class D88Disk
 {
@@ -28,17 +28,17 @@ public sealed class D88Disk
         SectorSize = sectorSize;
     }
 
-    /// <summary>ファイル内で何枚目か(0 から)。</summary>
+    /// <summary>Which disk in the file (from 0).</summary>
     public int Index { get; }
     public int FileOffset { get; }
     public string Name { get; }
     public bool IsWriteProtected { get; }
     public int Media { get; }
 
-    /// <summary>論理セクタ番号 → ファイル内のデータの位置。</summary>
+    /// <summary>Logical sector number → position of its data in the file.</summary>
     public IReadOnlyList<int> SectorOffsets { get; }
 
-    /// <summary>セクタの大きさ(全セクタ同じときだけ扱う)。</summary>
+    /// <summary>The sector size (only disks whose sectors are all the same size are handled).</summary>
     public int SectorSize { get; }
 
     public string MediaName => Media switch
@@ -51,8 +51,8 @@ public sealed class D88Disk
         _ => $"0x{Media:X2}",
     };
 
-    /// <summary>D88 として読めればディスクの一覧を返す。D88 でなければ null。</summary>
-    /// <exception cref="InvalidDataException">D88 だが、セクタの形が扱えないとき。</exception>
+    /// <summary>The list of disks if the file reads as D88; null if it is not D88.</summary>
+    /// <exception cref="InvalidDataException">It is D88, but the sector layout cannot be handled.</exception>
     public static IReadOnlyList<D88Disk>? TryParse(byte[] file)
     {
         var disks = new List<D88Disk>();
@@ -68,7 +68,7 @@ public sealed class D88Disk
             disks.Add(disk);
             pos += size;
         }
-        // ファイルの最後までディスクとして読めたときだけ D88 とみなす
+        // Only treat it as D88 when the whole file reads as disks
         return disks.Count > 0 && pos == file.Length ? disks : null;
     }
 
@@ -80,7 +80,7 @@ public sealed class D88Disk
         {
             int entry = 0x20 + t * 4;
             if (entry >= firstTrack || entry + 4 > HeaderSize)
-                break; // 表が短い形式(160 件など)ではトラックのデータが先に始まる
+                break; // In formats with a shorter table (160 entries, etc.) the track data starts earlier
             int off = WizBytes.U16(file, pos + entry) | (WizBytes.U16(file, pos + entry + 2) << 16);
             if (off == 0)
                 continue;
@@ -127,7 +127,7 @@ public sealed class D88Disk
         return new D88Disk(index, pos, name, writeProtected, file[pos + 0x1B], sectors.ToArray(), sectorSize);
     }
 
-    /// <summary>セクタを順につなげたデータ(ボリュームの位置を探すため。読み取り専用のコピー)。</summary>
+    /// <summary>The sectors joined in order (to find where the volume is; a read-only copy).</summary>
     public byte[] ReadLinear(byte[] file)
     {
         var result = new byte[SectorOffsets.Count * SectorSize];
@@ -138,8 +138,8 @@ public sealed class D88Disk
 }
 
 /// <summary>
-/// D88 ディスク 1 枚を p-System のブロックとして読み書きする。
-/// ブロック b は論理セクタ <c>FirstSector + b × (512 / セクタの大きさ)</c> から始まる。
+/// Reads and writes one D88 disk as p-System blocks.
+/// Block b starts at logical sector <c>FirstSector + b × (512 / sector size)</c>.
 /// </summary>
 public sealed class D88Image : IBlockImage
 {

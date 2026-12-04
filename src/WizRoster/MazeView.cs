@@ -4,8 +4,8 @@ using WizRoster.Core.Scenario;
 namespace WizRoster;
 
 /// <summary>
-/// 迷宮の 1 階の地図(20×20)。東が右、北が上。壁は各マスの内側に少し寄せて描くので、
-/// 片側からだけの壁(一方通行)や、片側からだけ見える扉は、マスの片方にだけ線が出る。
+/// The map of one maze level (20×20). East is right and north is up. Walls are drawn a little inside each square,
+/// so a wall from one side only (one-way) or a door seen from one side only draws a line on just one side.
 /// </summary>
 internal sealed class MazeView : Control
 {
@@ -29,7 +29,7 @@ internal sealed class MazeView : Control
         Font = new Font(DefaultFont.FontFamily, 9f);
     }
 
-    /// <summary>マウスを乗せたマスが変わったとき(外れたら null)。</summary>
+    /// <summary>Raised when the square under the mouse changes (null when it leaves).</summary>
     public event Action<(int X, int Y)?>? HoverChanged;
 
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
@@ -78,7 +78,7 @@ internal sealed class MazeView : Control
         using var labelBrush = new SolidBrush(SystemColors.GrayText);
         var center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
 
-        // 座標
+        // Coordinates
         for (int i = 0; i < MazeLevel.Size; i++)
         {
             var col = CellRect(i, 0);
@@ -89,7 +89,7 @@ internal sealed class MazeView : Control
         if (_level is not { } level)
             return;
 
-        // マスの背景と記号
+        // Square backgrounds and symbols
         for (int x = 0; x < MazeLevel.Size; x++)
         {
             for (int y = 0; y < MazeLevel.Size; y++)
@@ -113,7 +113,7 @@ internal sealed class MazeView : Control
             }
         }
 
-        // 壁(マスの内側に Inset だけ寄せる)
+        // Walls (moved Inset inside the square)
         using var wallPen = new Pen(Color.Black, 2);
         using var doorPen = new Pen(Color.RoyalBlue, 3);
         using var hiddenPen = new Pen(Color.OrangeRed, 3) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash };
@@ -139,7 +139,7 @@ internal sealed class MazeView : Control
                 g.DrawLine(wallPen, x1, y1, x2, y2);
                 break;
             case Wall.Door:
-                // 扉: 両端は壁、まん中が扉
+                // Door: wall at both ends, the door in the middle
                 int mx1 = x1 + (x2 - x1) / 4, my1 = y1 + (y2 - y1) / 4, mx2 = x2 - (x2 - x1) / 4, my2 = y2 - (y2 - y1) / 4;
                 g.DrawLine(wallPen, x1, y1, mx1, my1);
                 g.DrawLine(wallPen, mx2, my2, x2, y2);

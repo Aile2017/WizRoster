@@ -3,22 +3,22 @@ using WizRoster.Core.Model;
 
 namespace WizRoster.Core.Scenario;
 
-/// <summary>モンスターの出現する階と、落とす宝の説明(docs/analysis/09-encounters-and-rewards.md)。</summary>
+/// <summary>The levels where a monster appears and the rewards it drops (docs/analysis/09-encounters-and-rewards.md).</summary>
 public static class EncounterInfo
 {
-    /// <summary>うろついて出会うときに、先頭のモンスターとして出る階と確率。</summary>
+    /// <summary>The levels and chances where it appears as the first monster of a wandering encounter.</summary>
     public static IReadOnlyList<(int Level, double Chance)> Wandering(ScenarioFile s, int monster) =>
         s.MazeLevels.Select(l => (l.Level, l.WanderingChance(monster))).Where(x => x.Item2 > 0).ToList();
 
-    /// <summary>決まったマスの戦闘で出る階。</summary>
+    /// <summary>The levels with fights on fixed squares where it appears.</summary>
     public static IReadOnlyList<(int Level, FixedEncounter Encounter)> Fixed(ScenarioFile s, int monster) =>
         s.MazeLevels.SelectMany(l => l.FixedFor(monster).Select(f => (l.Level, f))).ToList();
 
-    /// <summary>このモンスターを仲間として連れてくるモンスター。</summary>
+    /// <summary>The monsters that bring this monster as their partner.</summary>
     public static IReadOnlyList<MonsterDef> Leaders(ScenarioFile s, int monster) =>
         s.Monsters.Where(m => m.Team == monster && m.TeamPercent > 0 && m.Index != monster).ToList();
 
-    /// <summary>一覧の「出現する階」。うろつく階と、決まったマス(「固定」)。</summary>
+    /// <summary>The "Levels" column of the list: the wandering levels and the fixed squares ("Fixed").</summary>
     public static string LevelsText(ScenarioFile s, int monster)
     {
         var parts = new List<string>();
@@ -33,7 +33,7 @@ public static class EncounterInfo
         return L.Join(parts);
     }
 
-    /// <summary>出現の説明(複数行)。</summary>
+    /// <summary>A description of where it appears (several lines).</summary>
     public static string AppearanceText(ScenarioFile s, int monster)
     {
         var sb = new StringBuilder();
@@ -55,7 +55,7 @@ public static class EncounterInfo
         return sb.ToString();
     }
 
-    /// <summary>宝の表の説明(複数行)。oldFormula は Apple II 版 #1 のアイテムの計算。</summary>
+    /// <summary>A description of the reward table (several lines). oldFormula is the item calculation of Apple II #1.</summary>
     public static string RewardText(ScenarioFile s, int index, bool oldFormula)
     {
         if (index < 0 || index >= s.Rewards.Count)
@@ -89,12 +89,12 @@ public static class EncounterInfo
         return sb.ToString();
     }
 
-    /// <summary>宝の表 r で、1 回の戦闘でアイテム item が出る確率(行ごとの 乱数 mod 100 ≤ PERCENT と、範囲の中の確率)。</summary>
+    /// <summary>The chance that one fight with reward table r gives item (each row's random mod 100 ≤ PERCENT, and the chance within the range).</summary>
     public static double ItemChance(ScenarioFile s, RewardDef r, int item, bool oldFormula) =>
         r.Entries.Where(e => e.IsItem).Sum(e =>
             Math.Clamp((e.Percent + 1) / 100.0, 0, 1) * e.ItemChances(s.Items.Count, oldFormula).FirstOrDefault(x => x.Item == item).Chance);
 
-    /// <summary>アイテムの入手先(宝の表ごとの戦闘と、迷宮のマス)の説明(複数行)。</summary>
+    /// <summary>A description of where an item can be obtained (fights per reward table, and maze squares; several lines).</summary>
     public static string ItemSourcesText(ScenarioFile s, int item, bool oldFormula)
     {
         var sb = new StringBuilder();
@@ -134,7 +134,7 @@ public static class EncounterInfo
             sb.AppendLine($"        {label}: {L.Join(list)}");
     }
 
-    /// <summary>アイテムが手に入る迷宮のマス(メッセージのマスの種類 2「手に入れる」と 4「調べる」)。</summary>
+    /// <summary>The maze squares that give an item (message square types 2 "obtain" and 4 "search").</summary>
     public static IEnumerable<(int Level, int X, int Y, string How)> ItemSquares(ScenarioFile s, int item)
     {
         foreach (var level in s.MazeLevels)
@@ -175,7 +175,7 @@ public static class EncounterInfo
     private static string Percent(double p) =>
         p >= 0.1 ? $"{p * 100:0}%" : p >= 0.01 ? $"{p * 100:0.#}%" : p >= 0.0001 ? $"{p * 100:0.##}%" : L.T("under 0.01%");
 
-    /// <summary>1, 2, 3, 5 → 「1〜3・5階」。</summary>
+    /// <summary>1, 2, 3, 5 → "L1–3, 5".</summary>
     private static string Ranges(IReadOnlyList<int> levels)
     {
         var parts = new List<string>();

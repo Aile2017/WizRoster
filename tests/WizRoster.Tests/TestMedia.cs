@@ -3,9 +3,9 @@ using System.Runtime.CompilerServices;
 namespace WizRoster.Tests;
 
 /// <summary>
-/// テストのディスクイメージは repo 直下の media フォルダ(git 管理外)に置く。
-/// テストの中のパスは media からの相対パスなので、起動時に作業フォルダを media にする。
-/// 環境変数 WIZROSTER_MEDIA で別の場所を指せる。media が無ければ各テストは黙って抜ける。
+/// The test disk images go in the media folder at the top of the repo (not in git).
+/// Paths in the tests are relative to media, so the working folder is set to media at startup.
+/// The environment variable WIZROSTER_MEDIA can point elsewhere. Without media each test returns quietly.
 /// </summary>
 internal static class TestMedia
 {
@@ -14,7 +14,7 @@ internal static class TestMedia
     [ModuleInitializer]
     internal static void Init()
     {
-        // 表示文字列は英語で確かめる(日本語の訳は LocalizationTests で確かめる)
+        // Screen text is checked in English (the Japanese translations are checked in LocalizationTests)
         WizRoster.Core.Localization.L.Language = WizRoster.Core.Localization.UiLanguage.English;
         if (Root != null)
             Environment.CurrentDirectory = Root;

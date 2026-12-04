@@ -23,20 +23,20 @@ public class ExperienceTableTests
         Assert.Equal(400_075, t.RequiredExperience(Fighter, 13));
         Assert.Equal(400_075 + 7 * 289_709, t.RequiredExperience(Fighter, 20));
 
-        // 境目
+        // At the boundary
         Assert.Equal(13, t.LevelFor(Fighter, 400_075));
         Assert.Equal(12, t.LevelFor(Fighter, 400_074));
         Assert.Equal(14, t.LevelFor(Fighter, 400_075 + 289_709));
         Assert.Equal(1, t.LevelFor(Fighter, 999));
         Assert.Equal(2, t.LevelFor(Fighter, 1000));
 
-        // 同じ経験値でも職業でレベルが違う(LORD1 と THIEF1 は 59,908)
+        // The same experience gives different levels for different classes (LORD1 and THIEF1 have 59,908)
         Assert.Equal(8, t.LevelFor(Lord, 59_908));
         Assert.Equal(9, t.LevelFor(Thief, 59_908));
         Assert.Equal(13, t.LevelFor(Ninja, 740_000));
     }
 
-    /// <summary>レベルだけを書き換えたキャラクタには警告が出て、普通に育てたキャラクタには出ないこと。</summary>
+    /// <summary>A character whose level alone was changed gets a warning, and a normally raised character does not.</summary>
     [Fact]
     public void Rules_WarnWhenLevelExceedsExperience()
     {
@@ -95,7 +95,7 @@ public class ExperienceTableTests
         }
         Assert.NotNull(ExperienceTable.TryParse(data));
 
-        WizBytes.SetWizLong(data, 5 * 6, 1); // 戦士の Lv6 を小さくする
+        WizBytes.SetWizLong(data, 5 * 6, 1); // make the fighter's Lv6 smaller
         Assert.Null(ExperienceTable.TryParse(data));
     }
 }

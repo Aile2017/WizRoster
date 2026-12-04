@@ -5,8 +5,8 @@ namespace WizRoster.Tests;
 public class D88Tests
 {
     /// <summary>
-    /// 小さな D88 を作る。各トラックのセクタは R の逆順で記録し(並べ直しの確認のため)、
-    /// データの先頭バイトに「トラック × 16 + R」を入れる。
+    /// Makes a small D88. The sectors of each track are stored in reverse order of R (to check the reordering),
+    /// and the first data byte is "track × 16 + R".
     /// </summary>
     private static byte[] BuildDisk(string name, int tracks, int sectorsPerTrack, int sectorSize, bool writeProtected)
     {
@@ -23,7 +23,7 @@ public class D88Tests
             for (int s = 0; s < sectorsPerTrack; s++)
             {
                 int o = trackOff + s * (16 + sectorSize);
-                int r = sectorsPerTrack - s; // 逆順
+                int r = sectorsPerTrack - s; // reverse order
                 d[o] = (byte)(t / 2);
                 d[o + 1] = (byte)(t % 2);
                 d[o + 2] = (byte)r;
@@ -61,16 +61,16 @@ public class D88Tests
         var disk = D88Disk.TryParse(file)![0];
         var image = new D88Image(file, disk, firstSector: 2);
 
-        Assert.Equal(3, image.BlockCount); // 8 セクタのうち先頭 2 つを飛ばして、2 セクタずつ
+        Assert.Equal(3, image.BlockCount); // of the 8 sectors, the first 2 are skipped, then 2 sectors per block
         var block = new byte[512];
         image.ReadBlock(0, block);
-        Assert.Equal(3, block[0]);   // 論理セクタ 2 = トラック 0 の R=3
-        Assert.Equal(4, block[256]); // 論理セクタ 3 = R=4
+        Assert.Equal(3, block[0]);   // logical sector 2 = track 0, R=3
+        Assert.Equal(4, block[256]); // logical sector 3 = R=4
 
         block.AsSpan().Fill(0xAA);
         image.WriteBlock(0, block);
         int changed = Enumerable.Range(0, file.Length).Count(i => file[i] != original[i]);
-        Assert.Equal(512, changed); // 見出しは変わらず、データ 2 セクタ分だけ
+        Assert.Equal(512, changed); // the headings do not change, only 2 sectors of data
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public class D88Tests
     public void TryParse_RejectsMixedSectorSizes()
     {
         byte[] file = BuildDisk("DISK-A", 2, 4, 256, false);
-        // 2 トラック目の先頭セクタだけ大きさを 128 にする
+        // Make only the first sector of the second track 128 bytes
         int track1 = BitConverter.ToInt32(file, 0x24);
         BitConverter.GetBytes((ushort)128).CopyTo(file, track1 + 14);
         Assert.Throws<InvalidDataException>(() => D88Disk.TryParse(file));

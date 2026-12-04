@@ -1,11 +1,11 @@
 namespace WizRoster.Core.Model;
 
 /// <summary>
-/// 職業ごとの、レベルに必要な経験値の表(SCENARIO.DATA の区分 7)。
-/// 8 職業 × 13 個の TWIZLONG(6 バイト)が並ぶ。職業ごとに
+/// The experience needed for each level, per class (zone 7 of SCENARIO.DATA).
+/// 8 classes × 13 TWIZLONGs (6 bytes). For each class
 /// <list type="bullet">
-/// <item>[0]: レベル 14 以降、1 レベル上がるごとに必要な経験値の増分</item>
-/// <item>[1]〜[12]: レベル 2〜13 になるのに必要な経験値(累計)</item>
+/// <item>[0]: the experience added for each level from level 14 on</item>
+/// <item>[1]–[12]: the experience needed to reach levels 2–13 (in total)</item>
 /// </list>
 /// </summary>
 public sealed class ExperienceTable
@@ -18,7 +18,7 @@ public sealed class ExperienceTable
 
     private ExperienceTable(long[,] table) => _table = table;
 
-    /// <summary>表として正しく読めたときだけ返す(値が増えていく並びになっていること)。</summary>
+    /// <summary>Returns the table only when it reads correctly (the values must increase).</summary>
     public static ExperienceTable? TryParse(ReadOnlySpan<byte> data)
     {
         if (data.Length < ByteLength)
@@ -29,7 +29,7 @@ public sealed class ExperienceTable
             for (int i = 0; i < EntriesPerClass; i++)
             {
                 int off = (c * EntriesPerClass + i) * 6;
-                // 各ワードは 0〜9999 のはず
+                // Each word should be 0–9999
                 if (WizBytes.U16(data, off) > 9999 || WizBytes.U16(data, off + 2) > 9999 || WizBytes.U16(data, off + 4) > 9999)
                     return null;
                 t[c, i] = WizBytes.WizLong(data, off);
@@ -47,7 +47,7 @@ public sealed class ExperienceTable
 
     public static bool IsValidClass(int classIndex) => classIndex is >= 0 and < ClassCount;
 
-    /// <summary>レベル <paramref name="level"/> になるのに必要な経験値(レベル 1 以下は 0)。上限は TWIZLONG の最大値。</summary>
+    /// <summary>The experience needed to reach level <paramref name="level"/> (0 for level 1 or lower). At most the largest TWIZLONG.</summary>
     public long RequiredExperience(int classIndex, int level)
     {
         CheckClass(classIndex);
@@ -59,7 +59,7 @@ public sealed class ExperienceTable
         return Math.Min(WizBytes.WizLongMax, _table[classIndex, EntriesPerClass - 1] + extra);
     }
 
-    /// <summary>経験値 <paramref name="experience"/> で到達できる最高のレベル。</summary>
+    /// <summary>The highest level that experience <paramref name="experience"/> reaches.</summary>
     public int LevelFor(int classIndex, long experience)
     {
         CheckClass(classIndex);
@@ -72,7 +72,7 @@ public sealed class ExperienceTable
         return level;
     }
 
-    /// <summary>画面表示用の説明。例:「経験値は Lv 12 相当 / Lv 13 まであと 127,660」。</summary>
+    /// <summary>A description for the screen, for example "Experience is worth Lv 12 / 127,660 more to Lv 13".</summary>
     public string Describe(int classIndex, int level, long experience)
     {
         int byExp = LevelFor(classIndex, experience);

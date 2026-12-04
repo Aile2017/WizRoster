@@ -1,7 +1,7 @@
 namespace WizRoster.Core.Model;
 
 /// <summary>
-/// アイテム表の 1 件(TOBJREC, 78 バイト)。
+/// One entry of the item table (TOBJREC, 78 bytes).
 /// </summary>
 public sealed record ItemDef
 {
@@ -19,7 +19,7 @@ public sealed record ItemDef
     public required long Price { get; init; }
     public required int BoltacStock { get; init; }
     public required int SpellPower { get; init; }
-    /// <summary>装備できる職業のビット列(ビット n が職業 n)。</summary>
+    /// <summary>Bits of the classes that can equip it (bit n is class n).</summary>
     public required int ClassUse { get; init; }
     public required int HealPoints { get; init; }
     public required int ProtectVs { get; init; }
@@ -37,21 +37,21 @@ public sealed record ItemDef
 
     public bool IsEquipment => Type is >= 0 and <= 4;
 
-    /// <summary>名前を除いた部分のバイト数(PC-DOS 版のアイテム表はこの大きさ)。</summary>
+    /// <summary>The size without the name (the PC-DOS item table has this size).</summary>
     public const int RecordSizeWithoutNames = RecordSize - 32;
 
-    /// <summary>名前の取得元のメモ(画面表示用)。例: ASCII.KRN の元の表記。</summary>
+    /// <summary>A note on where the name came from (for the screen), for example the original spelling in ASCII.KRN.</summary>
     public string? NameNote { get; init; }
 
-    /// <summary>名前付きの 78 バイトのレコード。</summary>
+    /// <summary>A 78-byte record with the name.</summary>
     public static ItemDef Parse(int index, ReadOnlySpan<byte> r) =>
         FromBody(index, r[32..], WizBytes.PascalString(r, 0, 15), WizBytes.PascalString(r, 16, 15), null);
 
-    /// <summary>名前なしの 46 バイトのレコード。名前は別の場所から渡す。</summary>
+    /// <summary>A 46-byte record without the name. The name is given from elsewhere.</summary>
     public static ItemDef ParseWithoutNames(int index, ReadOnlySpan<byte> body, string name, string unknownName, string? nameNote) =>
         FromBody(index, body, name, unknownName, nameNote);
 
-    // body はレコードの +32 以降(種類から)。
+    // body is the record from +32 on (from the type).
     private static ItemDef FromBody(int index, ReadOnlySpan<byte> b, string name, string unknownName, string? nameNote) => new()
     {
         Index = index,
@@ -82,9 +82,9 @@ public sealed record ItemDef
     };
 
     /// <summary>
-    /// この定義の値のうち、current と違う項目だけを record(アイテム 1 件のバイト列)に書く。
-    /// 知らない項目のバイトや、同じ値のバイトは触らない。ボルタック商店の在庫(BoltacStock)は書かない(別の画面で編集する)。
-    /// 名前は名前付きのレコード(78 バイト)のときだけ書く。
+    /// Writes into record (the bytes of one item) only the fields of this definition that differ from current.
+    /// Bytes of unknown fields and bytes with the same value are not touched. The Boltac's stock (BoltacStock) is not written (it is edited on another screen).
+    /// The name is written only for records with the name (78 bytes).
     /// </summary>
     public void WriteChangesTo(Span<byte> record, bool hasNames, ItemDef current)
     {
@@ -118,7 +118,7 @@ public sealed record ItemDef
         if (PurposedVs != current.PurposedVs) WizBytes.SetU16(b, 44, PurposedVs);
     }
 
-    /// <summary>装備できる職業の一覧。<paramref name="classNames"/> は職業の名前(ディスクにあるもの)。</summary>
+    /// <summary>The classes that can equip it. <paramref name="classNames"/> are the class names (from the disk).</summary>
     public string ClassUseText(IReadOnlyList<string> classNames)
     {
         if ((ClassUse & 0xFF) == 0xFF)

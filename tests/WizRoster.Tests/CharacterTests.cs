@@ -20,7 +20,7 @@ public class CharacterTests
     public void Attributes_ArePacked5BitsThreePerWord()
     {
         var c = Character.CreateBlank();
-        // 0x3187 0x3DC6: エルフ司教 A の値。力7 知恵12 信仰心12 / 体力6 素早さ14 運15
+        // 0x3187 0x3DC6: the values of elf bishop A. Strength 7, IQ 12, piety 12 / vitality 6, agility 14, luck 15
         WizBytes.SetU16(c.Raw, Character.OffAttrib, 0x3187);
         WizBytes.SetU16(c.Raw, Character.OffAttrib + 2, 0x3DC6);
         Assert.Equal(new[] { 7, 12, 12, 6, 14, 15 }, Enumerable.Range(0, 6).Select(c.GetAttribute));

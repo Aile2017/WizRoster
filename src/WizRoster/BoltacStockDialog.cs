@@ -4,8 +4,8 @@ using WizRoster.Core.Model;
 namespace WizRoster;
 
 /// <summary>
-/// ボルタック商店の在庫数の編集。OK で文書の在庫に反映する(イメージへの書き込みは保存のとき)。
-/// ゲームは在庫が 0 以外で呪われていない品を店に並べ、買うと 1 減らし、売ると 1 増やす(−1 = 無限はそのまま)。
+/// Edits the stock counts of Boltac's Trading Post. OK puts them into the document's stock (they are written to the image when saving).
+/// The game shows the items whose stock is not 0 and that are not cursed; a purchase takes 1 and a sale adds 1 (−1 = unlimited stays as it is).
 /// </summary>
 internal sealed class BoltacStockDialog : Form
 {
@@ -77,7 +77,7 @@ internal sealed class BoltacStockDialog : Form
         ok.Click += (_, _) =>
         {
             if (!_grid.EndEdit())
-                return; // 入力が正しくない欄がある
+                return; // a field has invalid input
             for (int i = 0; i < _grid.Rows.Count; i++)
                 _doc.BoltacStock[i] = ParseStock(_grid.Rows[i].Cells[ColStock].Value) ?? _doc.BoltacStock[i];
             DialogResult = DialogResult.OK;

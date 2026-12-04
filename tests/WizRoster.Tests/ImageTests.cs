@@ -5,9 +5,9 @@ using WizRoster.Core.Model;
 namespace WizRoster.Tests;
 
 /// <summary>
-/// 手元の実イメージで確かめるテスト。イメージがなければ何もせずに通す。
-/// 手元のイメージは遊んだり編集したりすると変わるので、キャラクタの名前や値は固定の値と比べない。
-/// 場所は環境変数 WIZROSTER_PC98 / WIZROSTER_APPLE2 で変えられる。
+/// Tests on the local real images. They pass without doing anything if there are no images.
+/// The local images change as they are played and edited, so character names and values are not compared with fixed values.
+/// The locations can be changed with the environment variables WIZROSTER_PC98 / WIZROSTER_APPLE2.
 /// </summary>
 public class ImageTests : IDisposable
 {
@@ -65,7 +65,7 @@ public class ImageTests : IDisposable
         Assert.Equal("KALKI", s.PriestSpells[0].Name);
         Assert.Equal(22, s.PriestSpells[0].Bit);
         Assert.Equal(7, s.PriestSpells[28].Level);
-        // アイテムの SPELLPWR と呪文ビットが同じ番号であること(ROD OF FLAME = MAHALITO)
+        // The item's SPELLPWR and the spell bit are the same number (ROD OF FLAME = MAHALITO)
         Assert.Equal("MAHALITO", s.FindSpell(s.Items[61].SpellPower)?.Name);
     }
 
@@ -91,11 +91,11 @@ public class ImageTests : IDisposable
 
         byte[] after = File.ReadAllBytes(path);
         Assert.Equal(before.Length, after.Length);
-        int recordStart = 82432; // スロット 0
+        int recordStart = 82432; // slot 0
         for (int i = 0; i < before.Length; i++)
         {
             if (i < recordStart || i >= recordStart + Character.RecordSize)
-                Assert.True(before[i] == after[i], $"位置 {i} が変わっています。");
+                Assert.True(before[i] == after[i], $"Byte {i} changed.");
         }
 
         var reopened = RosterDocument.Open(path).Characters[0];
@@ -177,16 +177,16 @@ public class ImageTests : IDisposable
         doc.Save(backup: false);
 
         byte[] after = File.ReadAllBytes(path);
-        const int recordStart = 120832; // SAVE1.DSK のスロット 0
+        const int recordStart = 120832; // slot 0 of SAVE1.DSK
         for (int i = 0; i < before.Length; i++)
         {
             if (i < recordStart || i >= recordStart + Character.RecordSize)
-                Assert.True(before[i] == after[i], $"位置 {i} が変わっています。");
+                Assert.True(before[i] == after[i], $"Byte {i} changed.");
         }
         Assert.Equal(9999, RosterDocument.Open(path).Characters[0].Gold);
     }
 
-    /// <summary>Game Disk には古いディレクトリの写しが残っているので、正しいほうを選べること。</summary>
+    /// <summary>The Game Disk keeps a copy of an old directory, so the right one must be chosen.</summary>
     [Fact]
     public void Msx_GameDisk_SkipsStaleDirectory()
     {
@@ -202,7 +202,7 @@ public class ImageTests : IDisposable
         Assert.Equal(21, doc.Scenario.MageSpells.Count);
     }
 
-    /// <summary>User Disk は呪文名の表の先頭が壊れているので、ASCII.KRN から読むこと。</summary>
+    /// <summary>The start of the spell name table on the User Disk is broken, so the names are read from ASCII.KRN.</summary>
     [Fact]
     public void Msx_UserDisk_FallsBackToKrnForDamagedSpellTable()
     {
@@ -224,11 +224,11 @@ public class ImageTests : IDisposable
         doc.Characters[0].Gold = 4321;
         doc.Save(backup: false);
         byte[] after = File.ReadAllBytes(path);
-        const int recordStart = 500736; // スロット 0
+        const int recordStart = 500736; // slot 0
         for (int i = 0; i < before.Length; i++)
         {
             if (i < recordStart || i >= recordStart + Character.RecordSize)
-                Assert.True(before[i] == after[i], $"位置 {i} が変わっています。");
+                Assert.True(before[i] == after[i], $"Byte {i} changed.");
         }
         Assert.Equal(4321, RosterDocument.Open(path).Characters[0].Gold);
     }
@@ -255,7 +255,7 @@ public class ImageTests : IDisposable
         Assert.Equal(17, c.GetAttribute(0));
     }
 
-    /// <summary>D88 に 2 枚入っていて、キャラクタのいる 1 枚目(書き込み可)を自動で選ぶこと。</summary>
+    /// <summary>A D88 holds 2 disks, and the first one (writable, with the characters) is chosen automatically.</summary>
     [Fact]
     public void Pc88_OpensDiskWithCharacters()
     {
@@ -296,7 +296,7 @@ public class ImageTests : IDisposable
         Assert.Equal(before.Length, after.Length);
         var changed = Enumerable.Range(0, before.Length).Where(i => before[i] != after[i]).ToList();
         Assert.InRange(changed.Count, 1, Character.RecordSize);
-        Assert.All(changed, i => Assert.True(i < before.Length / 2, "2 枚目のディスクが変わっています。"));
+        Assert.All(changed, i => Assert.True(i < before.Length / 2, "The second disk changed."));
 
         var c = RosterDocument.Open(path).Characters[0];
         Assert.Equal(name, c.Name);

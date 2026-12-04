@@ -1,6 +1,6 @@
 namespace WizRoster;
 
-/// <summary>コピー先・入れ替え先のスロットを選ぶ小さなダイアログ。</summary>
+/// <summary>A small dialog that chooses the slot to copy to or swap with.</summary>
 internal sealed class SlotPickerDialog : Form
 {
     private readonly ComboBox _slots = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };

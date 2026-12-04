@@ -4,32 +4,32 @@ using WizRoster.Core.Model;
 namespace WizRoster.Tests;
 
 /// <summary>
-/// プログラムの解析で分かったセービングスローの計算式を、実キャラクタの値で確かめる(読み込みだけ)。
-/// 20 − レベル÷5 − 運÷6 から職業・種族の分を引き、どれも 1 未満にしない。
+/// Checks the saving throw formula found by analyzing the program against the values of real characters (reading only).
+/// 20 − level÷5 − luck÷6, minus the class and race amounts, none below 1.
 /// </summary>
 public class SavingThrowTests
 {
-    // 職業ごとの (番号, 引く値)。Apple II 版・PC-98 版の UTILITIE の分岐表と同じ。
+    // (number, amount subtracted) per class. The same as the branch table in UTILITIE of the Apple II and PC-98 versions.
     private static readonly (int, int)[][] ClassBonus =
     [
-        [(0, 3)],                                   // 戦士
-        [(4, 3)],                                   // 魔術師
-        [(1, 3)],                                   // 僧侶
-        [(3, 3)],                                   // 盗賊
-        [(2, 2), (4, 2), (1, 2)],                   // 司教
-        [(0, 2), (4, 2)],                           // 侍
-        [(0, 2), (1, 2)],                           // 君主
-        [(0, 3), (1, 2), (2, 4), (3, 3), (4, 2)],   // 忍者
+        [(0, 3)],                                   // fighter
+        [(4, 3)],                                   // mage
+        [(1, 3)],                                   // priest
+        [(3, 3)],                                   // thief
+        [(2, 2), (4, 2), (1, 2)],                   // bishop
+        [(0, 2), (4, 2)],                           // samurai
+        [(0, 2), (1, 2)],                           // lord
+        [(0, 3), (1, 2), (2, 4), (3, 3), (4, 2)],   // ninja
     ];
 
     private static readonly (int, int)[][] RaceBonus =
     [
-        [],          // 未設定
-        [(0, 1)],    // 人間
-        [(2, 2)],    // エルフ
-        [(3, 4)],    // ドワーフ
-        [(1, 2)],    // ノーム
-        [(4, 3)],    // ホビット
+        [],          // not set
+        [(0, 1)],    // human
+        [(2, 2)],    // elf
+        [(3, 4)],    // dwarf
+        [(1, 2)],    // gnome
+        [(4, 3)],    // hobbit
     ];
 
     private static int[] Expected(Character c)

@@ -3,8 +3,8 @@ using WizRoster.Core.Model;
 namespace WizRoster.Tests;
 
 /// <summary>
-/// 毒(+200)と、迷宮に置き去りのときの位置(+200〜+204)。
-/// ゲームのプログラムで、毒は +200 に入り、置き去りにすると +200〜+204 が位置で上書きされることを確かめた。
+/// Poison (+200) and the position when left in the maze (+200–+204).
+/// Confirmed in the game program that poison goes into +200, and that leaving a character in the maze overwrites +200–+204 with the position.
 /// </summary>
 public class PoisonTests
 {
@@ -30,10 +30,10 @@ public class PoisonTests
         Assert.Equal(0, c.Poison);
     }
 
-    /// <summary>置き去りのとき(+204 の階が 0 以外)は、+200 は位置 X なので Cure で消さない。</summary>
+    /// <summary>When left in the maze (the level at +204 is not 0), +200 is position X, so Cure does not clear it.</summary>
     [Theory]
-    [InlineData(5, 7, 3)]     // X=5, Y=7, 3 階
-    [InlineData(-1, -1, -1)]  // 行方不明
+    [InlineData(5, 7, 3)]     // X=5, Y=7, level 3
+    [InlineData(-1, -1, -1)]  // lost
     public void Cure_KeepsMazeLocationWhenLeftInMaze(int x, int y, int level)
     {
         var c = Character.CreateNew("TEST");

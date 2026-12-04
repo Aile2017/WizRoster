@@ -1,33 +1,33 @@
 namespace WizRoster.Core.Model;
 
 /// <summary>
-/// 迷宮の 1 階でうろつくモンスターの選び方(ENMYCALC の 1 組)。
-/// 番号 = MINENEMY + 乱数 mod RANGE0N + MULTWORS × n。n は、乱数 mod 100 が PERCWORS 未満のあいだ、WORSE01 まで増える。
+/// How the wandering monsters of one maze level are chosen (one set of ENMYCALC).
+/// Number = MINENEMY + random mod RANGE0N + MULTWORS × n. n goes up, to at most WORSE01, while random mod 100 is below PERCWORS.
 /// </summary>
 public sealed record EncounterRange(int MinEnemy, int MultWorse, int Worse01, int Range0N, int PercWorse);
 
 /// <summary>
-/// 決まったマスの戦闘。番号 = MonsterBase + 乱数 mod Range。Count は残りの回数(負なら無制限)。
-/// Search は、マスの種類 SCNMSG の「調べる」(AUX2 = 4)で、AUX0 > 0 のときに AUX0 番が出るもの(何度でも)。
-/// それ以外はマスの種類 ENCOUNTE(AUX2 = 番号、AUX1 = 範囲、AUX0 = 残りの回数)。
+/// A fight on a fixed square. Number = MonsterBase + random mod Range. Count is the number left (negative means unlimited).
+/// Search is the "search" (AUX2 = 4) of square type SCNMSG that brings monster AUX0 when AUX0 > 0 (any number of times).
+/// The others are square type ENCOUNTE (AUX2 = number, AUX1 = range, AUX0 = number left).
 /// </summary>
 public sealed record FixedEncounter(int MonsterBase, int Range, int Count, bool Search = false);
 
-/// <summary>壁(TWALL)。2 ビット。</summary>
+/// <summary>A wall (TWALL). 2 bits.</summary>
 public enum Wall { Open = 0, Wall = 1, Door = 2, HiddenDoor = 3 }
 
-/// <summary>向き。ゲーム内の向きの番号と同じ(0 北、1 東、2 南、3 西)。</summary>
+/// <summary>Direction. The same numbers as in the game (0 north, 1 east, 2 south, 3 west).</summary>
 public enum Direction { North = 0, East = 1, South = 2, West = 3 }
 
 /// <summary>
-/// 迷宮の 1 階(TMAZE。894 バイト)。
+/// One maze level (TMAZE, 894 bytes).
 /// <list type="bullet">
-/// <item>+0 西、+120 南、+240 東、+360 北の壁(各 20 列 × 3 ワード、1 マス 2 ビット)。添字は [東西 x][南北 y]</item>
-/// <item>+480 FIGHTS: 玄室のマス(20×20 ビット)</item>
-/// <item>+560 SQREXTRA: マスごとの特殊の番号(20×20、4 ビット)</item>
-/// <item>+760 SQRETYPE: 特殊の種類(16 個、4 ビット)。11 = SCNMSG、12 = ENCOUNTE</item>
-/// <item>+768 AUX0、+800 AUX1、+832 AUX2: 特殊ごとの値(各 16 ワード)</item>
-/// <item>+864 ENMYCALC: 出現の範囲 3 組(各 5 ワード)</item>
+/// <item>+0 west, +120 south, +240 east, +360 north walls (20 columns × 3 words each, 2 bits per square). Index [east-west x][north-south y]</item>
+/// <item>+480 FIGHTS: room squares (20×20 bits)</item>
+/// <item>+560 SQREXTRA: the special number of each square (20×20, 4 bits)</item>
+/// <item>+760 SQRETYPE: the type of each special (16 of them, 4 bits). 11 = SCNMSG, 12 = ENCOUNTE</item>
+/// <item>+768 AUX0, +800 AUX1, +832 AUX2: the values of each special (16 words each)</item>
+/// <item>+864 ENMYCALC: 3 encounter ranges (5 words each)</item>
 /// </list>
 /// docs/analysis/09-encounters-and-rewards.md。
 /// </summary>
@@ -44,19 +44,19 @@ public sealed class MazeLevel
     private const int SquareTypeEncounter = 12;
     private const int MessageSearch = 4;
 
-    /// <summary>出現の範囲 1〜3 が選ばれる確率(乱数 mod 4 = 2 のたびに次へ)。</summary>
+    /// <summary>The chance that encounter range 1–3 is chosen (moves to the next each time random mod 4 = 2).</summary>
     public static readonly double[] RangeChances = [0.75, 0.1875, 0.0625];
 
     public const int Size = 20;
     private const int FightsOffset = 480;
 
-    /// <summary>マスの種類(TSQUARE)。</summary>
+    /// <summary>The square type (TSQUARE).</summary>
     public const int SquareStairs = 1, SquarePit = 2, SquareChute = 3, SquareSpinner = 4, SquareDark = 5, SquareTransfer = 6,
         SquareOuchy = 7, SquareButtons = 8, SquareRock = 9, SquareFizzle = 10;
 
     private byte[] _raw = [];
 
-    /// <summary>階(1 から)。</summary>
+    /// <summary>The level (from 1).</summary>
     public required int Level { get; init; }
     public required IReadOnlyList<EncounterRange> Ranges { get; init; }
     public required IReadOnlyList<FixedEncounter> FixedEncounters { get; init; }
@@ -71,7 +71,7 @@ public sealed class MazeLevel
                 WizBytes.S16(r, o + 6), WizBytes.S16(r, o + 8));
         }
 
-        // どこかのマスに置かれている特殊の番号
+        // Special numbers placed on some square
         var used = new HashSet<int>();
         for (int i = SquareExtraOffset; i < SquareTypeOffset; i++)
         {
@@ -94,7 +94,7 @@ public sealed class MazeLevel
         return new MazeLevel { Level = level, Ranges = ranges, FixedEncounters = fixedEncounters, _raw = r[..RecordSize].ToArray() };
     }
 
-    /// <summary>マス (x, y) の dir 側の壁。x は東向き、y は北向き(0〜19)。</summary>
+    /// <summary>The wall on the dir side of square (x, y). x goes east and y goes north (0–19).</summary>
     public Wall WallAt(int x, int y, Direction dir)
     {
         int base_ = dir switch { Direction.West => 0, Direction.South => 120, Direction.East => 240, _ => 360 };
@@ -102,20 +102,20 @@ public sealed class MazeLevel
         return (Wall)(word >> (y % 8 * 2) & 3);
     }
 
-    /// <summary>玄室のマスか(FIGHTS。20 列 × 2 ワード、1 ビット)。</summary>
+    /// <summary>Whether it is a room square (FIGHTS; 20 columns × 2 words, 1 bit).</summary>
     public bool IsRoom(int x, int y) => (WizBytes.U16(_raw, FightsOffset + x * 4 + y / 16 * 2) >> (y % 16) & 1) != 0;
 
-    /// <summary>マスの特殊の番号(SQREXTRA。20 列 × 5 ワード、4 ビット)。0 = なし。</summary>
+    /// <summary>The special number of the square (SQREXTRA; 20 columns × 5 words, 4 bits). 0 = none.</summary>
     public int SpecialAt(int x, int y) => WizBytes.U16(_raw, SquareExtraOffset + x * 10 + y / 4 * 2) >> (y % 4 * 4) & 15;
 
-    /// <summary>特殊 k の種類(SQRETYPE)。</summary>
+    /// <summary>The type of special k (SQRETYPE).</summary>
     public int SquareType(int k) => WizBytes.U16(_raw, SquareTypeOffset + k / 4 * 2) >> (k % 4 * 4) & 15;
 
     public int Aux0(int k) => WizBytes.S16(_raw, Aux0Offset + k * 2);
     public int Aux1(int k) => WizBytes.S16(_raw, Aux1Offset + k * 2);
     public int Aux2(int k) => WizBytes.S16(_raw, Aux2Offset + k * 2);
 
-    /// <summary>この階をうろついて出会ったとき、先頭のモンスターが monster である確率。</summary>
+    /// <summary>The chance that the first monster of a wandering encounter on this level is monster.</summary>
     public double WanderingChance(int monster)
     {
         double total = 0;
@@ -137,7 +137,7 @@ public sealed class MazeLevel
         return total;
     }
 
-    /// <summary>決まったマスの戦闘で monster が出るもの。</summary>
+    /// <summary>The fights on fixed squares in which monster appears.</summary>
     public IEnumerable<FixedEncounter> FixedFor(int monster) =>
         FixedEncounters.Where(f => monster >= f.MonsterBase && monster < f.MonsterBase + Math.Max(f.Range, 1));
 }

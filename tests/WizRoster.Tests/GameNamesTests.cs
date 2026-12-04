@@ -24,7 +24,7 @@ public class CharacterNameTests
     [Fact]
     public void Name_IsShiftJis()
     {
-        // PC-98 版のゲームで「炎燕」と付けたキャラクタ(4 バイト)
+        // A character named "炎燕" in the PC-98 game (4 bytes)
         var raw = new byte[Character.RecordSize];
         new byte[] { 4, 0x89, 0x8A, 0x89, 0x8D }.CopyTo(raw, 0);
         var c = new Character(raw);
@@ -34,7 +34,7 @@ public class CharacterNameTests
         Assert.Equal(new byte[] { 9, 0x89, 0x8A, 0x89, 0x8D, (byte)'N', (byte)'I', (byte)'N', (byte)'J', (byte)'A' }, raw[..10]);
         Assert.Equal("炎燕NINJA", c.Name);
 
-        // 15 バイトを超える名前は書けない(漢字 8 文字 = 16 バイト)
+        // A name over 15 bytes cannot be written (8 kanji = 16 bytes)
         Assert.Throws<ArgumentException>(() => c.Name = "炎燕炎燕炎燕炎燕");
         c.Name = "LORD1";
         Assert.Equal("LORD1", c.Name);

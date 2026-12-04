@@ -1,9 +1,9 @@
-"""UCSD p-code(II.1 / Apple Pascal 1.1 系)の命令を一覧にする簡易ツール(調査用)。
+"""A simple tool that lists UCSD p-code instructions (II.1 / Apple Pascal 1.1 family), for investigation.
 
-オペランドの種類:
-  ub = 符号なし 1 バイト、sb = 符号付き 1 バイト(ジャンプ)、
-  b  = 1 バイト(<128)または 2 バイト(先頭の最上位ビットが立つ: ((b0&0x7f)<<8)|b1)、
-  db = レベル差 1 バイト(^n と表示)、w = 2 バイト(リトルエンディアン)
+Operand kinds:
+  ub = unsigned byte, sb = signed byte (jumps),
+  b  = 1 byte (<128) or 2 bytes (high bit of the first set: ((b0&0x7f)<<8)|b1),
+  db = 1 byte of level difference (shown as ^n), w = 2 bytes (little-endian)
 """
 import struct
 
@@ -15,7 +15,7 @@ NO_OPERAND = {
     186: 'LDP', 187: 'STP', 190: 'LDB', 191: 'STB', 195: 'EQUI', 196: 'GEQI', 197: 'GRTI',
     200: 'LEQI', 201: 'LESI', 203: 'NEQI', 214: 'XIT', 215: 'NOP',
 }
-OPS = {  # 名前, オペランドの並び
+OPS = {  # name, operands
     158: ('CSP', 'ub'), 160: ('ADJ', 'ub'), 161: ('FJP', 'sb'), 162: ('INC', 'b'), 163: ('IND', 'b'),
     164: ('IXA', 'b'), 165: ('LAO', 'b'), 167: ('LAE', 'ub b'), 168: ('MOV', 'b'), 169: ('LDO', 'b'),
     170: ('SAS', 'ub'), 171: ('SRO', 'b'), 173: ('RNP', 'ub'), 174: ('CIP', 'ub'),
@@ -36,7 +36,7 @@ def _b(code, pc):
 
 
 def decode(code: bytes, pc: int):
-    """(次の pc, 文字列) を返す。"""
+    """Returns (next pc, text)."""
     op = code[pc]
     start = pc
     pc += 1
@@ -57,11 +57,11 @@ def decode(code: bytes, pc: int):
             size, pc = _b(code, pc)
             text += f' size{size}'
         return pc, text
-    if op == 166:  # LSA: 文字列定数
+    if op == 166:  # LSA: string constant
         n = code[pc]
         s = code[pc + 1:pc + 1 + n].decode('latin1')
         return pc + 1 + n, f'LSA {s!r}'
-    if op == 179:  # LDC: ワード境界に揃えた定数
+    if op == 179:  # LDC: constant aligned to a word
         n = code[pc]; pc += 1
         if pc % 2:
             pc += 1
@@ -70,14 +70,14 @@ def decode(code: bytes, pc: int):
     if op == 208:  # LPA
         n = code[pc]
         return pc + 1 + n, f'LPA {code[pc + 1:pc + 1 + n].hex()}'
-    if op == 172:  # XJP: ワード境界に揃えて min, max, UJP, 表
+    if op == 172:  # XJP: aligned to a word, min, max, UJP, table
         if pc % 2:
             pc += 1
         lo, hi = struct.unpack_from('<hh', code, pc)
         pc += 4
-        pc += 2  # UJP sb(表の範囲外)
+        pc += 2  # UJP sb (outside the table's range)
         cases = []
-        for k in range(hi - lo + 1):  # 各ワードは自分の位置から後ろへの距離
+        for k in range(hi - lo + 1):  # each word is the distance back from its own position
             cases.append(f'{lo + k}->{pc - struct.unpack_from("<h", code, pc)[0]}')
             pc += 2
         return pc, f'XJP {lo}..{hi} [' + ' '.join(cases) + ']'
@@ -87,7 +87,7 @@ def decode(code: bytes, pc: int):
         for kind in spec.split():
             if kind == 'ub':
                 args.append(code[pc]); pc += 1
-            elif kind == 'db':  # LDA・LOD・STR のレベル差(何段外側の手続きか)。「^n」で表す
+            elif kind == 'db':  # the level difference of LDA, LOD, STR (how many procedures out). Shown as "^n"
                 args.append(f'^{code[pc]}'); pc += 1
             elif kind == 'sb':
                 v = code[pc]; pc += 1
@@ -107,7 +107,7 @@ def disassemble(code: bytes, start: int, end: int):
     while pc < end:
         try:
             nxt, text = decode(code, pc)
-        except Exception as e:  # 範囲外など
+        except Exception as e:  # out of range, etc.
             out.append((pc, f'<error {e}>'))
             break
         out.append((pc, text))

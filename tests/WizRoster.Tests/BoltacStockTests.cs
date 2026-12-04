@@ -3,8 +3,8 @@ using WizRoster.Core;
 namespace WizRoster.Tests;
 
 /// <summary>
-/// ボルタック商店の在庫数(アイテムの BOLTACXX)。手元の実イメージで、読み書きが在庫の 2 バイトだけを変えることを確かめる。
-/// イメージがなければ何もせずに通す。
+/// The Boltac's Trading Post stock counts (BOLTACXX of the items). Checks on the local real images that reading and writing change only the 2 bytes of the stock.
+/// Passes without doing anything if there is no image.
 /// </summary>
 public class BoltacStockTests : IDisposable
 {
@@ -13,8 +13,8 @@ public class BoltacStockTests : IDisposable
     public void Dispose() => Directory.Delete(_tempDir, recursive: true);
 
     [Theory]
-    [InlineData(@"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")] // 名前付き 78 バイト
-    [InlineData(@"PC\WIZDOS\SAVE1.DSK")]                             // 名前なし 46 バイト
+    [InlineData(@"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")] // with names, 78 bytes
+    [InlineData(@"PC\WIZDOS\SAVE1.DSK")]                             // without names, 46 bytes
     [InlineData(@"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi")]
     public void Stock_MatchesItemTableAndRoundTrips(string source)
     {
@@ -29,7 +29,7 @@ public class BoltacStockTests : IDisposable
         Assert.Equal(items.Select(i => i.BoltacStock), doc.BoltacStock);
         Assert.False(doc.IsAnyDirty);
 
-        // 在庫 0 の品を 1 つ選んで 7 にする
+        // Pick one item with stock 0 and set it to 7
         int target = Array.FindIndex(doc.BoltacStock, s => s == 0);
         Assert.True(target >= 0);
         doc.BoltacStock[target] = 7;
@@ -47,7 +47,7 @@ public class BoltacStockTests : IDisposable
         Assert.Equal(7, reopened.BoltacStock[target]);
         Assert.Equal(7, reopened.Scenario.Items[target].BoltacStock);
 
-        // −1(無限)も書ける
+        // −1 (unlimited) can be written too
         reopened.BoltacStock[target] = -1;
         reopened.Save(backup: false);
         Assert.Equal(-1, RosterDocument.Open(path).BoltacStock[target]);

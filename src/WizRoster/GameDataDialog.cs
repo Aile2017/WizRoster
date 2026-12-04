@@ -6,9 +6,9 @@ using WizRoster.Core.Scenario;
 namespace WizRoster;
 
 /// <summary>
-/// ディスクから読んだアイテム表・モンスター表・迷宮・宝の表を見る画面。
-/// 列の見出しで並べ替えができ、行を選ぶと下に「編集」(フォーム)と「説明」を出す。
-/// アイテム・モンスター・宝の表は編集でき、保存はメイン画面の保存で行う(迷宮は読み取り専用)。
+/// A window showing the item table, monster table, maze and reward tables read from the disk.
+/// The column headers sort the rows, and a selected row shows "Edit" (a form) and "Description" below.
+/// Items, monsters and reward tables can be edited and are saved by Save in the main window (the maze is read-only).
 /// </summary>
 internal sealed class GameDataDialog : Form
 {
@@ -36,7 +36,7 @@ internal sealed class GameDataDialog : Form
     };
     private readonly Label _pictureNote = new() { AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(6, 4, 0, 0) };
 
-    // 絵の枠。絵はこの中に収まる最大の整数倍で出す(PC-98 の 96×80 は 3 倍、Apple II の 70×50 は 4 倍)
+    // The picture frame. The picture is shown at the largest whole multiple that fits (3× for PC-98's 96×80, 4× for Apple II's 70×50)
     private const int PictureWidth = 96 * 3;
     private const int PictureHeight = 80 * 3;
 
@@ -93,7 +93,7 @@ internal sealed class GameDataDialog : Form
         {
             UpdateMonsterRow(def.Index);
             ShowMonsterText(def);
-            RefreshRewardUsers(); // 宝の表を使うモンスターが変わることがある
+            RefreshRewardUsers(); // the monsters that use a reward table may change
             RecordsEdited?.Invoke();
         };
 
@@ -111,7 +111,7 @@ internal sealed class GameDataDialog : Form
         Controls.Add(_tabs);
     }
 
-    /// <summary>アイテム・モンスター・宝の表を編集または取り消したとき(メイン画面の変更の印・名前の表示を更新するため)。</summary>
+    /// <summary>Raised when items, monsters or reward tables are edited or reverted (so the main window updates its change mark and the names).</summary>
     public event Action? RecordsEdited;
 
     public void ShowPage(Page page)
@@ -126,7 +126,7 @@ internal sealed class GameDataDialog : Form
             _tabs.SelectedIndex = (int)page;
     }
 
-    // ---- 部品 ----
+    // ---- Parts ----
 
     private static DataGridView NewGrid() => new()
     {
@@ -160,7 +160,7 @@ internal sealed class GameDataDialog : Form
         page.Controls.Add(split);
         page.Layout += (_, _) =>
         {
-            // 下の詳細欄は絵が収まる高さ(ウィンドウを開いた最初だけ合わせる)
+            // The detail area below is as tall as the picture needs (set only when the window first opens)
             if (split.Tag == null && split.Height > 400)
             {
                 split.SplitterDistance = split.Height - Math.Max(PictureHeight + 30, 380);
@@ -172,7 +172,7 @@ internal sealed class GameDataDialog : Form
 
     private static readonly Color EditedRowColor = Color.FromArgb(255, 243, 205);
 
-    /// <summary>下の欄: 「編集」(フォームと元に戻すボタン)と「説明」の 2 つのタブ。</summary>
+    /// <summary>The area below: two tabs, "Edit" (the form and the revert button) and "Description".</summary>
     private Control EditTabs<T>(RecordEditPanel<T> form, Control detail, Func<int?> selected, Action<int?, bool> revert) where T : class
     {
         var revertOne = new Button { Text = L.T("Revert this record"), AutoSize = true };
@@ -210,13 +210,13 @@ internal sealed class GameDataDialog : Form
         grid.Columns.Add(col);
     }
 
-    /// <summary>選んでいる行のデータ番号(並べ替えても変わらないように、行の Tag に入れてある)。</summary>
+    /// <summary>The data number of the selected row (kept in the row's Tag so that sorting does not change it).</summary>
     private static int? SelectedIndex(DataGridView grid) =>
         grid.SelectedRows.Count > 0 && grid.SelectedRows[0].Tag is int i ? i : null;
 
     private static string Signed(int v) => v == 0 ? "0" : v.ToString("+0;-0");
 
-    // ---- アイテム ----
+    // ---- Items ----
 
     private void BuildItemGrid()
     {
@@ -305,7 +305,7 @@ internal sealed class GameDataDialog : Form
             UpdateRewardRow(r.Index);
     }
 
-    /// <summary>元に戻したあと、選んでいる行の欄と説明を読み直す。</summary>
+    /// <summary>After a revert, reads the fields and description of the selected row again.</summary>
     private void ReloadSelected()
     {
         ShowItem(SelectedIndex(_itemGrid));
@@ -316,7 +316,7 @@ internal sealed class GameDataDialog : Form
         RecordsEdited?.Invoke();
     }
 
-    // ---- 宝の表 ----
+    // ---- Reward tables ----
 
     private bool OldItemFormula => _doc.Game.Platform == "Apple II" && _doc.Game.Scenario == 1;
 
@@ -373,7 +373,7 @@ internal sealed class GameDataDialog : Form
         row.DefaultCellStyle.BackColor = _scenario.IsRewardDirty(index) ? EditedRowColor : SystemColors.Window;
     }
 
-    /// <summary>宝の表かモンスターが変わったとき、互いを参照している表示を更新する。</summary>
+    /// <summary>When a reward table or a monster changes, updates the views that refer to each other.</summary>
     private void RefreshRewardUsers()
     {
         foreach (var r in _scenario.Rewards)
@@ -469,7 +469,7 @@ internal sealed class GameDataDialog : Form
         _ => stock.ToString(),
     };
 
-    // ---- 迷宮 ----
+    // ---- Maze ----
 
     private TabPage MazePage()
     {
@@ -486,12 +486,12 @@ internal sealed class GameDataDialog : Form
         var square = new Label { AutoSize = true, MaximumSize = new Size(view.Width, 0), Margin = new Padding(8, 4, 0, 4), Text = " " };
         var list = NewDetail();
 
-        // メッセージの言語(日本語の KRN があれば漢字・かな)
+        // The message language (kanji and kana if there are Japanese KRN files)
         var languages = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 90, Margin = new Padding(12, 3, 0, 0) };
         var languageIds = (_doc.MazeMessages?.Languages ?? [MazeMessages.English]).ToList();
         foreach (var language in languageIds)
             languages.Items.Add(MazeMessages.DisplayName(language));
-        languages.SelectedIndex = Math.Max(0, languageIds.IndexOf(_doc.MessageLanguage)); // 前に選んだ言語
+        languages.SelectedIndex = Math.Max(0, languageIds.IndexOf(_doc.MessageLanguage)); // the language chosen before
         string Language() => languageIds[Math.Max(0, languages.SelectedIndex)];
 
         void ShowLevel()
@@ -503,7 +503,7 @@ internal sealed class GameDataDialog : Form
         levels.SelectedIndexChanged += (_, _) => ShowLevel();
         languages.SelectedIndexChanged += (_, _) =>
         {
-            _doc.MessageLanguage = Language(); // 画面を開き直しても同じ言語にする
+            _doc.MessageLanguage = Language(); // keep the same language when the window is opened again
             ShowLevel();
         };
         view.HoverChanged += h =>
@@ -532,7 +532,7 @@ internal sealed class GameDataDialog : Form
         return page;
     }
 
-    // ---- モンスター ----
+    // ---- Monsters ----
 
     private void BuildMonsterGrid()
     {
@@ -612,7 +612,7 @@ internal sealed class GameDataDialog : Form
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        // 絵は「編集」「説明」のどちらのタブでも右に見えるように、タブの外に置く
+        // The picture is outside the tabs so that it shows on the right with both "Edit" and "Description"
         layout.Controls.Add(EditTabs(_monsterEdit, _monsterDetail, () => SelectedIndex(_monsterGrid), RevertMonster), 0, 0);
         layout.Controls.Add(right, 1, 0);
         return layout;
@@ -631,7 +631,7 @@ internal sealed class GameDataDialog : Form
         _monsterEdit.Load(m);
     }
 
-    /// <summary>モンスターの説明と絵を更新する。</summary>
+    /// <summary>Updates the monster's description and picture.</summary>
     private void ShowMonsterText(MonsterDef? m)
     {
         var old = _monsterPicture.Image;
@@ -658,7 +658,7 @@ internal sealed class GameDataDialog : Form
         _pictureNote.Text = L.F("Picture {1} in {0} ({2}×{3})", pictures.Source, m.Picture, pic.Width, pic.Height);
     }
 
-    /// <summary>色番号の絵を拡大したビットマップにする(縦長のドットは縦を伸ばす)。</summary>
+    /// <summary>Makes an enlarged bitmap of a picture of color numbers (tall dots are stretched vertically).</summary>
     private static Bitmap ToBitmap(MonsterPicture pic)
     {
         int scale = Math.Max(1, Math.Min(PictureWidth / pic.Width, PictureHeight / (pic.Height * pic.PixelAspect)));
