@@ -1,115 +1,117 @@
-# 09. モンスターの出現と宝
+# 09. Monster encounters and rewards
 
-モンスターがどの階に出るか、倒したときに何を残すかは、モンスターのレコードの性能からは決まらない。
-出現は迷宮の各階のデータ(区分 ZMAZE)、宝は宝の表(区分 ZREWARD)が持つ。
-Apple II 版 #1 のゲーム本体(RUNNER・REWARDS・SPECIALS)を逆アセンブルして確かめ、PC-98 版 #1 でも同じ計算であることを確かめた(2026-11-30)。
+English | [日本語](09-encounters-and-rewards.ja.md)
 
-## 1. 迷宮の 1 階(TMAZE。894 バイト)
+Which levels a monster appears on, and what it leaves when defeated, are not decided by the monster record itself.
+Encounters are held by the data of each maze level (zone ZMAZE), and rewards by the reward tables (zone ZREWARD).
+This was confirmed by analyzing the game program of Apple II #1 (RUNNER, REWARDS, SPECIALS), and PC-98 #1 was confirmed to use the same calculation (2026-11-30).
 
-1024 バイトに 1 階。PC-DOS 版の目次の UNUSEDXX[1] も 894。
+## 1. One maze level (TMAZE, 894 bytes)
 
-| 位置 | 名前 | 内容 | 確かさ |
+One level per 1024 bytes. UNUSEDXX[1] in the table of contents of the PC-DOS version is also 894.
+
+| Offset | Name | Contents | Certainty |
 |---:|---|---|---|
-| +480 | FIGHTS | 玄室のマス(20×20、1 ビット) | 確認(プログラム。RUNNER の出現処理が参照) |
-| +560 | SQREXTRA | マスごとの特殊の番号(20×20、4 ビット) | 確認(データ) |
-| +760 | SQRETYPE | 特殊 0〜15 の種類(4 ビットずつ、4 ワード) | 確認(プログラム) |
-| +768 | AUX0 | 特殊ごとの値(16 ワード) | 確認(プログラム) |
-| +800 | AUX1 | 同上 | 確認(プログラム) |
-| +832 | AUX2 | 同上 | 確認(プログラム) |
-| +864 | ENMYCALC | うろつくモンスターの選び方 3 組(各 5 ワード) | 確認(プログラム) |
+| +480 | FIGHTS | Room squares (20×20, 1 bit) | Confirmed (program; referred to by the encounter code in RUNNER) |
+| +560 | SQREXTRA | Special number of each square (20×20, 4 bits) | Confirmed (data) |
+| +760 | SQRETYPE | Kind of specials 0–15 (4 bits each, 4 words) | Confirmed (program) |
+| +768 | AUX0 | A value for each special (16 words) | Confirmed (program) |
+| +800 | AUX1 | Same as above | Confirmed (program) |
+| +832 | AUX2 | Same as above | Confirmed (program) |
+| +864 | ENMYCALC | 3 sets for choosing wandering monsters (5 words each) | Confirmed (program) |
 
-+0〜+479 は壁([10](10-maze.md))。
++0–+479 are the walls ([10](10-maze.md)).
 
-### 1.1 うろつくモンスターの選び方(RUNNER p13。PC-98 版は p48)
+### 1.1 Choosing wandering monsters (RUNNER p13; p48 in the PC-98 version)
 
 ```
-組 = 1
-乱数 mod 4 = 2 で、組 < 3 のあいだ: 組 + 1          (1 組目 3/4、2 組目 3/16、3 組目 1/16)
+set = 1
+while random mod 4 = 2 and set < 3: set + 1          (set 1 3/4, set 2 3/16, set 3 1/16)
 n = 0
-乱数 mod 100 < PERCWORS で、n < WORSE01 のあいだ: n + 1
-番号 = MINENEMY + 乱数 mod RANGE0N + MULTWORS × n
+while random mod 100 < PERCWORS and n < WORSE01: n + 1
+number = MINENEMY + random mod RANGE0N + MULTWORS × n
 ```
 
-ENMYCALC の 1 組は (MINENEMY, MULTWORS, WORSE01, RANGE0N, PERCWORS) の順。
-これは先頭のグループのモンスター。仲間(モンスターの TEAM・TEAMPERC)はこのあとに加わる。
+One set of ENMYCALC is, in order, (MINENEMY, MULTWORS, WORSE01, RANGE0N, PERCWORS).
+This is the monster of the first group. Group partners (TEAM and TEAMPERC of the monster) are added after it.
 
-### 1.2 出会い方と宝(REWARDS p4)
+### 1.2 Kinds of encounter and rewards (REWARDS p4)
 
-| 出会い方(グローバル 12) | 宝 |
+| Kind of encounter (global 12) | Reward |
 |---|---|
-| 0: 玄室でないマス | REWARD1 |
-| 1: 玄室のマス(条件は追っていない) | REWARD1。ゴールドが 2 倍になると思われる |
-| 2: 玄室のマス、決まったマスの戦闘(ENCOUNTE) | REWARD2 |
+| 0: a square that is not a room | REWARD1 |
+| 1: a room square (the condition has not been traced) | REWARD1. Gold is probably doubled |
+| 2: a room square, or a fixed-square battle (ENCOUNTE) | REWARD2 |
 
-### 1.3 決まったマスの戦闘
+### 1.3 Fixed-square battles
 
-| マスの種類 | 内容 |
+| Kind of square | Contents |
 |---|---|
-| 12 ENCOUNTE(RUNNER p26) | AUX2 番のモンスター(AUX1 > 1 なら + 乱数 mod AUX1)。AUX0 は残りの回数で、戦うたびに 1 減らし、0 になるとマスを普通のマスに戻して迷宮のデータを書き戻す。負なら何度でも。出会い方 2(REWARD2) |
-| 11 SCNMSG、AUX2 = 4(SPECIALS p25) | 「SEARCH (Y/N) ?」で Y のとき、AUX0 > 0 なら AUX0 番のモンスター(何度でも。出会い方 0)。AUX0 < 0 ならアイテム |
+| 12 ENCOUNTE (RUNNER p26) | Monster number AUX2 (+ random mod AUX1 if AUX1 > 1). AUX0 is the number of times left; it is decreased by 1 for each battle, and at 0 the square is turned back into a normal square and the maze data is written back. If negative, any number of times. Encounter kind 2 (REWARD2) |
+| 11 SCNMSG, AUX2 = 4 (SPECIALS p25) | On Y to "SEARCH (Y/N) ?", monster number AUX0 if AUX0 > 0 (any number of times; encounter kind 0). An item if AUX0 < 0 |
 
-例: #1 の 1 階の MURPHY'S GHOST は SCNMSG の「調べる」、10 階の WERDNA は ENCOUNTE。
-#3 の SOUL TRAPPER・DELF は、迷宮のデータには出てこない(イベントの処理で出すと思われる)。
+Examples: MURPHY'S GHOST on level 1 of #1 is a SCNMSG "search", and WERDNA on level 10 is ENCOUNTE.
+SOUL TRAPPER and DELF in #3 do not appear in the maze data (they are probably produced by event handling).
 
-ENCOUNTE の残りの回数はゲームが書き換えるので、遊んだディスクでは減っていたり、消えていたりする。
+The game rewrites the times left of ENCOUNTE, so on a disk that has been played they may be lower or gone.
 
-## 2. 宝の表(TREWARD。168 バイト)
+## 2. The reward table (TREWARD, 168 bytes)
 
-1024 バイトに 6 件。PC-DOS 版の UNUSEDXX[3] も 168。
+6 per 1024 bytes. UNUSEDXX[3] in the PC-DOS version is also 168.
 
-| 位置 | 名前 | 内容 |
+| Offset | Name | Contents |
 |---:|---|---|
-| +0 | BCHEST | 宝箱か |
-| +2 | BTRAPTYP | 罠のビット(下の表) |
-| +4 | REWRDCNT | 使う行の数(残りの行には古い値が残っていることがある) |
-| +6 | REWDCALC × 9 | 1 行 9 ワード |
+| +0 | BCHEST | Whether it is a chest |
+| +2 | BTRAPTYP | Trap bits (table below) |
+| +4 | REWRDCNT | Number of rows used (the remaining rows may hold old values) |
+| +6 | REWDCALC × 9 | 9 words per row |
 
-1 行(REWDCALC): PERCENT、ITEM(真ならアイテム)、値 7 つ(A〜G)。
-`乱数 mod 100 ≤ PERCENT` のときだけ、その行の宝が出る(REWARDS p26・PC-98 版 p28)。
+One row (REWDCALC): PERCENT, ITEM (an item if true), 7 values (A–G).
+The row's reward appears only when `random mod 100 ≤ PERCENT` (REWARDS p26; p28 in the PC-98 version).
 
-| 種類 | 計算 |
+| Kind | Calculation |
 |---|---|
-| ゴールド | (A d B + C) × D × (E d F + G)。これが全員で分けられる |
-| アイテム | A(MININDX)+ B(MFACTOR)× 格上げの回数 + 乱数 mod D(RANGE)。格上げは 1d100 ≤ E(PERCBIGR)のあいだ、C(MAXTIMES)回まで。アイテムの数以上になったら最後の番号。D = 0 なら A 番だけ |
+| Gold | (A d B + C) × D × (E d F + G). This is shared by everyone |
+| Item | A (MININDX) + B (MFACTOR) × number of upgrades + random mod D (RANGE). Upgrades continue while 1d100 ≤ E (PERCBIGR), up to C (MAXTIMES) times. If the number reaches the number of items, the last number is used. If D = 0, only number A |
 
-アイテムを受け取るのは、生きていて持ち物が 8 個未満の、乱数で選んだ人(PC-98 版 REWARDS p31)。
+The item is given to a randomly chosen character who is alive and has fewer than 8 possessions (PC-98 REWARDS p31).
 
-### 2.1 Apple II 版 #1 の古い計算
+### 2.1 The old calculation of Apple II #1
 
-Apple II 版 #1 のゲーム本体だけ、アイテムの計算が違う(REWARDS p29)。
+Only the game program of Apple II #1 calculates items differently (REWARDS p29).
 
-- 番号 = A + B × 格上げの回数 + (1d D + 1)。つまり 2 つ大きい番号になる。#1 の宝の表 10 の「1〜15 番」は 3〜17 番になり、LONG SWORD・SHORT SWORD は出ない。
-- 格上げの判定は 1d100 + 1 < E。
-- ダイスの関数は面数 0 を調べない(新しい版は調べる)。
+- Number = A + B × number of upgrades + (1d D + 1). That is, the number is 2 higher. "Items 1–15" of reward table 10 in #1 become items 3–17, and LONG SWORD and SHORT SWORD never appear.
+- The upgrade check is 1d100 + 1 < E.
+- The dice function does not check for 0 sides (newer versions do).
 
-Apple II 版 #2・#3、PC-98・MSX2・PC-DOS 版 #1 は新しい計算。
+Apple II #2 and #3, and #1 of the PC-98, MSX2 and PC-DOS versions use the new calculation.
 
-### 2.2 罠のビット(REWARDS p9・p11)
+### 2.2 Trap bits (REWARDS p9 and p11)
 
-| ビット | 罠 |
+| Bit | Trap |
 |---:|---|
-| 0 | 罠なし(TRAPLESS CHEST) |
-| 1 | 毒針(POISON NEEDLE) |
-| 2 | ガス爆弾(GAS BOMB) |
-| 3 | クロスボウの矢・爆発する箱・木片・刃・スタナーのどれか(乱数 mod 5) |
-| 4 | テレポーター |
-| 5 | メイジブラスター(ANTI-MAGE) |
-| 6 | プリーストブラスター(ANTI-PRIEST) |
-| 7 | 警報(ALARM) |
+| 0 | No trap (TRAPLESS CHEST) |
+| 1 | Poison needle (POISON NEEDLE) |
+| 2 | Gas bomb (GAS BOMB) |
+| 3 | One of crossbow bolt, exploding box, splinters, blades or stunner (random mod 5) |
+| 4 | Teleporter |
+| 5 | Mage blaster (ANTI-MAGE) |
+| 6 | Priest blaster (ANTI-PRIEST) |
+| 7 | Alarm (ALARM) |
 
-立っているビットから 1 つを選ぶ。浅い階では罠なしになりやすい(乱数 mod 15 > 4 + 階 なら罠なし)。
+One of the set bits is chosen. On shallow levels a chest is more likely to have no trap (no trap if random mod 15 > 4 + level).
 
-## 3. WizRoster での表示
+## 3. How WizRoster shows them
 
-ゲームのデータのモンスター一覧に「出現する階」の列を足し、下の説明に、階ごとの確率(先頭のモンスターとして出る確率)、
-決まったマスの戦闘、仲間として出る相手、REWARD1・REWARD2 の宝の中身を出す(`EncounterInfo`)。
+A "Levels" column is added to the monster list of the game data, and the description below it shows the chance on each level (the chance of appearing as the first monster),
+fixed-square battles, the monsters it appears with as a group, and the contents of the REWARD1 and REWARD2 rewards (`EncounterInfo`).
 
-### 3.1 アイテムの入手先
+### 3.1 Where items can be obtained
 
-ゲームのデータのアイテム一覧で、アイテムを選ぶと下の説明に入手先を出す(`EncounterInfo.ItemSourcesText`)。
+Selecting an item in the item list of the game data shows where it can be obtained in the description below (`EncounterInfo.ItemSourcesText`).
 
-- **入手できる戦闘**: 宝の表を逆引きし、そのアイテムが出る表ごとに、1 回の戦闘で出る確率と、その表を使うモンスター(玄室 = REWARD2、うろつき = REWARD1)と出現する階を並べる。
-  確率は、行ごとの「乱数 mod 100 ≤ PERCENT」((PERCENT + 1)%)× 範囲の中でそのアイテムが選ばれる確率の合計。宝箱の罠で中身がなくなる場合は考えない。
-  宝を決めるのは先頭のモンスターなので、仲間として出たモンスターの表は使われない。
-- **入手できるマス**: メッセージのマスの種類 2(手に入れる)と 4(調べる。AUX0 が負)([10](10-maze.md) 2.1)。
-- Apple II 版 #1 は古い計算(番号が 2 ずれる)で逆引きする。
+- **Battles that give it**: the reward tables are searched in reverse, and for each table that can give the item, the chance per battle and the monsters that use the table (room = REWARD2, wandering = REWARD1) and the levels where they appear are listed.
+  The chance is the sum over rows of "random mod 100 ≤ PERCENT" ((PERCENT + 1)%) × the chance that the item is chosen within the range. Losing the contents to a chest trap is not considered.
+  The reward is decided by the first monster, so the tables of monsters that appear as group partners are not used.
+- **Squares that give it**: message squares of kind 2 (obtain) and 4 (search, with a negative AUX0) ([10](10-maze.md) 2.1).
+- For Apple II #1, the reverse search uses the old calculation (the numbers are off by 2).

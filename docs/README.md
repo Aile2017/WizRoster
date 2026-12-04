@@ -1,39 +1,41 @@
-# WizRoster ドキュメント
+# WizRoster documentation
 
-## ディスクの解析結果(`analysis/`)
+English | [日本語](README.ja.md)
 
-UCSD p-System 版 Wizardry #1〜#3(PC-98・PC-DOS・MSX2・Apple II・PC-8801)のディスクイメージを解析した結果。
+## Disk analysis (`analysis/`)
 
-| 文書 | 内容 |
+Results of analyzing the disk images of the UCSD p-System versions of Wizardry #1–#3 (PC-98, PC-DOS, MSX2, Apple II, PC-8801).
+
+| Document | Contents |
 |---|---|
-| [01-disk-images.md](analysis/01-disk-images.md) | イメージの形式(FDI・生イメージ・Apple II・D88)、UCSD のボリュームとディレクトリ、機種ごとのファイル構成、機種とシナリオの見分け方 |
-| [02-scenario-data.md](analysis/02-scenario-data.md) | `SCENARIO.DATA` の目次、データの配置、呪文名の表、経験値の表、種族・職業などの名前、#2・#3 の違い |
-| [03-character-record.md](analysis/03-character-record.md) | キャラクタのレコード(208 バイト)の全項目 |
-| [04-items-and-spells.md](analysis/04-items-and-spells.md) | アイテムのレコード(78 / 46 バイト)、#1 のアイテムと呪文の一覧、機種間の比較 |
-| [05-ascii-krn.md](analysis/05-ascii-krn.md) | アスキー移植版のメッセージファイル `ASCII.KRN` の構造と暗号 |
-| [06-game-program.md](analysis/06-game-program.md) | ゲーム本体(p-code)の解析: セービングスロー、毒、迷宮への置き去り、呪文の回数、レベルアップの HP、戦闘の能力、ボルタック商店の在庫など |
-| [07-verification.md](analysis/07-verification.md) | ゲームで確かめたこと、テストで確かめたこと、まだ分かっていないこと |
-| [08-monsters.md](analysis/08-monsters.md) | モンスターのレコード(158 / 94 バイト)、種族・特殊能力の番号、絵のファイルの形式 |
-| [09-encounters-and-rewards.md](analysis/09-encounters-and-rewards.md) | モンスターの出現(迷宮の各階の出現の範囲、決まったマスの戦闘)と宝の表(ゴールド・アイテム・罠) |
-| [10-maze.md](analysis/10-maze.md) | 迷宮の地図(壁・扉・玄室・特殊なマスの種類と AUX の意味) |
+| [01-disk-images.md](analysis/01-disk-images.md) | Image formats (FDI, raw image, Apple II, D88), UCSD volumes and directories, files on each platform, how to identify the platform and scenario |
+| [02-scenario-data.md](analysis/02-scenario-data.md) | The `SCENARIO.DATA` table of contents, data layout, spell name table, experience table, names of races, classes and so on, differences in #2 and #3 |
+| [03-character-record.md](analysis/03-character-record.md) | Every field of the character record (208 bytes) |
+| [04-items-and-spells.md](analysis/04-items-and-spells.md) | Item records (78 / 46 bytes), lists of items and spells in #1, comparison between platforms |
+| [05-ascii-krn.md](analysis/05-ascii-krn.md) | Structure and cipher of `ASCII.KRN`, the message file of the ASCII ports |
+| [06-game-program.md](analysis/06-game-program.md) | Analysis of the game program (p-code): saving throws, poison, characters left in the maze, spell points, HP on level up, combat abilities, Boltac's stock, and more |
+| [07-verification.md](analysis/07-verification.md) | What was confirmed in the game, what was confirmed by tests, and what is still unknown |
+| [08-monsters.md](analysis/08-monsters.md) | Monster records (158 / 94 bytes), monster class and special ability numbers, the picture file formats |
+| [09-encounters-and-rewards.md](analysis/09-encounters-and-rewards.md) | Monster encounters (encounter ranges on each maze level, fixed-square battles) and reward tables (gold, items, traps) |
+| [10-maze.md](analysis/10-maze.md) | Maze maps (walls, doors, rooms, kinds of special squares and the meaning of their AUX values) |
 
-確かさの表し方(各文書で共通):
+How certainty is marked (common to all documents):
 
-- **確認(ゲーム)**: 書き換えて、ゲームで動作を確かめた
-- **確認(プログラム)**: ゲーム本体の p-code を逆アセンブルして確かめた
-- **確認(データ)**: 複数のディスク・キャラクタの値を突き合わせて確かめた
-- **推測**: 値の傾向や Wizardry の一般的な知識からの推測
-- **不明**: 意味が分からない
+- **Confirmed (game)**: changed the data and checked the behavior in the game
+- **Confirmed (program)**: checked by analyzing the game program (p-code)
+- **Confirmed (data)**: checked by comparing values across several disks and characters
+- **Guess**: inferred from trends in the values or general knowledge of Wizardry
+- **Unknown**: the meaning is not known
 
-## プログラムの仕様(`spec/`)
+## Program specification (`spec/`)
 
-| 文書 | 内容 |
+| Document | Contents |
 |---|---|
-| [01-features.md](spec/01-features.md) | 画面と機能、入力チェック、警告、保存、書き出し・読み込みの形式 |
-| [02-design.md](spec/02-design.md) | 構成(プロジェクト・主なクラス)、処理の流れ、テスト、ビルドと配布 |
+| [01-features.md](spec/01-features.md) | Screens and features, input checks, warnings, saving, export and import formats |
+| [02-design.md](spec/02-design.md) | Structure (projects and main classes), processing flow, tests, building and distribution |
 
-## 調査用のスクリプト
+## Research scripts
 
-`tools/pcode/`: ゲーム本体の p-code を逆アセンブルする Python スクリプト([説明](../tools/pcode/README.md))。
+`tools/pcode/`: Python scripts for analyzing the game program (p-code) ([description](../tools/pcode/README.md)).
 
-`tools/msxpics/`: MSX2 版のモンスターの絵を PC-98・PC-8801 版のイメージに移すツール([説明](../tools/msxpics/README.md))。
+`tools/msxpics/`: a tool that copies the MSX2 monster pictures into PC-98 and PC-8801 images ([description](../tools/msxpics/README.md)).

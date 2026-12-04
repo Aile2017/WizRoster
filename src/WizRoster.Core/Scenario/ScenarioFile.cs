@@ -142,7 +142,7 @@ public sealed class ScenarioFile
 
     /// <summary>
     /// 持ち物の番号に足してある値。#3 は持ち物をすべて「1000 + アイテム番号」で記録する(1000 ちょうどは、なくなった持ち物)。
-    /// #1・#2 は 0。#3 のゲーム本体の逆アセンブルで確かめた(docs/analysis/06-game-program.md)。
+    /// #1・#2 は 0。#3 のゲーム本体のプログラムの解析で確かめた(docs/analysis/06-game-program.md)。
     /// </summary>
     public int ItemNumberBase => GameInfo.IdentifyScenario(this) == 3 ? 1000 : 0;
 

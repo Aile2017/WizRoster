@@ -58,7 +58,7 @@ public static class GameNames
 
     /// <summary>
     /// アイテムの特殊な力(SPECIAL、1〜30)。0 と −1 は「なし」。
-    /// Apple II 版 #1〜#3 の逆アセンブルで確認(docs/analysis/04-items-and-spells.md 1.1)。
+    /// Apple II 版 #1〜#3 のプログラムの解析で確認(docs/analysis/04-items-and-spells.md 1.1)。
     /// </summary>
     public static string ItemSpecial(int value) => value switch
     {

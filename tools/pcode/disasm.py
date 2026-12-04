@@ -1,4 +1,4 @@
-"""UCSD p-code(II.1 / Apple Pascal 1.1 系)の簡易逆アセンブラ(調査用)。
+"""UCSD p-code(II.1 / Apple Pascal 1.1 系)の命令を一覧にする簡易ツール(調査用)。
 
 オペランドの種類:
   ub = 符号なし 1 バイト、sb = 符号付き 1 バイト(ジャンプ)、

@@ -5,7 +5,7 @@
   python -I tools/pcode/wizpcode.py segments <イメージ>
       セグメントと手続きの数の一覧
   python -I tools/pcode/wizpcode.py disasm <イメージ> <セグメント名> <手続き番号>
-      手続きを逆アセンブルする
+      手続きの命令を一覧にする
   python -I tools/pcode/wizpcode.py saves <イメージ>
       セービングスロー(キャラクタ +48)を読み書きする箇所、汎用の判定の呼び出し元、職業・種族の補正の表
   python -I tools/pcode/wizpcode.py field <イメージ> <ワード位置>

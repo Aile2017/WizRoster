@@ -1,274 +1,276 @@
-# 06. ゲーム本体(p-code)の解析
+# 06. Analysis of the game program (p-code)
 
-セービングスローや毒の扱いは、データを眺めるだけでは分からないので、ゲーム本体を逆アセンブルして確かめた。
-対象は Apple II 版 #1〜#3 の `WIZARDRY.CODE` と、PC-98 版 #1 の `SYSTEM.PASCAL`。
-どちらも UCSD p-System II 系(Apple Pascal 1.1 相当)の p-code で、同じ方法で読める。
-使ったスクリプトは `tools/pcode/`。
+English | [日本語](06-game-program.ja.md)
 
-## 1. コードファイルの形式
+How saving throws and poison work cannot be learned just by looking at the data, so they were confirmed by analyzing the game program.
+The subjects are `WIZARDRY.CODE` of Apple II #1–#3 and `SYSTEM.PASCAL` of PC-98 #1.
+Both are p-code for the UCSD p-System II family (equivalent to Apple Pascal 1.1) and can be read the same way.
+The scripts used are in `tools/pcode/`.
 
-- ブロック 0 がセグメント辞書: +0 から 16 件の (開始ブロック, 長さ[バイト])、+64 から 16 件の名前(8 文字)。
-- セグメントの末尾: 最後のワードが (セグメント番号, 手続きの数)。その前に、各手続きの属性表への自己相対ポインタが並ぶ。
-  属性表は (手続き番号, レキシカルレベル)、その前のワードが入口、さらに前が出口(どちらも自己相対)。
+## 1. Code file format
 
-セグメント(Apple II 版 #1):
+- Block 0 is the segment dictionary: 16 entries of (first block, length in bytes) from +0, and 16 names (8 characters) from +64.
+- At the end of a segment: the last word is (segment number, number of procedures). Before it are self-relative pointers to the attribute table of each procedure.
+  An attribute table is (procedure number, lexical level); the word before it is the entry point, and the one before that the exit (both self-relative).
 
-| セグメント | 推測される役割 |
+Segments (Apple II #1):
+
+| Segment | Probable role |
 |---|---|
-| WIZARDRY | 本体(共通の手続き) |
-| UTILITIE | 共通の処理(セービングスローの計算など) |
-| SHOPS | 城の施設(全滅の処理もここ) |
-| SPECIALS | 迷宮の特殊な場所 |
-| COMBAT / CINIT / CUTIL / MELEE | 戦闘 |
-| CASTASPE | 呪文を唱える |
-| SWINGASW | 攻撃(敵の打撃・ブレス) |
-| CASTLE | 城 |
-| ROLLER | キャラクタの作成 |
-| CAMP | キャンプ |
-| REWARDS | 戦闘後の宝箱・経験値 |
-| RUNNER | 迷宮の移動 |
+| WIZARDRY | Main program (common procedures) |
+| UTILITIE | Common processing (calculating saving throws, etc.) |
+| SHOPS | Castle facilities (the party wipeout handling is here too) |
+| SPECIALS | Special places in the maze |
+| COMBAT / CINIT / CUTIL / MELEE | Combat |
+| CASTASPE | Casting spells |
+| SWINGASW | Attacks (enemy hits and breath) |
+| CASTLE | The castle |
+| ROLLER | Character creation |
+| CAMP | Camp |
+| REWARDS | Chests and experience after combat |
+| RUNNER | Moving in the maze |
 
-PC-98 版は、これに KANJIREA(漢字の読み込み)と GAMEUTIL が加わり、並び順が少し違う。
-文字列は `ASCII.KRN` のメッセージ番号(`LDCI 番号`)で出すので、逆アセンブルに文字列は出ない。
+The PC-98 version adds KANJIREA (reading kanji) and GAMEUTIL, and the order is slightly different.
+Strings are output by `ASCII.KRN` message number (`LDCI number`), so no strings appear in the analyzed instruction listing.
 
-## 2. 探し方
+## 2. How to find things
 
-キャラクタはグローバルの配列(`LAO 74`、1 人 104 ワード)。項目の読み書きは、レコードの先頭から
-`INC n`(n ワード進む)や `IND n`(n ワード目を読む)で行う。5 ビット詰めの配列は `IXP 3 5`(1 ワードに 3 つ、5 ビット)で要素を指す。
+Characters are a global array (`LAO 74`, 104 words per character). Fields are read and written from the start of the record
+with `INC n` (advance n words) and `IND n` (read word n). Elements of 5-bit packed arrays are addressed with `IXP 3 5` (3 per word, 5 bits).
 
-| 調べたいもの | 探した命令の並び |
+| What to find | Instruction sequence searched for |
 |---|---|
-| セービングスロー(+48 = 24 ワード目) | `INC 24 ; (番号) ; IXP 3 5 ; LDP`(読む)/ `… ; STP`(書く) |
-| 能力値(+44 = 22 ワード目) | `INC 22 ; (番号) ; IXP 3 5` |
-| 毒・置き去りの位置(+200 = 100 ワード目) | `INC 100` / `IND 100` |
+| Saving throws (+48 = word 24) | `INC 24 ; (number) ; IXP 3 5 ; LDP` (read) / `… ; STP` (write) |
+| Attributes (+44 = word 22) | `INC 22 ; (number) ; IXP 3 5` |
+| Poison and left-in-maze location (+200 = word 100) | `INC 100` / `IND 100` |
 
-主な命令(II 系): `SLDC n`(定数、0〜127)、`SLDL n` / `LDL n`(ローカル変数)、`LAO n`(グローバルの番地)、
-`IXA n`(n ワードの要素の配列の添字)、`INC n` / `IND n`、`IXP a b`、`LDP` / `STP`、`CIP` / `CLP` / `CXP`(手続きの呼び出し)、
-`XJP`(表によるジャンプ。case 文)、`FJP`(偽なら飛ぶ)、`CSP 4`(EXIT)。
+Main instructions (II family): `SLDC n` (constant, 0–127), `SLDL n` / `LDL n` (local variable), `LAO n` (global address),
+`IXA n` (array index for n-word elements), `INC n` / `IND n`, `IXP a b`, `LDP` / `STP`, `CIP` / `CLP` / `CXP` (procedure calls),
+`XJP` (table jump; case statement), `FJP` (jump if false), `CSP 4` (EXIT).
 
-## 3. 分かったこと
+## 3. Findings
 
-### 3.1 セービングスロー(+48)
+### 3.1 Saving throws (+48)
 
-| 手続き(Apple II #1 / PC-98 #1) | 処理 |
+| Procedure (Apple II #1 / PC-98 #1) | Processing |
 |---|---|
-| SWINGASW p11 / p14 | 汎用の判定。引数は (効果, 使うセービングスローの番号, 抵抗ビット, メッセージ)。`乱数 mod 20 > 値` なら避ける。+196 の抵抗ビットが立っていても避ける。状態が死亡以上なら何もしない |
-| SWINGASW p9 / (同) | 敵の打撃の追加効果。上の汎用の判定を 4 通りに呼ぶ(下の表) |
-| SWINGASW p6 / CASTASPE p32 | ブレス(`BREATHES!`)。ダメージ = 敵の HP ÷ 2。`乱数 mod 20 ≥ 4 番目の値` なら半減。抵抗ビットでさらに半減 |
-| CASTASPE p10 / なし | 敵の沈黙の呪文をパーティーが受けたとき。避ける確率 = 100 − 5 × 5 番目の値(%)。PC-98 版にはこの処理がない(沈黙はこちらが敵にかけるものだけ) |
-| REWARDS p12 / p14 | 宝箱の罠。ガス爆弾は全員に 4 番目で判定し、失敗すると毒の量 +1 |
-| REWARDS p14 / p16 | 宝箱の罠(職業で分岐するもの)。5 番目で判定 |
-| UTILITIE p25 / p15 | 値の計算(下の式) |
-| UTILITIE p35 / p27 | 1 つの値から引く(1 未満にしない) |
-| ROLLER p10 / − | キャラクタ作成時に 5 つとも 16 にする |
+| SWINGASW p11 / p14 | The general check. Arguments are (effect, number of the saving throw to use, resistance bit, message). Avoided if `random mod 20 > value`. Also avoided if the resistance bit at +196 is set. Does nothing if the status is dead or worse |
+| SWINGASW p9 / (same) | Extra effects of enemy hits. Calls the general check above in 4 ways (table below) |
+| SWINGASW p6 / CASTASPE p32 | Breath (`BREATHES!`). Damage = enemy HP ÷ 2. Halved if `random mod 20 ≥ 4th value`. Halved again by the resistance bit |
+| CASTASPE p10 / none | When the party is hit by an enemy silence spell. Chance of avoiding = 100 − 5 × 5th value (%). The PC-98 version does not have this (silence is only something the party casts on enemies) |
+| REWARDS p12 / p14 | Chest traps. The gas bomb checks everyone with the 4th value; failing adds 1 to the amount of poison |
+| REWARDS p14 / p16 | Chest traps (those that branch by class). Checked with the 5th value |
+| UTILITIE p25 / p15 | Calculating the values (formula below) |
+| UTILITIE p35 / p27 | Subtracting from one value (not below 1) |
+| ROLLER p10 / − | Sets all 5 to 16 when a character is created |
 
-汎用の判定の呼び出し(#1〜#3、Apple II・PC-98 で同じ):
+Calls of the general check (the same in #1–#3, Apple II and PC-98):
 
-| メッセージ | 効果 | 使う番号(0 から) | 抵抗ビット | 失敗したとき |
+| Message | Effect | Number used (from 0) | Resistance bit | On failure |
 |---|---:|---:|---:|---|
-| POISONED | 1 | 0 | 3 | 毒の量(+200)を 1 にする |
-| PARALYZED | 2 | 0 | 0(なし) | 状態を 3(麻痺)にする |
-| STONED | 0 | 1 | 5 | 状態を 4(石化)にする |
-| CRITICALLY HIT | 3 | 0 | 0(なし) | 状態を 5(死亡)、HP を 0 にする |
+| POISONED | 1 | 0 | 3 | Sets the amount of poison (+200) to 1 |
+| PARALYZED | 2 | 0 | 0 (none) | Sets the status to 3 (paralyzed) |
+| STONED | 0 | 1 | 5 | Sets the status to 4 (stoned) |
+| CRITICALLY HIT | 3 | 0 | 0 (none) | Sets the status to 5 (dead) and HP to 0 |
 
-まとめると、5 つのセービングスローの用途は次のとおり。3 番目はどの判定にも使われていない(#1〜#3 とも)。
+In summary, the 5 saving throws are used as follows. The third is not used by any check (in all of #1–#3).
 
-| 番号 | 用途 | 避ける条件(r = 0〜19 の乱数) | 値 1 で避ける確率 | 値 19 で避ける確率 |
+| Number | Use | Condition for avoiding (r = random 0–19) | Chance of avoiding at value 1 | Chance of avoiding at value 19 |
 |---|---|---|---:|---:|
-| 1 | 毒・麻痺・クリティカル(即死) | r > 値 | 90% | 0% |
-| 2 | 石化 | r > 値 | 90% | 0% |
-| 3 | (使われない) | − | − | − |
-| 4 | ブレス(半減)、ガス爆弾 | r ≥ 値 | 95% | 5% |
-| 5 | 呪文(Apple II 版の沈黙)、職業別の罠 | 沈黙: 100 − 5 × 値 % | 95% | 5% |
+| 1 | Poison, paralysis, critical hit (instant death) | r > value | 90% | 0% |
+| 2 | Stoning | r > value | 90% | 0% |
+| 3 | (not used) | − | − | − |
+| 4 | Breath (half damage), gas bomb | r ≥ value | 95% | 5% |
+| 5 | Spells (silence in the Apple II version), class-specific traps | Silence: 100 − 5 × value % | 95% | 5% |
 
-値の計算(UTILITIE p25 / p15):
+Calculating the values (UTILITIE p25 / p15):
 
-1. 基本値 = 20 − レベル ÷ 5 − 運 ÷ 6(1 未満なら 1)。5 つすべてに入れる。
-2. 職業で引く(case 0〜7): 戦士 1 番目 −3 / 魔術師 5 番目 −3 / 僧侶 2 番目 −3 / 盗賊 4 番目 −3 /
-   司教 3・5・2 番目 −2 / 侍 1・5 番目 −2 / 君主 1・2 番目 −2 / 忍者 1 番目 −3・2 番目 −2・3 番目 −4・4 番目 −3・5 番目 −2
-3. 種族で引く(case 1〜5): 人間 1 番目 −1 / エルフ 3 番目 −2 / ドワーフ 4 番目 −4 / ノーム 2 番目 −2 / ホビット 5 番目 −3
-4. どれも 1 未満にはしない。
+1. Base value = 20 − level ÷ 5 − luck ÷ 6 (1 if less than 1). Put into all 5.
+2. Subtract by class (case 0–7): fighter 1st −3 / mage 5th −3 / priest 2nd −3 / thief 4th −3 /
+   bishop 3rd, 5th, 2nd −2 / samurai 1st, 5th −2 / lord 1st, 2nd −2 / ninja 1st −3, 2nd −2, 3rd −4, 4th −3, 5th −2
+3. Subtract by race (case 1–5): human 1st −1 / elf 3rd −2 / dwarf 4th −4 / gnome 2nd −2 / hobbit 5th −3
+4. None goes below 1.
 
-実際のキャラクタの値と一致した(T1: 盗賊・人間・Lv1 → 18, 19, 19, 16, 19。GUYDOMAN: 戦士・ドワーフ・Lv12 → 15, 18, 18, 14, 18 など 7 人)。
-PC-98 版は、汎用の判定の引数、補正の表、基本値の式がすべて Apple II 版と同じだった。
+This matched the values of real characters (T1: thief, human, Lv1 → 18, 19, 19, 16, 19; GUYDOMAN: fighter, dwarf, Lv12 → 15, 18, 18, 14, 18; 7 characters in all).
+In the PC-98 version the arguments of the general check, the modifier tables and the base value formula were all the same as in the Apple II version.
 
-### 3.2 毒と置き去り(+200〜+206)
+### 3.2 Poison and being left in the maze (+200–+206)
 
-`INC 100` / `IND 100` を使う箇所(Apple II 版 #1):
+Places that use `INC 100` / `IND 100` (Apple II #1):
 
-| 手続き | 処理 |
+| Procedure | Processing |
 |---|---|
-| SWINGASW p11 | 毒を受けたとき +200 を 1 にする |
-| REWARDS p12 | ガス爆弾: +200 に 1 を足す |
-| RUNNER p28 | 迷宮を 1 歩ごとに HP = HP − 毒の量 + HEALPTS(+178)。0 以下で死亡し、毒を 0 にする |
-| CASTLE p3、CAMP p32 | +200 が 0 でなければ状態の欄に `POISON` と表示する |
-| CASTASPE p27、CAMP p6・p11 | 治療(`IS UNPOISONED!`、`CURED`)で 0 にする |
-| CAMP p33 | キャンプからの中断: 各メンバーの INMAZE を 0、+200・+202・+204 に今の X・Y・階、年齢に 25 週を足してディスクに書く |
-| SHOPS p24(p21 の `YOUR ENTIRE PARTY HAS BEEN SLAUGHTERED` から) | 全滅: 状態を死亡にし、死んだ場所を +200〜+204 に書く。一定の確率で −1, −1, −1(行方不明) |
-| SPECIALS p5 | 迷宮でキャラクタを拾う(`GET WHO`): +200〜+204 を 0 にする |
-| CASTLE p9 | 酒場: INMAZE が真か +204 が 0 でなければ `** OUT **` |
-| SHOPS p30、CAMP p29・p30 | +206 の称号のビット(クリアの印)の設定と表示 |
+| SWINGASW p11 | Sets +200 to 1 when poisoned |
+| REWARDS p12 | Gas bomb: adds 1 to +200 |
+| RUNNER p28 | For each step in the maze, HP = HP − amount of poison + HEALPTS (+178). At 0 or less the character dies and poison is set to 0 |
+| CASTLE p3, CAMP p32 | Shows `POISON` in the status column if +200 is not 0 |
+| CASTASPE p27, CAMP p6 and p11 | A cure (`IS UNPOISONED!`, `CURED`) sets it to 0 |
+| CAMP p33 | Suspending from camp: for each member, sets INMAZE to 0, writes the current X, Y and level to +200, +202 and +204, adds 25 weeks to the age, and writes to the disk |
+| SHOPS p24 (from `YOUR ENTIRE PARTY HAS BEEN SLAUGHTERED` in p21) | Party wipeout: sets the status to dead and writes the place of death to +200–+204. With some probability writes −1, −1, −1 (missing) |
+| SPECIALS p5 | Picking up characters in the maze (`GET WHO`): sets +200–+204 to 0 |
+| CASTLE p9 | Tavern: `** OUT **` if INMAZE is true or +204 is not 0 |
+| SHOPS p30, CAMP p29 and p30 | Setting and showing the award bits (clear marks) at +206 |
 
-### 3.3 呪文の回数(+146 MAGESP・+160 PRIESTSP)
+### 3.3 Spell points (+146 MAGESP, +160 PRIESTSP)
 
-城のセグメントで計算し直す(Apple II 版 #1)。回数は覚えている呪文とレベルから毎回作り直すので、回数だけ書き換えても効かない([07-verification.md](07-verification.md))。
+Recalculated in the castle segment (Apple II #1). The points are rebuilt every time from the known spells and the level, so rewriting only the points has no lasting effect ([07-verification.md](07-verification.md)).
 
-| 手続き | 処理 |
+| Procedure | Processing |
 |---|---|
-| CASTLE p18 | 全体。p24・p23 を呼んだあと、職業(+36)で分岐して p20・p21 を呼ぶ |
-| CASTLE p23 / p24 | 魔術師 / 僧侶の各段の回数を、その段で覚えている呪文の数にする(p22 が呪文番号の範囲のビットを数える) |
-| CASTLE p21 / p20 | 魔術師 / 僧侶の回数に、レベルによる回数を当てはめる(どちらも p19 を呼ぶ) |
-| CASTLE p19 | レベルによる回数。引数は (開始, 間隔) |
+| CASTLE p18 | The whole process. After calling p24 and p23, branches on the class (+36) and calls p20 and p21 |
+| CASTLE p23 / p24 | Sets the mage / priest points of each level to the number of known spells of that level (p22 counts the bits in the range of spell numbers) |
+| CASTLE p21 / p20 | Applies the level-based points to the mage / priest points (both call p19) |
+| CASTLE p19 | Level-based points. Arguments are (start, step) |
 
-p18 は CASTLE p26(レベルアップ。3.4)・p28・p35 から呼ばれる。
+p18 is called from CASTLE p26 (level up; 3.4), p28 and p35.
 
-段ごとの呪文番号の範囲: 魔術師 1〜4・5〜6・7〜8・9〜11・12〜14・15〜18・19〜21、
-僧侶 22〜26・27〜30・31〜34・35〜38・39〜44・45〜48・49〜50。
+Spell number ranges for each spell level: mage 1–4, 5–6, 7–8, 9–11, 12–14, 15–18, 19–21;
+priest 22–26, 27–30, 31–34, 35–38, 39–44, 45–48, 49–50.
 
-計算(p19):
+Calculation (p19):
 
-1. 1 段目から順に `n = レベル − 開始 − (段 − 1) × 間隔` を求め、n が 0 より大きく今の回数より大きければ n にする(n が 0 以下になったら打ち切り)。
-2. 最後に 1〜7 段のどれも 9 を超えないようにする。
+1. From spell level 1 upward, compute `n = level − start − (spell level − 1) × step`; if n is greater than 0 and greater than the current points, set the points to n (stop when n reaches 0 or less).
+2. Finally make sure none of spell levels 1–7 exceeds 9.
 
-つまり各段の回数は「覚えている数」と「レベルから出す数」の多いほうで、9 が上限。
-低いレベルでも、覚えている呪文の数だけは使える(例: レベル 1 の魔術師に全呪文を覚えさせると、7 段目は 3 回)。
+So the points of each spell level are the larger of "the number known" and "the number from the character level", with a maximum of 9.
+Even at a low level, a character can use as many points as the number of spells known (for example, a level 1 mage who knows every spell has 3 points at spell level 7).
 
-| 職業 | 系統 | 開始 | 間隔 | 7 段目が 1 回になるレベル | 7 段目が 9 回(全段 9 回)になるレベル |
+| Class | School | Start | Step | Level where spell level 7 gets 1 point | Level where spell level 7 gets 9 points (all levels 9) |
 |---|---|---:|---:|---:|---:|
-| 魔術師 | 魔術師 | 0 | 2 | 13 | 21 |
-| 僧侶 | 僧侶 | 0 | 2 | 13 | 21 |
-| 司教 | 魔術師 | 0 | 4 | 25 | 33 |
-| 司教 | 僧侶 | 3 | 4 | 28 | 36 |
-| 侍 | 魔術師 | 3 | 3 | 22 | 30 |
-| 君主 | 僧侶 | 3 | 2 | 16 | 24 |
+| Mage | Mage | 0 | 2 | 13 | 21 |
+| Priest | Priest | 0 | 2 | 13 | 21 |
+| Bishop | Mage | 0 | 4 | 25 | 33 |
+| Bishop | Priest | 3 | 4 | 28 | 36 |
+| Samurai | Mage | 3 | 3 | 22 | 30 |
+| Lord | Priest | 3 | 2 | 16 | 24 |
 
-7 段目が 9 回になるレベルは `9 + 開始 + 6 × 間隔`。
-戦士・盗賊・忍者はレベルによる回数がないが、p23・p24 は全職業に行うので、覚えている呪文があればその数だけ回数がつくはず(ゲームでは試していない)。
-PC-98 版など、ほかの機種・シナリオでは確かめていない。
+The level where spell level 7 gets 9 points is `9 + start + 6 × step`.
+Fighters, thieves and ninjas get no level-based points, but p23 and p24 run for every class, so if they know spells they should get that many points (not tried in the game).
+This has not been checked in the PC-98 version or other platforms and scenarios.
 
-### 3.4 レベルアップと最大 HP(+136 HPMAX)
+### 3.4 Level up and max HP (+136 HPMAX)
 
-| 手続き | 処理 |
+| Procedure | Processing |
 |---|---|
-| CASTLE p26 | レベルアップ(`YOU MADE A LEVEL!`)。レベル(+132)を 1 上げ、最高レベル(+130)より大きければ合わせる。p18(呪文の回数)を呼ぶ。最大 HP を計算し直す |
-| CASTLE p27 | 1 レベル分の HP |
+| CASTLE p26 | Level up (`YOU MADE A LEVEL!`). Raises the level (+132) by 1 and, if it is greater than the highest level (+130), sets that to match. Calls p18 (spell points). Recalculates max HP |
+| CASTLE p27 | HP for one level |
 
-1 レベル分の HP(p27) = 職業のダイス + 生命力(能力値の 4 番目)の補正。1 未満なら 1。
+HP for one level (p27) = the class die + the vitality modifier (the 4th attribute). 1 if less than 1.
 
-| 職業 | ダイス |
+| Class | Die |
 |---|---|
-| 戦士・君主 | 1〜10 |
-| 僧侶・侍 | 1〜8 |
-| 盗賊・司教・忍者 | 1〜6 |
-| 魔術師 | 1〜4 |
+| Fighter, lord | 1–10 |
+| Priest, samurai | 1–8 |
+| Thief, bishop, ninja | 1–6 |
+| Mage | 1–4 |
 
-| 生命力 | 3 | 4〜5 | 6〜15 | 16 | 17 | 18 |
+| Vitality | 3 | 4–5 | 6–15 | 16 | 17 | 18 |
 |---|---:|---:|---:|---:|---:|---:|
-| 補正 | −2 | −1 | 0 | +1 | +2 | +3 |
+| Modifier | −2 | −1 | 0 | +1 | +2 | +3 |
 
-最大 HP(p26):
+Max HP (p26):
 
-1. 新しいレベルの数だけ p27 を呼んで合計する(1 レベル分ずつ足すのではなく、全部振り直す)。侍だけは 1 回多く呼ぶ。
-2. 合計が今の最大 HP 以下なら、最大 HP + 1 にする。最大 HP が下がることはなく、レベルアップのたびに 1 以上増える。
+1. Call p27 once for each level of the new level and add them up (it does not add one level's worth; it rerolls everything). Samurai alone get one extra call.
+2. If the total is not more than the current max HP, set max HP + 1. Max HP never goes down and increases by at least 1 at every level up.
 
-振り直しが下回ったときも +1 で残るので、最大 HP は平均(レベル × 1 レベル分の平均)より少し高めに寄る。
-レベル 36 の目安(レベル 1 の HP を 1 レベル分として、上の手順を 2 万回試した平均。カッコ内は下位 10%〜上位 10%):
+Even when the reroll comes out lower, +1 is kept, so max HP tends to be a little above average (level × the average for one level).
+Rough figures at level 36 (the average of 20,000 trials of the steps above, taking the level 1 HP as one level's worth; the bottom 10% to top 10% in parentheses):
 
-| 職業 | 生命力 6〜15 | 生命力 18 |
+| Class | Vitality 6–15 | Vitality 18 |
 |---|---:|---:|
-| 戦士・君主 | 211(197〜226) | 315(300〜332) |
-| 侍 | 177(166〜189) | 285(272〜298) |
-| 僧侶 | 172(161〜184) | 277(264〜290) |
-| 盗賊・司教・忍者 | 134(126〜143) | 239(229〜249) |
-| 魔術師 | 95(90〜101) | 200(194〜207) |
+| Fighter, lord | 211 (197–226) | 315 (300–332) |
+| Samurai | 177 (166–189) | 285 (272–298) |
+| Priest | 172 (161–184) | 277 (264–290) |
+| Thief, bishop, ninja | 134 (126–143) | 239 (229–249) |
+| Mage | 95 (90–101) | 200 (194–207) |
 
-キャラクタ作成時の最初の HP(ROLLER)と、転職したときの HP は追っていない。
+The initial HP at character creation (ROLLER) and the HP on changing class have not been traced.
 
-### 3.5 戦闘の能力(+174〜+198)
+### 3.5 Combat abilities (+174–+198)
 
-UTILITIE p25(セービングスローと同じ手続き)が、職業・レベル・力から初期値を入れ、持ち物と装備の分を足す。
-p25 は装備の処理そのもので、引数が偽のときは装備をすべて外して種類ごとに選ばせ(p32、`SELECT WEAPON FOR` など)、
-真のときは今の装備のまま計算し直す(p31)。
-そのため、エディタで持ち物や装備を変えても、この節の値とセービングスローは古いまま残る。ゲームで装備し直すと計算し直される。
-アイテムのレコード(TOBJREC)は p26・p29・p30 で読み、`LDA 16` からの 39 ワードに置く(`LOD 32` = 種類、`LOD 33` = 属性、
-`LOD 43` = 装備できる職業、`LOD 44` = HEALPTS、`LDA 45` = 防御の対象、`LDA 46` = 抵抗、`LOD 47` = AC 補正、`LOD 48` = 命中補正、
-`LDA 49` = ダメージ 3 ワード、`LOD 52` = 攻撃回数、`LOD 53` = クリティカル、`LDA 54` = 倍打の対象)。
+UTILITIE p25 (the same procedure as for saving throws) sets initial values from class, level and strength, then adds the effects of possessions and equipment.
+p25 is the equipment process itself: when its argument is false it unequips everything and lets the player choose by type (p32, `SELECT WEAPON FOR` and so on);
+when true it recalculates with the current equipment (p31).
+So if the editor changes possessions or equipment, the values in this section and the saving throws stay as they were. The game recalculates them when the character re-equips.
+The item record (TOBJREC) is read in p26, p29 and p30 into 39 words from `LDA 16` (`LOD 32` = type, `LOD 33` = alignment,
+`LOD 43` = classes that can equip, `LOD 44` = HEALPTS, `LDA 45` = protection, `LDA 46` = resistance, `LOD 47` = AC modifier, `LOD 48` = to-hit modifier,
+`LDA 49` = 3 words of damage, `LOD 52` = number of attacks, `LOD 53` = critical hit, `LDA 54` = purposed-against).
 
-初期値(p25。力は能力値の 1 番目):
+Initial values (p25; strength is the 1st attribute):
 
-| 項目 | 初期値 |
+| Field | Initial value |
 |---|---|
-| +174 命中の補正 | 戦士・僧侶・侍・君主・忍者は 2 + レベル ÷ 3、魔術師・盗賊・司教はレベル ÷ 5。力 16 以上なら + (力 − 15)、力 5 以下なら + (力 − 6) |
+| +174 to-hit modifier | Fighter, priest, samurai, lord, ninja: 2 + level ÷ 3; mage, thief, bishop: level ÷ 5. Plus (strength − 15) if strength is 16 or more, plus (strength − 6) if strength is 5 or less |
 | +176 AC | 10 |
-| +178 HP 回復量 | 0 |
-| +180 クリティカル | 忍者だけ真 |
-| +182 攻撃回数 | 1。戦士・侍・君主・忍者は + レベル ÷ 5、忍者はさらに + 1。10 を超えたら 10 |
-| +184〜+188 ダメージ | 2d2 + 0(忍者は 2d4)。力 16 以上なら加算 = 力 − 15 |
-| +190〜+198 | 0(p36 で消す) |
+| +178 HP regained | 0 |
+| +180 critical hit | True only for ninjas |
+| +182 number of attacks | 1. Fighter, samurai, lord, ninja: + level ÷ 5; ninjas a further + 1. 10 if it exceeds 10 |
+| +184–+188 damage | 2d2 + 0 (2d4 for ninjas). If strength is 16 or more, bonus = strength − 15 |
+| +190–+198 | 0 (cleared in p36) |
 
-持ち物(p29。装備していなくても、持っているだけで効く):
+Possessions (p29; they work just by being carried, even if not equipped):
 
-- +178 = 持ち物の HEALPTS の最大値(足し算ではない)。
-- +190 に防御の対象、+194 に抵抗のビットを OR する。
+- +178 = the maximum HEALPTS of the possessions (not the sum).
+- The protection bits are ORed into +190 and the resistance bits into +194.
 
-装備(p31 が装備している品ごとに p30 を呼ぶ):
+Equipment (p31 calls p30 for each equipped item):
 
-- アイテムの属性が 0 か、キャラクタの属性と同じとき:
-  - 攻撃回数 = 今の値とアイテムの値の大きいほう
-  - AC −= AC 補正、命中の補正 += 命中補正
-  - 武器(種類 0)なら: ダメージ = 武器の値(加算には力の分を足す)、クリティカル |= 武器の値、+198 = 武器の倍打の対象
-- 属性が合わないとき: 命中の補正 − 1、AC + 1、クリティカルを消し、その品を呪われた状態にする。
-- 忍者は、装備がひとつもなければ最後に AC −= レベル ÷ 3 + 2。
+- When the item's alignment is 0 or the same as the character's:
+  - Number of attacks = the larger of the current value and the item's value
+  - AC −= AC modifier, to-hit modifier += to-hit modifier
+  - For a weapon (type 0): damage = the weapon's values (the strength part is added to the bonus), critical hit |= the weapon's value, +198 = the weapon's purposed-against
+- When the alignment does not match: to-hit modifier − 1, AC + 1, critical hit cleared, and the item becomes cursed.
+- For a ninja with no equipment at all, finally AC −= level ÷ 3 + 2.
 
-戦闘での使い方:
+How they are used in combat:
 
-| 項目 | 手続き | 使い方 |
+| Field | Procedure | Use |
 |---|---|---|
-| +174 | SWINGASW p15 | 命中に必要な値 = 21 − 敵の値 − 命中の補正 + 敵の AC − 3 × 隊列(1〜19 に収める)。0〜19 の乱数がこれ以上なら当たる |
-| +182 | SWINGASW p15 | 1 回の攻撃でこの回数だけ命中の判定をする |
-| +184 | SWINGASW p15 | 当たるたびにダイスを振る。敵が眠っていれば 2 倍 |
-| +198 | SWINGASW p15 | 敵の種類のビットが立っていればダメージ 2 倍(倍打) |
-| +180 | SWINGASW p15 | 真でダメージが 0 より大きいとき、確率 min(レベル × 2, 50)% で判定し、0〜34 の乱数が敵の値 + 10 より大きければ首をはねる |
-| +190 / +192 | CINIT p8、CUTIL p20・p21 | 戦闘の始めに +190 を +192 に写す。+192 に敵の種類のビットが立っていると、その敵の行動が 50% で取りやめになる(CUTIL p21) |
-| +194 / +196 | CINIT p8、SWINGASW p6・p10・p11 | 戦闘の始めに +194 を +196 に写す。+196 のビットで抵抗(3.1。ビット 4 = レベル吸収を防ぐ) |
+| +174 | SWINGASW p15 | Value needed to hit = 21 − enemy value − to-hit modifier + enemy AC − 3 × rank (kept within 1–19). A hit if a random 0–19 is at least this |
+| +182 | SWINGASW p15 | One attack makes this many hit checks |
+| +184 | SWINGASW p15 | The dice are rolled for each hit. Doubled if the enemy is asleep |
+| +198 | SWINGASW p15 | Double damage if the bit of the enemy's kind is set (purposed-against) |
+| +180 | SWINGASW p15 | When true and the damage is more than 0, checked with probability min(level × 2, 50)%; decapitates if a random 0–34 is greater than the enemy value + 10 |
+| +190 / +192 | CINIT p8, CUTIL p20 and p21 | +190 is copied to +192 at the start of a battle. If the bit of an enemy's kind is set in +192, that enemy's action is cancelled 50% of the time (CUTIL p21) |
+| +194 / +196 | CINIT p8, SWINGASW p6, p10 and p11 | +194 is copied to +196 at the start of a battle. The bits of +196 give resistance (3.1; bit 4 prevents level drain) |
 
-### 3.6 ボルタック商店の在庫(アイテムの BOLTACXX)
+### 3.6 Boltac's stock (BOLTACXX of items)
 
-SHOPS セグメント(Apple II 版 #1)。アイテムのレコードは `LDA 3` からの 39 ワードに読み、在庫数は `LOD 28`(25 ワード目 = +50)。
+The SHOPS segment (Apple II #1). The item record is read into 39 words from `LDA 3`, and the stock count is `LOD 28` (word 25 = +50).
 
-| 手続き | 処理 |
+| Procedure | Processing |
 |---|---|
-| SHOPS p13 / p14 | 品物の一覧。在庫が 0 以外で、呪われていない(`LOD 21`)品だけを出す |
-| SHOPS p15 | 購入(`PURCHASE WHICH ITEM`)。在庫が 0 なら `YOU BOUGHT THE LAST ONE`。買えたら在庫が 0 より大きいときだけ 1 減らし、レコードを SCENARIO.DATA に書き戻す |
-| SHOPS p19 | 売却・呪いを解く・鑑定。売却のときだけ、在庫が −1 より大きければ 1 増やして書き戻す |
+| SHOPS p13 / p14 | The list of goods. Shows only items whose stock is not 0 and that are not cursed (`LOD 21`) |
+| SHOPS p15 | Buying (`PURCHASE WHICH ITEM`). If the stock is 0, `YOU BOUGHT THE LAST ONE`. After a purchase, decreases the stock by 1 only if it is greater than 0, and writes the record back to SCENARIO.DATA |
+| SHOPS p19 | Selling, uncursing and identifying. Only when selling, increases the stock by 1 if it is greater than −1, and writes it back |
 
-- 在庫 −1 は無限(増えも減りもしない)。0 は店に並ばない。
-- 在庫は SCENARIO.DATA のアイテム表にあるので、ディスクごとに持つ(キャラクタと同じディスクに書かれる)。
+- A stock of −1 is unlimited (it neither increases nor decreases). 0 means not sold in the shop.
+- The stock is in the SCENARIO.DATA item table, so each disk has its own (it is written to the same disk as the characters).
 
-### 3.7 #3 の持ち物の番号(+1000)
+### 3.7 Possession numbers in #3 (+1000)
 
-Apple II 版 #3 と PC-98 版 #3 で確かめた。#1・#2 のコードにこの処理はない。
-#3 は持ち物の番号(持ち物 1 件の +6)を、常に「1000 + アイテム番号」で扱う。
+Confirmed in Apple II #3 and PC-98 #3. The #1 and #2 code has no such processing.
+#3 always treats the possession number (+6 of a possession) as "1000 + item number".
 
-| 手続き(Apple II #3) | 処理 |
+| Procedure (Apple II #3) | Processing |
 |---|---|
-| SHOPS p17 | 購入: 店の品の番号 + 1000 を書く |
-| SHOPS p21 | 持ち物の一覧: 番号 − 1000 のアイテムを読む |
-| SHOPS p27 | なくす品を 1000 にし、1000 より大きいものを前に詰めて数を直す |
-| UTILITIE p20・p35 | 特殊な力・装備: 番号が 1000 より大きいものだけを、− 1000 して読む |
-| UTILITIE p27・p28 | 番号 1000 の枠は、なくなった持ち物。空いた枠として使う |
-| UTILITIE p21、CAMP p20、CUTIL p8 | 使って変化・壊れた品は、CHANGETO + 1000 を書く |
-| CAMP p6 | 持ち物の一覧は 1000 以上の番号だけを対象にする |
-| REWARDS p5 | 宝箱で見つけた品は、番号 + 1000 を書く |
+| SHOPS p17 | Buying: writes the shop item's number + 1000 |
+| SHOPS p21 | Possession list: reads the item with number − 1000 |
+| SHOPS p27 | Sets a lost item to 1000, moves those greater than 1000 forward and corrects the count |
+| UTILITIE p20 and p35 | Special powers and equipment: reads only numbers greater than 1000, after subtracting 1000 |
+| UTILITIE p27 and p28 | A slot with number 1000 is a possession that has been lost; it is used as a free slot |
+| UTILITIE p21, CAMP p20, CUTIL p8 | An item that changed or broke on use gets CHANGETO + 1000 |
+| CAMP p6 | The possession list only covers numbers of 1000 or more |
+| REWARDS p5 | An item found in a chest gets number + 1000 |
 
-手元の #3 のイメージ(PC-98・PC-8801・MSX2・PC-DOS)でも、持ち物はすべて 1000 以上だった。
+In the local #3 images (PC-98, PC-8801, MSX2, PC-DOS), every possession was 1000 or more as well.
 
-### 3.8 呪文の抵抗(抵抗ビット 0〜2)
+### 3.8 Spell resistance (resistance bits 0–2)
 
-グループにダメージを与える呪文は、(対象のグループ, ダイスの数, 面数, 抵抗ビットの番号)を渡して同じ手続き
-(Apple II #1 CASTASPE p23)を呼ぶ。対象の抵抗ビットが立っていると、ダイスの数が「数 ÷ 2 + 1」になる。
+Spells that damage a group call the same procedure (Apple II #1 CASTASPE p23), passing (target group, number of dice, sides, resistance bit number).
+If the target's resistance bit is set, the number of dice becomes "number ÷ 2 + 1".
 
-| 呪文 | ダイス | 抵抗ビット |
+| Spell | Dice | Resistance bit |
 |---|---|---:|
 | MOLITO | 3d6 | 0 |
 | LORTO | 6d6 | 0 |
@@ -280,37 +282,37 @@ Apple II 版 #3 と PC-98 版 #3 で確かめた。#1・#2 のコードにこの
 | DALTO | 6d6 | 2 |
 | MADALTO | 8d8 | 2 |
 
-対象がパーティー(グループ 0)のときは、各キャラクタの +196 を調べる。モンスターのビットの働きは [08-monsters.md](08-monsters.md)。
+When the target is the party (group 0), +196 of each character is checked. For how the monster bits work, see [08-monsters.md](08-monsters.md).
 
-### 3.9 最高レベル(+130 MAXLEVAC)の使い道
+### 3.9 What the highest level (+130 MAXLEVAC) is used for
 
-Apple II 版 #1〜#3 と PC-98 版 #1・#3 で、+130 を `INC 65` / `IND 65` で読み書きする箇所を調べた。
-主な使い道は、**最大 HP を減らすときの「1 レベル分の HP」の割り算**。
+The places that read and write +130 with `INC 65` / `IND 65` were examined in Apple II #1–#3 and PC-98 #1 and #3.
+The main use is **the division for "one level's worth of HP" when max HP is reduced**.
 
-**レベル吸収**(Apple II #1 SWINGASW p10、PC-98 #1 p13。抵抗ビット 4 があれば何もしない)
+**Level drain** (Apple II #1 SWINGASW p10, PC-98 #1 p13; nothing happens with resistance bit 4)
 
-1. レベル = レベル − 敵の吸収の段数(DRAINAMT)。
-2. レベルが 1 未満なら、レベルを 0 にして倒れる(戦闘の記録の状態を 7 にする。消滅と思われる)。
-3. そうでなければ、最大 HP = (最大 HP ÷ 最高レベル) × レベル(割り算を先にして切り捨て)。次に最高レベル = レベル。HP は最大 HP まで下げる。
+1. Level = level − the enemy's number of drain levels (DRAINAMT).
+2. If the level is less than 1, it is set to 0 and the character falls (the status in the combat record is set to 7; probably lost).
+3. Otherwise, max HP = (max HP ÷ highest level) × level (the division first, truncated). Then highest level = level. HP is lowered to max HP.
 
-最高レベルを書くのは、レベルアップ(CASTLE p26)とレベル吸収だけで、転職では変わらないと思われる。
-その場合、転職してレベルが下がったキャラクタ(最高レベル > レベル)がレベル吸収を受けると、
-最大 HP は (最大 HP ÷ 古い最高レベル) × 今のレベル まで大きく下がる。例: 最高 43・レベル 13・1 段の吸収では約 28% になる。
-プログラムから読み取ったもので、ゲームでは試していない。
+The highest level is written only by level up (CASTLE p26) and level drain; it probably does not change when the class changes.
+In that case, if a character whose level dropped by changing class (highest level > level) is level-drained,
+max HP falls sharply to (max HP ÷ old highest level) × current level. For example, with highest 43, level 13 and one level of drain it becomes about 28%.
+This was read from the program and has not been tried in the game.
 
-**#3 の特殊な品の力**(Apple II #3 UTILITIE p26・p29、PC-98 #3 UTILITIE p28)
+**Powers of the special items in #3** (Apple II #3 UTILITIE p26 and p29, PC-98 #3 UTILITIE p28)
 
-クリスタル(特殊な力 28・29)を反対の属性や中立の者が使うと、p29(キャラクタ, n)で最大 HP を n × 最大 HP ÷ 最高レベル だけ減らす
-(最高レベルが 0 なら何もしない)。誰が何レベル分減るかは [04](04-items-and-spells.md) 1.1。
-レベルと最高レベルは変えない。HP が 0 以下になると状態を 6 にする。
+When a crystal (special powers 28 and 29) is used by someone of the opposite alignment or neutral, p29 (character, n) reduces max HP by n × max HP ÷ highest level
+(nothing happens if the highest level is 0). Who loses how many levels' worth is in [04](04-items-and-spells.md) 1.1.
+The level and highest level do not change. If HP becomes 0 or less, the status is set to 6.
 
-**画面表示**: Apple II 版 #3 は、キャンプの一覧(CAMP p4)・能力の画面(CAMP p7 の `LEV`)と UTILITIE p41 で、レベルの欄に +130 を表示する。
-PC-98 版 #3 のキャンプには、+130 を読む箇所がない。
+**Display**: Apple II #3 shows +130 in the level column of the camp list (CAMP p4), the ability screen (`LEV` in CAMP p7) and UTILITIE p41.
+The camp of PC-98 #3 has no place that reads +130.
 
-## 4. 未解析のこと
+## 4. Not yet analyzed
 
-- アスキー移植版のうち、PC-98 以外(PC-DOS・MSX2・PC-8801)は逆アセンブルしていない(PC-98 と同じと考えている)。
-- UTILITIE p25 を「装備を選ばせない」(引数が真)で呼ぶ場面(レベルアップなど)は追っていない。レベルアップ(CASTLE p26)で呼ぶ p28・p32 は中身を見ていない。
-- 防御の対象(+192)で取りやめになる敵の行動が何か(CUTIL p20 の細部)、命中の式の「敵の値」が敵のどの項目かは確かめていない。
-- 置き去りにしたパーティーで再開するときの処理は追っていない。
-- #3 が持ち物の番号に 1000 を足す理由(作りの意図)は、プログラムからは分からない。
+- Of the ASCII ports, those other than PC-98 (PC-DOS, MSX2, PC-8801) have not been analyzed (they are assumed to be the same as PC-98).
+- The situations where UTILITIE p25 is called "without choosing equipment" (argument true), such as level up, have not been traced. The contents of p28 and p32, called from level up (CASTLE p26), have not been examined.
+- Which enemy action is cancelled by protection (+192) (the details of CUTIL p20), and which enemy field is the "enemy value" in the to-hit formula, have not been confirmed.
+- The processing when resuming with a party that was left in the maze has not been traced.
+- Why #3 adds 1000 to possession numbers (the design intent) cannot be told from the program.

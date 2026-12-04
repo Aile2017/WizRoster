@@ -1,97 +1,99 @@
 # 02. SCENARIO.DATA
 
-キャラクタ・アイテム・呪文名・経験値の表などは、すべて `SCENARIO.DATA` に入っている。
-ファイルの先頭ブロックの目次(Wizardry のソースの型名は TSCNTOC)から各データの位置を求めるので、
-機種ごとの固定の位置は持たなくてよい。
+English | [日本語](02-scenario-data.ja.md)
 
-## 1. 目次(先頭ブロック)
+Characters, items, spell names, the experience table and more are all in `SCENARIO.DATA`.
+The location of each kind of data is found from the table of contents in the file's first block (the type name in the Wizardry source is TSCNTOC),
+so no fixed per-platform locations are needed.
 
-| 位置 | 内容 | 確かさ |
+## 1. Table of contents (first block)
+
+| Offset | Contents | Certainty |
 |---|---|---|
-| +0 | シナリオ名 STRING[40] | 確認(データ)。アスキー移植版の #1 は書き換わっている(`1031B` など) |
-| +42 | RECPER2B[8]: 1024 バイトあたりの件数 | 確認(データ) |
-| +58 | RECPERDK[8]: 件数 | 確認(データ) |
-| +74 | UNUSEDXX[8]: 名前なしアイテムの版では 1 件のバイト数(下を参照)。それ以外では意味不明 | 確認(データ) |
-| +90 | BLOFF[8]: ファイル先頭からの開始ブロック | 確認(データ) |
-| +106 | 種族名 STRING[9] × 6 | 確認(データ) |
-| +166 | 職業名 STRING[9] × 8 | 確認(データ) |
-| +246 | 状態名 STRING[9] × 8 | 確認(データ) |
-| +326 | 属性名 STRING[9] × 4 | 確認(データ)。アスキー移植版の #1 は壊れている |
+| +0 | Scenario name STRING[40] | Confirmed (data). Overwritten in #1 of the ASCII ports (`1031B`, etc.) |
+| +42 | RECPER2B[8]: records per 1024 bytes | Confirmed (data) |
+| +58 | RECPERDK[8]: number of records | Confirmed (data) |
+| +74 | UNUSEDXX[8]: in versions with unnamed items, the size of one record in bytes (see below). Otherwise unknown | Confirmed (data) |
+| +90 | BLOFF[8]: first block, counted from the start of the file | Confirmed (data) |
+| +106 | Race names STRING[9] × 6 | Confirmed (data) |
+| +166 | Class names STRING[9] × 8 | Confirmed (data) |
+| +246 | Status names STRING[9] × 8 | Confirmed (data) |
+| +326 | Alignment names STRING[9] × 4 | Confirmed (data). Broken in #1 of the ASCII ports |
 
-配列の添字(区分。ソースの型名は TZSCN):
+Array indexes (zones; the type name in the source is TZSCN):
 
-| 添字 | 区分 | 1 件の大きさ |
+| Index | Zone | Record size |
 |---:|---|---|
-| 0 | ZZERO(目次) | − |
-| 1 | ZMAZE(迷宮) | 894 バイト([09](09-encounters-and-rewards.md)) |
-| 2 | ZENEMY(モンスター) | − |
-| 3 | ZREWARD(宝) | 168 バイト([09](09-encounters-and-rewards.md)) |
-| 4 | ZOBJECT(アイテム) | 78 バイト(名前なしの版は 46 バイト) |
-| 5 | ZCHAR(キャラクタ) | 208 バイト |
-| 6 | ZSPCCHRS(特殊キャラクタ?) | − |
-| 7 | ZEXP(経験値の表) | 624 バイト |
+| 0 | ZZERO (table of contents) | − |
+| 1 | ZMAZE (maze) | 894 bytes ([09](09-encounters-and-rewards.md)) |
+| 2 | ZENEMY (monsters) | − |
+| 3 | ZREWARD (rewards) | 168 bytes ([09](09-encounters-and-rewards.md)) |
+| 4 | ZOBJECT (items) | 78 bytes (46 bytes in versions without names) |
+| 5 | ZCHAR (characters) | 208 bytes |
+| 6 | ZSPCCHRS (special characters?) | − |
+| 7 | ZEXP (experience table) | 624 bytes |
 
-## 2. レコードの位置
+## 2. Record locations
 
-区分 z の i 番目のレコードは、
+Record i of zone z is at
 
 ```
-BLOFF[z] × 512 + (i ÷ RECPER2B[z]) × 1024 + (i mod RECPER2B[z]) × 1 件の大きさ
+BLOFF[z] × 512 + (i ÷ RECPER2B[z]) × 1024 + (i mod RECPER2B[z]) × record size
 ```
 
-- レコードは 1024 バイトの区切りをまたがない。区切りの残り(キャラクタなら 1024 − 4 × 208 = 192 バイト)には、古いデータが残っていることがある。
-- キャラクタは最大 20 人(RECPERDK[5] = 20)。1024 バイトに 4 人。
-- 空きスロットは名前の長さが 0。中には `UNSETH` で始まる古い文字列が残っていることが多い。
+- Records do not cross a 1024-byte boundary. The rest of each 1024 bytes (for characters, 1024 − 4 × 208 = 192 bytes) may hold old data.
+- There are at most 20 characters (RECPERDK[5] = 20), 4 per 1024 bytes.
+- An empty slot has a name of length 0. It often still contains an old string starting with `UNSETH`.
 
-## 3. 名前なしアイテムの版(46 バイト)
+## 3. Versions with unnamed items (46 bytes)
 
-PC-DOS 版の #1〜#3、アスキー移植版の #2・#3 などは、アイテムのレコードに名前(32 バイト)がない。
+In PC-DOS #1–#3, the ASCII ports of #2 and #3 and others, the item record has no name (32 bytes).
 
-- 見分け方: 目次の `UNUSEDXX[5]`(キャラクタ)が 208、`UNUSEDXX[4]`(アイテム)が 46 のとき。
-  このとき UNUSEDXX は各区分の 1 件のバイト数になっている(例: PC-DOS 版 #1 は `6, 894, 94, 168, 46, 208, 0, 624`)。
-- アイテム名は同じディスクの `ASCII.KRN` から読む([05-ascii-krn.md](05-ascii-krn.md))。
-- 名前以外は 78 バイトの版と同じ並び。PC-DOS 版 #1 と PC-98 版 #1 を番号ごとに比べると、101 件中 97 件が完全に一致し、違いはボルタック商店の在庫数だけだった。
+- How to tell: `UNUSEDXX[5]` (characters) in the table of contents is 208 and `UNUSEDXX[4]` (items) is 46.
+  In this case UNUSEDXX holds the record size of each zone (for example, PC-DOS #1 has `6, 894, 94, 168, 46, 208, 0, 624`).
+- Item names are read from `ASCII.KRN` on the same disk ([05-ascii-krn.md](05-ascii-krn.md)).
+- Apart from the name, the layout is the same as the 78-byte version. Comparing PC-DOS #1 and PC-98 #1 item by item, 97 of the 101 items matched exactly, and the only difference was the stock count at Boltac's Trading Post.
 
-## 4. 呪文名の表
+## 4. The spell name table
 
-- 0Dh 区切りの英大文字の名前。2 つ目以降のレベルの先頭に `*` が付く(`ASCII.KRN` の版は 1 つ目にも付く)。
-- 魔術師の表と僧侶の表が、続いた 2 ブロックにある。
+- Upper-case English names separated by 0Dh. From the second level on, the first name of each level starts with `*` (in the `ASCII.KRN` versions the first level has it too).
+- The mage table and the priest table are in two consecutive blocks.
 
-| 版 | 場所 |
+| Version | Location |
 |---|---|
-| #1・#2 の多く | 迷宮データ(BLOFF[1])の 2 ブロック前が魔術師、1 ブロック前が僧侶 |
-| Apple II 版 #3 | 目次の直後(1・2 ブロック目)。BLOFF の並び順が違う(迷宮が 55 ブロック目)ため、上の規則が当てはまらない |
-| アイテム名のない版 | ディスク上に表はなく、`ASCII.KRN` の 5001〜5050 番から読む |
+| Most of #1 and #2 | Mage 2 blocks before the maze data (BLOFF[1]), priest 1 block before |
+| Apple II #3 | Right after the table of contents (blocks 1 and 2). The BLOFF order is different (the maze is at block 55), so the rule above does not apply |
+| Versions without item names | There is no table on the disk; the names are read from `ASCII.KRN` entries 5001–5050 |
 
-- MSX2 版 #1 の User Disk と PC-8801 版 #1 は、表が壊れている(空の行がある)。`ASCII.KRN` から読む。
-- 呪文の番号(キャラクタの「覚えている呪文」のビット、アイテムの SPELLPWR)は、魔術師が 1 から、続けて僧侶(#1〜#3 では魔術師 1〜21、僧侶 22〜50)。
+- On the MSX2 #1 User Disk and PC-8801 #1 the table is broken (it has empty lines). The names are read from `ASCII.KRN`.
+- Spell numbers (the "known spells" bits of a character and the SPELLPWR of an item) start at 1 for the mage spells and continue with the priest spells (in #1–#3, mage 1–21 and priest 22–50).
 
-## 5. 経験値の表(区分 7)
+## 5. The experience table (zone 7)
 
-8 職業 × 13 個の TWIZLONG(6 バイト。3 ワードの 10000 進数、下位ワードが先頭)。
+8 classes × 13 TWIZLONGs (6 bytes each: a base-10000 number of 3 words, least significant word first).
 
-- [1]〜[12]: レベル 2〜13 になるのに必要な経験値(累計)
-- [0]: レベル 14 以降、1 レベル上がるごとに必要な経験値の増分
-- レベル L(14 以上)に必要な経験値 = [12] + (L − 13) × [0]
+- [1]–[12]: the experience (cumulative) needed to reach levels 2–13
+- [0]: from level 14 on, the additional experience needed for each level
+- Experience needed for level L (14 or more) = [12] + (L − 13) × [0]
 
-Apple II 版 #1 と PC-DOS 版 #2 で同じ値だった。普通に育てたキャラクタは、全員このレベルと経験値の関係に合っていた(確認(データ))。
+The values were the same in Apple II #1 and PC-DOS #2. Every normally raised character matched this relation between level and experience (Confirmed (data)).
 
-| 職業 | Lv2 | Lv3 | Lv4 | Lv5 | Lv6 | Lv7 | Lv8 | Lv9 | Lv10 | Lv11 | Lv12 | Lv13 | Lv14 以降の増分 |
+| Class | Lv2 | Lv3 | Lv4 | Lv5 | Lv6 | Lv7 | Lv8 | Lv9 | Lv10 | Lv11 | Lv12 | Lv13 | Increase from Lv14 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 戦士 | 1,000 | 1,724 | 2,972 | 5,124 | 8,834 | 15,231 | 26,260 | 45,275 | 78,060 | 134,586 | 232,044 | 400,075 | 289,709 |
-| 魔術師 | 1,100 | 1,896 | 3,268 | 5,634 | 9,713 | 16,746 | 28,872 | 49,779 | 85,825 | 147,974 | 255,127 | 439,874 | 318,529 |
-| 僧侶 | 1,050 | 1,810 | 3,120 | 5,379 | 9,274 | 15,989 | 27,567 | 47,529 | 81,946 | 141,286 | 243,596 | 419,993 | 304,132 |
-| 盗賊 | 900 | 1,551 | 2,674 | 4,610 | 7,948 | 13,703 | 23,625 | 40,732 | 70,227 | 121,081 | 208,760 | 359,931 | 260,639 |
-| 司教 | 1,200 | 2,105 | 3,692 | 6,477 | 11,363 | 19,935 | 34,973 | 61,356 | 107,642 | 188,845 | 331,307 | 581,240 | 438,479 |
-| 侍 | 1,250 | 2,192 | 3,845 | 6,745 | 11,833 | 20,759 | 36,419 | 63,892 | 112,091 | 196,650 | 345,000 | 605,263 | 456,601 |
-| 君主 | 1,300 | 2,280 | 4,000 | 7,017 | 12,310 | 21,596 | 37,887 | 66,468 | 116,610 | 204,578 | 358,908 | 629,663 | 475,008 |
-| 忍者 | 1,450 | 2,543 | 4,461 | 7,826 | 13,729 | 24,085 | 42,254 | 74,129 | 130,050 | 228,157 | 400,275 | 702,236 | 529,756 |
+| Fighter | 1,000 | 1,724 | 2,972 | 5,124 | 8,834 | 15,231 | 26,260 | 45,275 | 78,060 | 134,586 | 232,044 | 400,075 | 289,709 |
+| Mage | 1,100 | 1,896 | 3,268 | 5,634 | 9,713 | 16,746 | 28,872 | 49,779 | 85,825 | 147,974 | 255,127 | 439,874 | 318,529 |
+| Priest | 1,050 | 1,810 | 3,120 | 5,379 | 9,274 | 15,989 | 27,567 | 47,529 | 81,946 | 141,286 | 243,596 | 419,993 | 304,132 |
+| Thief | 900 | 1,551 | 2,674 | 4,610 | 7,948 | 13,703 | 23,625 | 40,732 | 70,227 | 121,081 | 208,760 | 359,931 | 260,639 |
+| Bishop | 1,200 | 2,105 | 3,692 | 6,477 | 11,363 | 19,935 | 34,973 | 61,356 | 107,642 | 188,845 | 331,307 | 581,240 | 438,479 |
+| Samurai | 1,250 | 2,192 | 3,845 | 6,745 | 11,833 | 20,759 | 36,419 | 63,892 | 112,091 | 196,650 | 345,000 | 605,263 | 456,601 |
+| Lord | 1,300 | 2,280 | 4,000 | 7,017 | 12,310 | 21,596 | 37,887 | 66,468 | 116,610 | 204,578 | 358,908 | 629,663 | 475,008 |
+| Ninja | 1,450 | 2,543 | 4,461 | 7,826 | 13,729 | 24,085 | 42,254 | 74,129 | 130,050 | 228,157 | 400,275 | 702,236 | 529,756 |
 
-## 6. 種族・職業・状態・属性の名前
+## 6. Names of races, classes, statuses and alignments
 
-目次(+106 から)に英語名がある。アスキー移植版は `ASCII.KRN` にも入っている(10000 番台)。
+The table of contents (from +106) has the English names. The ASCII ports also have them in `ASCII.KRN` (the 10000 range).
 
-| 値 | 種族 | 職業 | 状態(目次) | 状態(`ASCII.KRN`) | 属性 |
+| Value | Race | Class | Status (table of contents) | Status (`ASCII.KRN`) | Alignment |
 |---:|---|---|---|---|---|
 | 0 | NO RACE | FIGHTER | OK | OK | UNALIGN |
 | 1 | HUMAN | MAGE | AFRAID | AFRAID | GOOD |
@@ -102,12 +104,12 @@ Apple II 版 #1 と PC-DOS 版 #2 で同じ値だった。普通に育てたキ�
 | 6 | | LORD | ASHES | ASHES | |
 | 7 | | NINJA | LOST | LOST | |
 
-- アスキー移植版の #1(PC-98・PC-8801・MSX2)は、目次の属性名の欄が壊れている(`Æa-GN` など)。
-- 状態に「毒」はない。毒はキャラクタの +200 で別に持つ([03-character-record.md](03-character-record.md))。
+- In #1 of the ASCII ports (PC-98, PC-8801, MSX2), the alignment name fields in the table of contents are broken (`Æa-GN`, etc.).
+- There is no "poisoned" status. Poison is kept separately at +200 of the character ([03-character-record.md](03-character-record.md)).
 
-## 7. #2・#3 の違い
+## 7. Differences in #2 and #3
 
-- 形式は #1 と同じ。アイテム数は #2 が 130、#3 が 104。キャラクタのレコード(208 バイト)も同じ。
-- 呪文名・経験値の表・種族などの名前の場所も同じ(Apple II 版 #3 の呪文名の表だけ場所が違う)。
-- #3 は、キャラクタの持ち物をすべて「1000 + アイテム番号」で記録する(確認(プログラム)。[06-game-program.md](06-game-program.md) 3.7)。
-  例: 戦士 6502 = SALLET、HEATER+1、BREASTPLATE+1、BATTLE AXE+1、GLOVES OF IRON。#1・#2 は番号のまま。
+- The format is the same as #1. #2 has 130 items and #3 has 104. The character record (208 bytes) is also the same.
+- The locations of spell names, the experience table and the names of races and so on are also the same (only the spell name table of Apple II #3 is elsewhere).
+- #3 records every possession of a character as "1000 + item number" (Confirmed (program); [06-game-program.md](06-game-program.md) 3.7).
+  Example: fighter 6502 = SALLET, HEATER+1, BREASTPLATE+1, BATTLE AXE+1, GLOVES OF IRON. #1 and #2 store the number as is.

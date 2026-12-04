@@ -1,43 +1,45 @@
-# 07. 確かめたことと、分かっていないこと
+# 07. What was confirmed, and what is still unknown
 
-## 1. ゲームで確かめたこと(最初の調査、PC-98 版・PC-DOS 版 #1)
+English | [日本語](07-verification.ja.md)
 
-ディスクのバイトを直接書き換えて、ゲーム(エミュレータ)で動作を確かめた。
+## 1. Confirmed in the game (first survey, PC-98 and PC-DOS #1)
 
-| やったこと | 結果 |
+The bytes on the disk were rewritten directly and the behavior was checked in the game (an emulator).
+
+| What was done | Result |
 |---|---|
-| dup ディスクのキャラクタを起動ディスクに移した(PC-98 版) | キャラクタの範囲を同じ位置にコピーして成功(両ディスクのファイル配置が同じだった) |
-| 魔術師に全 21 呪文を覚えさせた | 覚えている呪文のビット(+138)を立てて成功。全呪文が使えた |
-| 僧侶に全 29 呪文を覚えさせた | 同上 |
-| 呪文の回数を 9 にした | **効かなかった**。ゲームがレベルと覚えている呪文から計算し直す |
-| 死亡したキャラクタを蘇生させた | 状態(+40)を 5 から 0 にし、HP を最大に戻して成功 |
-| 消滅(LOST)したキャラクタを戻した | 状態を 7 から 0 にして成功。酒場の一覧に出た |
-| PC-98 版の 7 人を PC-DOS 版 `SAVE1.DSK` に移した | レコードを書き込んで成功(形式が同じ) |
+| Moved characters from the dup disk to the boot disk (PC-98 version) | Succeeded by copying the character area to the same position (the file layout of both disks was the same) |
+| Taught a mage all 21 spells | Succeeded by setting the known spell bits (+138). Every spell could be cast |
+| Taught a priest all 29 spells | Same as above |
+| Set the spell points to 9 | **Had no effect**. The game recalculates them from the level and the known spells |
+| Revived a dead character | Succeeded by changing the status (+40) from 5 to 0 and restoring HP to max |
+| Restored a LOST character | Succeeded by changing the status from 7 to 0. The character appeared in the tavern list |
+| Moved 7 characters from the PC-98 version to `SAVE1.DSK` of the PC-DOS version | Succeeded by writing the records (the format is the same) |
 
-参考: PC-DOS 版の魔術師 Lv12 の呪文の回数は 9, 9, 8, 6, 4, 3, 0、僧侶 Lv13 は 9, 9, 9, 7, 6, 4, 1。
-全レベル 9 回にするには、かなり高いレベルが必要。
+For reference: the spell points of a Lv12 mage in the PC-DOS version are 9, 9, 8, 6, 4, 3, 0, and those of a Lv13 priest are 9, 9, 9, 7, 6, 4, 1.
+Getting 9 points at every spell level needs a fairly high level.
 
-## 2. WizRoster のテストで確かめたこと
+## 2. Confirmed by WizRoster's tests
 
-`tests/WizRoster.Tests`(xUnit)。手元の実イメージがあれば、それを使う。
+`tests/WizRoster.Tests` (xUnit). Real images are used if you have them locally.
 
-- 5 機種・#1〜#3 の全イメージ(21 個)を開け、機種とシナリオを正しく判別できる。
-- 保存すると、変わるのはキャラクタのレコードの範囲だけ(PC-98・PC-DOS・MSX2・Apple II・PC-8801 の #1)。D88 は 2 枚目のディスクが変わらない。
-- アイテム名・呪文名・経験値の表・種族などの名前を、各機種で正しく読める。
-- `ASCII.KRN` の復号、略記の展開。
-- セービングスローの計算式が実キャラクタの値と一致する。
-- 経験値とレベルの関係が実キャラクタと一致する。
+- All images of the 5 platforms, #1–#3 (21 files), can be opened, and the platform and scenario are identified correctly.
+- Saving changes only the area of the character records (#1 of PC-98, PC-DOS, MSX2, Apple II and PC-8801). For D88, the second disk is not changed.
+- Item names, spell names, the experience table and the names of races and so on are read correctly on each platform.
+- Decryption of `ASCII.KRN` and expansion of its abbreviations.
+- The saving throw formula matches the values of real characters.
+- The relation between experience and level matches real characters.
 
-## 3. 分かっていないこと
+## 3. Still unknown
 
-| 項目 | 状況 |
+| Item | Status |
 |---|---|
-| モンスターのレコードの一部 | 出現数・HP のダイス、HP 回復量、仲間と出現率、出現の上限はデータからの推測([08](08-monsters.md) 1) |
-| 経験値の計算 | モンスターの EXPAMT が 0 のときの計算は追っていない |
-| セービングスロー 3 番目 | 判定に使われていない(#1〜#3)。計算だけされる |
-| `ASCII.KRN` の略記(`w`・`x`・`y`) | 展開は推測 |
-| 値を書き換えた後のゲームの動き | 書き換えた値(セービングスロー・AC・呪文の回数など)が、いつ計算し直されるかは追っていない |
-| WizRoster で編集・保存したディスクのゲームでの動作 | まだ試していない |
-| 置き去りのパーティーの再開 | 処理を追っていない |
-| PC-DOS・MSX2・PC-8801 版のゲーム本体 | 逆アセンブルしていない(PC-98 と同じと考えている) |
-| #4・#5 | 形式が違うので対象外 |
+| Part of the monster record | The number appearing, HP dice, HP regained, group partners and their chance, and the encounter limit are guesses from the data ([08](08-monsters.md) 1) |
+| Calculating experience | The calculation when a monster's EXPAMT is 0 has not been traced |
+| The third saving throw | Not used by any check (#1–#3). It is only calculated |
+| Abbreviations in `ASCII.KRN` (`w`, `x`, `y`) | The expansions are guesses |
+| How the game behaves after values are rewritten | When rewritten values (saving throws, AC, spell points, etc.) get recalculated has not been traced |
+| How disks edited and saved with WizRoster behave in the game | Not tried yet |
+| Resuming a party left in the maze | The processing has not been traced |
+| The game program of the PC-DOS, MSX2 and PC-8801 versions | Not analyzed (assumed to be the same as PC-98) |
+| #4 and #5 | Not supported because the format is different |

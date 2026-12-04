@@ -1,89 +1,91 @@
-# 10. 迷宮の地図
+# 10. Maze maps
 
-迷宮の 1 階(TMAZE。894 バイト)のうち、地図に関わるところ。モンスターの出現(ENMYCALC)は [09](09-encounters-and-rewards.md)。
-Apple II 版 #1 の RUNNER を逆アセンブルして確かめた(2026-12-01)。PC-98 版 #1 の地図は、知られている #1 の地下 1 階・10 階の形と合う。
+English | [日本語](10-maze.ja.md)
 
-## 1. 並び
+The parts of one maze level (TMAZE, 894 bytes) that concern the map. Monster encounters (ENMYCALC) are in [09](09-encounters-and-rewards.md).
+Confirmed by analyzing RUNNER of Apple II #1 (2026-12-01). The PC-98 #1 maps match the known shapes of levels 1 and 10 of #1.
 
-| 位置 | 名前 | 内容 |
+## 1. Layout
+
+| Offset | Name | Contents |
 |---:|---|---|
-| +0 | 西の壁 | 20 列 × 3 ワード。1 マス 2 ビット(下位から)。添字は [東西 x][南北 y] |
-| +120 | 南の壁 | 同上 |
-| +240 | 東の壁 | 同上 |
-| +360 | 北の壁 | 同上 |
-| +480 | FIGHTS | 玄室(20 列 × 2 ワード、1 ビット) |
-| +560 | SQREXTRA | マスの特殊の番号 0〜15(20 列 × 5 ワード、4 ビット)。0 = なし |
-| +760 | SQRETYPE | 特殊 0〜15 の種類(4 ワード、4 ビット) |
-| +768・+800・+832 | AUX0・AUX1・AUX2 | 特殊ごとの値(各 16 ワード) |
+| +0 | West walls | 20 columns × 3 words. 2 bits per square (from the low bits). Indexed [east-west x][north-south y] |
+| +120 | South walls | Same as above |
+| +240 | East walls | Same as above |
+| +360 | North walls | Same as above |
+| +480 | FIGHTS | Rooms (20 columns × 2 words, 1 bit) |
+| +560 | SQREXTRA | Special number of the square, 0–15 (20 columns × 5 words, 4 bits). 0 = none |
+| +760 | SQRETYPE | Kind of specials 0–15 (4 words, 4 bits) |
+| +768, +800, +832 | AUX0, AUX1, AUX2 | A value for each special (16 words each) |
 | +864 | ENMYCALC | [09](09-encounters-and-rewards.md) |
 
-- x は東向き、y は北向き(0〜19)。#1 の地下 1 階の (0, 0) が城への階段。
-- 壁の値: 0 = なし、1 = 壁、2 = 扉、3 = 隠し扉。
-- 壁は各マスが 4 方向ぶん持つので、隣のマスと食い違うことがある(一方通行など)。#1 の 10 階で 95〜100% が一致した。
-- 迷宮は端がつながっている(x = 19 の東は x = 0)。
-- ゲームの向きの番号は 0 北、1 東、2 南、3 西(RUNNER p4 が向きで壁の配列を選ぶ)。
+- x points east and y points north (0–19). (0, 0) on level 1 of #1 is the stairs to the castle.
+- Wall values: 0 = none, 1 = wall, 2 = door, 3 = hidden door.
+- Each square has its own walls in 4 directions, so they can disagree with the neighboring square (one-way passages and so on). On level 10 of #1, 95–100% agreed.
+- The maze wraps around at the edges (east of x = 19 is x = 0).
+- The game numbers the directions 0 north, 1 east, 2 south, 3 west (RUNNER p4 chooses the wall array by direction).
 
-## 2. 特殊の種類(RUNNER p16 の case 文)
+## 2. Kinds of specials (the case statement of RUNNER p16)
 
-| 値 | 種類 | 処理 | AUX の使い方 |
+| Value | Kind | Processing | Use of AUX |
 |---:|---|---|---|
-| 1 | STAIRS | p20「STAIRS GOING UP/DOWN」→ p18 | AUX0 階の (x = AUX2, y = AUX1) へ。AUX0 < 今の階なら上り。AUX0 = 0 は城 |
-| 2 | PIT | p23「A PIT!」→ p22 | 生きている全員、乱数 mod 25 + 階 > 素早さ なら AUX2 d AUX1 + AUX0 の傷 |
-| 3 | CHUTE | p19「A CHUTE!」→ p18 | 行き先は STAIRS と同じ |
-| 4 | SPINNER | p17 | 向きを乱数で変える |
-| 5 | DARK | p21「IT'S VERY DARK HERE」 | − |
-| 6 | TRANSFER | p18 | 行き先は STAIRS と同じ(階が同じなら階はそのまま) |
-| 7 | OUCHY | p24「OUCH!」→ p22 | PIT と同じ |
-| 8 | BUTTONZ | p27「THERE ARE BUTTONS ON THE WALL」 | AUX2〜AUX1 階のボタン。AUX0 > 0 なら着く位置は乱数 |
-| 9 | ROCKWATE | 階を −99 にする | 岩。歩いては入れない区画を埋めている(#1 の 10 階)。テレポートなどで入ると全滅と思われる |
-| 10 | FIZZLE | グローバル 13 = 1 | 呪文が効かない |
-| 11 | SCNMSG | p25 | AUX1 = メッセージの番号、AUX2 = 種類、AUX0 = 値 |
+| 1 | STAIRS | p20 "STAIRS GOING UP/DOWN" → p18 | To (x = AUX2, y = AUX1) on level AUX0. Up if AUX0 < the current level. AUX0 = 0 is the castle |
+| 2 | PIT | p23 "A PIT!" → p22 | For each living character, if random mod 25 + level > agility, AUX2 d AUX1 + AUX0 damage |
+| 3 | CHUTE | p19 "A CHUTE!" → p18 | Destination the same as STAIRS |
+| 4 | SPINNER | p17 | Changes the facing at random |
+| 5 | DARK | p21 "IT'S VERY DARK HERE" | − |
+| 6 | TRANSFER | p18 | Destination the same as STAIRS (if the level is the same, the level stays) |
+| 7 | OUCHY | p24 "OUCH!" → p22 | Same as PIT |
+| 8 | BUTTONZ | p27 "THERE ARE BUTTONS ON THE WALL" | Buttons for levels AUX2–AUX1. If AUX0 > 0, the arrival position is random |
+| 9 | ROCKWATE | Sets the level to −99 | Rock. Fills areas that cannot be walked into (level 10 of #1). Entering it by teleporting or similar probably wipes out the party |
+| 10 | FIZZLE | Global 13 = 1 | Spells do not work |
+| 11 | SCNMSG | p25 | AUX1 = message number, AUX2 = kind, AUX0 = value |
 | 12 | ENCOUNTE | p26 | [09](09-encounters-and-rewards.md) 1.3 |
 
-### 2.1 SCNMSG の種類(AUX2。SPECIALS p17 の case 文。#2 は p18、#3 は p19)
+### 2.1 Kinds of SCNMSG (AUX2; the case statement of SPECIALS p17, p18 in #2, p19 in #3)
 
-種類 1・4・8 は、AUX0 が残りの回数を兼ねる(0 なら何も起きない。正なら 1 減らし、0 になったらマスを普通に戻して書き戻す)。
+For kinds 1, 4 and 8, AUX0 also serves as the number of times left (if 0, nothing happens; if positive it is decreased by 1, and when it reaches 0 the square is turned back to normal and written back).
 
-| 種類 | 手続き(#1) | 動き |
+| Kind | Procedure (#1) | Behavior |
 |---:|---|---|
-| 0・1 | − | メッセージを出すだけ |
-| 2 | p22 | AUX0 番のアイテムを、持てる人に渡す |
-| 3 | p23 | 「#) TO WADE」: 誰が水に入るか選ぶ |
-| 4 | p25 | 「SEARCH (Y/N) ?」: 下の 2.1.1 |
-| 5 | p27 | 誰かが AUX0 番のアイテムを持っていれば通れる。持っていなければ戻される |
-| 6 | p28 | 全員の性格が AUX0 のビット(1 善、2 中立、4 悪)に入っていれば通れる |
-| 7 | p29 | AUX0 = 99 なら明かり +50、−99 なら明かりが消える |
-| 8 | p30 | 城に戻される(#1 の 1 階の「BEGONE, STRANGERS!」) |
-| 9 | p36 | 周り AUX0 マスの範囲に玄室の戦闘を置き、このマスの分は消す |
-| 10 | p31 | 「ANSWER ?」: 謎かけ |
-| 11 | p32 | 「FEE IS」: AUX0 ゴールドを払う |
-| 12〜 | − | #2・#3 だけ。#2 の 12 は「A FIERY FACE APPEARS BEFORE YOU AND …」。中身は追っていない |
+| 0, 1 | − | Only shows the message |
+| 2 | p22 | Gives item number AUX0 to someone who can carry it |
+| 3 | p23 | "#) TO WADE": choose who goes into the water |
+| 4 | p25 | "SEARCH (Y/N) ?": 2.1.1 below |
+| 5 | p27 | Passable if someone has item number AUX0. Otherwise the party is pushed back |
+| 6 | p28 | Passable if everyone's alignment is in the bits of AUX0 (1 good, 2 neutral, 4 evil) |
+| 7 | p29 | If AUX0 = 99, light +50; if −99, the light goes out |
+| 8 | p30 | Sends the party back to the castle ("BEGONE, STRANGERS!" on level 1 of #1) |
+| 9 | p36 | Places room battles within AUX0 squares around it, and removes this square's |
+| 10 | p31 | "ANSWER ?": a riddle |
+| 11 | p32 | "FEE IS": pay AUX0 gold |
+| 12– | − | Only in #2 and #3. Kind 12 in #2 is "A FIERY FACE APPEARS BEFORE YOU AND …". The contents have not been traced |
 
-#### 2.1.1 種類 4(調べる)
+#### 2.1.1 Kind 4 (search)
 
-- AUX0 > 0: AUX0 番のモンスターと戦う(何度でも)。#1 の 1 階の MURPHY'S GHOST。
-- AUX0 ≤ −1000: −AUX0 − 1000 番のアイテム(何度でも)。#1 の 1 階の BRONZE KEY(−1097)。
-- −1000 < AUX0 < 0: −AUX0 番のアイテム(1 回だけ。取ると AUX0 = 0 にして迷宮のデータを書き戻す)。
+- AUX0 > 0: fight monster number AUX0 (any number of times). MURPHY'S GHOST on level 1 of #1.
+- AUX0 ≤ −1000: item number −AUX0 − 1000 (any number of times). The BRONZE KEY on level 1 of #1 (−1097).
+- −1000 < AUX0 < 0: item number −AUX0 (only once; taking it sets AUX0 = 0 and writes the maze data back).
 
-例: #1 の 4 階には、BLUE RIBBON を手に入れるマス(種類 2)と、BLUE RIBBON・STATUETTE/BEAR がないと通れないマス(種類 5)がある。
+Example: level 4 of #1 has a square that gives the BLUE RIBBON (kind 2) and squares that cannot be passed without the BLUE RIBBON or the STATUETTE/BEAR (kind 5).
 
-### 2.2 メッセージの本文
+### 2.2 Message text
 
-番号は AUX1。
+The number is AUX1.
 
-- Apple II 版: `SCENARIO.MESGS`。1 行 42 バイト(STRING[39] と、メッセージの最後の行なら 1 のワード)、1 ブロックに 12 行。メッセージの番号は行の番号で、最後の行の印まで続く。
-  #2・#3 は暗号化されている: 文字 = (暗号 + 69 + 行の番号 + 3 × 位置(1 から)) mod 256(#2 の SPECIALS p21)。#1 は暗号なし。
-- アスキー移植版(PC-98・PC-8801・MSX2・PC-DOS): `ASCII.KRN` のメッセージ 15000 + 50 × 番号 から 1 行ずつ。最後の行の先頭に `^` が付く。
-  文面は Apple II 版と少し違う(行の折り返しや言い回し)。
-- 日本語: `KANJI.KRN`(漢字かなまじり。PC-98 版)と `KANA.KRN`(かな。PC-98・PC-8801・MSX2 版)の同じ番号。
-  `ASCII.KRN` と同じ形式・同じ暗号で、本文はシフト JIS。段落の始まりと終わりの行の先頭に `$` が付く。PC-DOS 版にはない。
+- Apple II version: `SCENARIO.MESGS`. 42 bytes per line (STRING[39] and a word that is 1 on the last line of a message), 12 lines per block. The message number is the line number, and the message continues until the last-line mark.
+  #2 and #3 are encrypted: char = (cipher + 69 + line number + 3 × position (from 1)) mod 256 (SPECIALS p21 of #2). #1 is not encrypted.
+- ASCII ports (PC-98, PC-8801, MSX2, PC-DOS): one line at a time from message 15000 + 50 × number of `ASCII.KRN`. The last line starts with `^`.
+  The wording is a little different from the Apple II version (line wrapping and phrasing).
+- Japanese: the same number in `KANJI.KRN` (with kanji and kana; PC-98 version) and `KANA.KRN` (kana; PC-98, PC-8801 and MSX2 versions).
+  Same format and cipher as `ASCII.KRN`, with the text in Shift JIS. The first and last lines of a paragraph start with `$`. The PC-DOS version does not have them.
 
-## 3. WizRoster での表示
+## 3. How WizRoster shows them
 
-ゲームのデータの画面の「迷宮」タブ(`MazeView`・`MazeInfo`)。
+The "Maze" tab of the game data window (`MazeView`, `MazeInfo`).
 
-- 東が右、北が上。壁は各マスの内側に寄せて描くので、片側だけの壁はマスの片方にだけ出る。
-- 玄室・暗闇・岩は色、ほかの特殊は 1 文字の記号。
-- マスにマウスを乗せると座標と内容(メッセージは 1 行目)、右に階の特殊の一覧(メッセージは全文)。
-- メッセージは漢字・かな・英語から選べる(その版にあるものだけ)。最初は漢字(なければかな)。選んだ言語は、画面を開き直したときや、同じファイルの別のディスクに切り替えたときも引き継ぐ。
-- 日本語の KRN でも、種族・職業・状態・呪文・アイテム・モンスターの名前は英語のまま(日本語なのは画面の案内文と迷宮のメッセージ)。そのため、言語の選択は迷宮のメッセージにだけ効く。
+- East is right and north is up. Walls are drawn just inside each square, so a wall on one side only appears in only one of the two squares.
+- Rooms, darkness and rock are shown by color, other specials by a one-character symbol.
+- Hovering over a square shows its coordinates and contents (the first line of a message); on the right is the list of the level's specials (messages in full).
+- Messages can be shown in kanji, kana or English (only those the version has). Kanji first (kana if there is none). The chosen language is kept when the window is reopened or when switching to another disk in the same file.
+- Even in the Japanese KRNs, the names of races, classes, statuses, spells, items and monsters stay in English (only the on-screen prompts and maze messages are Japanese). So the language choice affects only the maze messages.

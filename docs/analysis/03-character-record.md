@@ -1,78 +1,80 @@
-# 03. キャラクタのレコード(208 バイト)
+# 03. The character record (208 bytes)
 
-全機種・#1〜#3 で同じ形式。値はすべてリトルエンディアン。名前は Wizardry のソースの変数名(型 TCHAR)。
+English | [日本語](03-character-record.ja.md)
 
-## 1. データ型
+The same format on all platforms and in #1–#3. All values are little-endian. Names are the variable names in the Wizardry source (type TCHAR).
 
-| 型 | 形式 |
+## 1. Data types
+
+| Type | Format |
 |---|---|
-| INTEGER | 16 ビットの符号付き整数(−32,768〜32,767)。32,768 以上を書くとゲームからは負の数に見える |
-| BOOLEAN | 1 ワード。0 = 偽、0 以外 = 真(1 のことも 0xFFFF のこともある) |
-| STRING[n] | 先頭 1 バイトが長さ、続けて文字。n + 1 バイト(偶数に切り上げ) |
-| TWIZLONG | 3 ワード。各ワード 0〜9,999 の 10000 進数で、下位ワードが先頭。値 = w0 + w1 × 10,000 + w2 × 100,000,000(最大 999,999,999,999) |
-| 5 ビット詰め | 1 ワードに 5 ビットの値を 3 つ詰める(下位から 0・1・2 番目)。ワードをまたがない |
-| ビット列 | 要素 n はバイト n ÷ 8 のビット n mod 8 |
+| INTEGER | A 16-bit signed integer (−32,768–32,767). If 32,768 or more is written, the game sees a negative number |
+| BOOLEAN | 1 word. 0 = false, anything else = true (it may be 1 or 0xFFFF) |
+| STRING[n] | The first byte is the length, followed by the characters. n + 1 bytes (rounded up to even) |
+| TWIZLONG | 3 words. A base-10000 number with each word 0–9,999, least significant word first. Value = w0 + w1 × 10,000 + w2 × 100,000,000 (at most 999,999,999,999) |
+| 5-bit packed | Three 5-bit values packed in 1 word (numbers 0, 1, 2 from the low bits). Values do not cross words |
+| Bit set | Element n is bit n mod 8 of byte n ÷ 8 |
 
-## 2. 項目
+## 2. Fields
 
-| 位置 | 長さ | 名前 | 内容 | 確かさ |
+| Offset | Length | Name | Contents | Certainty |
 |---:|---:|---|---|---|
-| +0 | 16 | NAME | 名前 STRING[15]。長さ 0 なら空きスロット。PC-98 版はゲームで漢字の名前を付けられ、シフト JIS で入る(長さはバイト数。例: 「炎燕」= 04 89 8A 89 8D、2026-12-01 にゲームで作って確認) | 確認(データ) |
-| +16 | 16 | PASSWORD | パスワード STRING[15] | 確認(データ。MSX2 版の NINJA TURTLE に `POP`) |
-| +32 | 2 | INMAZE | 迷宮内にいる(BOOLEAN)。キャンプから中断すると 0 になる。城では「この値が真、または +204 が 0 以外」のキャラクタを「OUT」と表示する | 確認(プログラム) |
-| +34 | 2 | RACE | 種族 1〜5(人間・エルフ・ドワーフ・ノーム・ホビット)。0 は未設定 | 確認(プログラム) |
-| +36 | 2 | CLASS | 職業 0〜7(戦士・魔術師・僧侶・盗賊・司教・侍・君主・忍者) | 確認(プログラム) |
-| +38 | 2 | AGE | 年齢(週)。キャンプからの中断で 25 週増える | 確認(プログラム) |
-| +40 | 2 | STATUS | 状態 0〜7(正常・恐怖・睡眠・麻痺・石化・死亡・灰・消滅)。毒は含まない | 確認(ゲーム・プログラム) |
-| +42 | 2 | ALIGN | 属性 1〜3(善・中立・悪)。0 は未設定 | 確認(データ) |
-| +44 | 4 | ATTRIB | 能力値 6 つ(5 ビット詰め。力・知恵・信仰心 / 体力・素早さ・運)。ゲームの上限は 18 | 確認(プログラム) |
-| +48 | 4 | LUCKSKIL | セービングスロー 5 つ(5 ビット詰め)。用途と計算は [06-game-program.md](06-game-program.md) | 確認(プログラム) |
-| +52 | 6 | GOLD | 所持金 TWIZLONG | 確認(データ) |
-| +58 | 2 | POSSCNT | 持ち物の数 0〜8 | 確認(データ) |
-| +60 | 64 | POSSESS | 持ち物 8 件(下の表)。先頭から POSSCNT 件だけが有効で、途中に空きは作れない | 確認(データ) |
-| +124 | 6 | EXP | 経験値 TWIZLONG | 確認(データ。経験値の表と一致) |
-| +130 | 2 | MAXLEVAC | 最高到達レベル。レベルアップでレベルがこれを超えると合わせる(CASTLE p26)。最大 HP を減らす処理で割る数に使う([06](06-game-program.md) 3.9)。Apple II 版 #2 の BLOODBRINGER はレベル 13 で 43、FURY は 28 で 32 | 確認(プログラム) |
-| +132 | 2 | CHARLEV | レベル | 確認(プログラム) |
-| +134 | 2 | HPLEFT | 現在の HP | 確認(プログラム) |
-| +136 | 2 | HPMAX | 最大 HP | 確認(データ) |
-| +138 | 8 | SPELLSKN | 覚えている呪文(ビット列 0〜50)。ビット n が呪文番号 n(魔術師 1〜21、僧侶 22〜50)。ビット 0 は未使用 | 確認(ゲーム) |
-| +146 | 14 | MAGESP | 魔術師の呪文の回数(レベル 1〜7)。ゲームが覚えている呪文とレベルから計算し直す([06-game-program.md](06-game-program.md) 3.3) | 確認(ゲーム、プログラム) |
-| +160 | 14 | PRIESTSP | 僧侶の呪文の回数(レベル 1〜7)。同上 | 確認(ゲーム) |
-| +174 | 2 | HPCALCMD | 命中の補正。職業・レベル・力と装備から計算する([06-game-program.md](06-game-program.md) 3.5) | 確認(プログラム) |
-| +176 | 2 | ARMORCL | AC(符号付き)。10 から装備の AC 補正を引く(3.5) | 確認(プログラム) |
-| +178 | 2 | HEALPTS | 迷宮を 1 歩ごとの HP 回復量(毒の量を引いた分だけ HP が増減する)。持ち物の HEALPTS の最大値(3.5) | 確認(プログラム) |
-| +180 | 2 | CRITHITM | クリティカル(首をはねる)を持つか。忍者は真、ほかは装備から(3.5) | 確認(プログラム) |
-| +182 | 2 | SWINGCNT | 攻撃回数(1〜10)。職業・レベルと装備から(3.5) | 確認(プログラム) |
-| +184 | 6 | HPDAMRC | 打撃のダメージ(ダイスの数、ダイスの面、加算)。素手は 2d2(忍者 2d4)、武器を持つと武器の値。加算には力の補正を足す(3.5)。MURAMASA BLADE を装備した侍で (10, 5, 3) | 確認(プログラム、データ) |
-| +190 | 4 | WEPVSTY2 | 防御の対象(敵の種類)のビット列 2 ワード。+190 が持ち物の OR、+192 は戦闘の始めに +190 を写した戦闘用(判定は +192)(3.5) | 確認(プログラム) |
-| +194 | 4 | WEPVSTY3 | 抵抗のビット列 2 ワード。+194 が持ち物の OR、+196 は戦闘の始めに +194 を写した戦闘用。判定は +196(ビット 0 = 無属性の攻撃呪文、ビット 1 = 炎、ビット 2 = 冷気([06](06-game-program.md) 3.8)、ビット 3 = 毒、ビット 4 = レベル吸収、ビット 5 = 石化、ブレスは種類ごとのビット)(3.5) | 確認(プログラム) |
-| +198 | 2 | WEPVSTYP | 倍打の対象(敵の種類)のビット列。装備した武器の値(3.5) | 確認(プログラム) |
-| +200 | 8 | LOSTXYL | 場面で意味が変わる領域(下の表) | 確認(プログラム) |
+| +0 | 16 | NAME | Name STRING[15]. A length of 0 means an empty slot. In the PC-98 version the game lets you give kanji names, stored in Shift JIS (the length is in bytes; for example "炎燕" = 04 89 8A 89 8D, checked by creating it in the game on 2026-12-01) | Confirmed (data) |
+| +16 | 16 | PASSWORD | Password STRING[15] | Confirmed (data; `POP` for NINJA TURTLE in the MSX2 version) |
+| +32 | 2 | INMAZE | In the maze (BOOLEAN). Becomes 0 when the game is suspended from camp. In the castle, characters for which "this value is true or +204 is not 0" are shown as "OUT" | Confirmed (program) |
+| +34 | 2 | RACE | Race 1–5 (human, elf, dwarf, gnome, hobbit). 0 is unset | Confirmed (program) |
+| +36 | 2 | CLASS | Class 0–7 (fighter, mage, priest, thief, bishop, samurai, lord, ninja) | Confirmed (program) |
+| +38 | 2 | AGE | Age (in weeks). Increases by 25 weeks when the game is suspended from camp | Confirmed (program) |
+| +40 | 2 | STATUS | Status 0–7 (OK, afraid, asleep, paralyzed, stoned, dead, ashes, lost). Poison is not included | Confirmed (game, program) |
+| +42 | 2 | ALIGN | Alignment 1–3 (good, neutral, evil). 0 is unset | Confirmed (data) |
+| +44 | 4 | ATTRIB | 6 attributes (5-bit packed: strength, IQ, piety / vitality, agility, luck). The game's maximum is 18 | Confirmed (program) |
+| +48 | 4 | LUCKSKIL | 5 saving throws (5-bit packed). For their use and calculation see [06-game-program.md](06-game-program.md) | Confirmed (program) |
+| +52 | 6 | GOLD | Gold TWIZLONG | Confirmed (data) |
+| +58 | 2 | POSSCNT | Number of possessions 0–8 | Confirmed (data) |
+| +60 | 64 | POSSESS | 8 possessions (table below). Only the first POSSCNT entries are valid; there can be no gaps | Confirmed (data) |
+| +124 | 6 | EXP | Experience TWIZLONG | Confirmed (data; matches the experience table) |
+| +130 | 2 | MAXLEVAC | Highest level reached. When a level up takes the level above it, it is set to match (CASTLE p26). Used as the divisor when max HP is reduced ([06](06-game-program.md) 3.9). BLOODBRINGER in Apple II #2 has 43 at level 13, and FURY has 32 at level 28 | Confirmed (program) |
+| +132 | 2 | CHARLEV | Level | Confirmed (program) |
+| +134 | 2 | HPLEFT | Current HP | Confirmed (program) |
+| +136 | 2 | HPMAX | Max HP | Confirmed (data) |
+| +138 | 8 | SPELLSKN | Known spells (bit set 0–50). Bit n is spell number n (mage 1–21, priest 22–50). Bit 0 is unused | Confirmed (game) |
+| +146 | 14 | MAGESP | Mage spell points (levels 1–7). The game recalculates them from the known spells and the level ([06-game-program.md](06-game-program.md) 3.3) | Confirmed (game, program) |
+| +160 | 14 | PRIESTSP | Priest spell points (levels 1–7). Same as above | Confirmed (game) |
+| +174 | 2 | HPCALCMD | To-hit modifier. Calculated from class, level, strength and equipment ([06-game-program.md](06-game-program.md) 3.5) | Confirmed (program) |
+| +176 | 2 | ARMORCL | AC (signed). 10 minus the AC modifiers of the equipment (3.5) | Confirmed (program) |
+| +178 | 2 | HEALPTS | HP regained per step in the maze (HP changes by this minus the amount of poison). The maximum HEALPTS of the possessions (3.5) | Confirmed (program) |
+| +180 | 2 | CRITHITM | Whether the character has critical hits (decapitation). True for ninjas; otherwise from equipment (3.5) | Confirmed (program) |
+| +182 | 2 | SWINGCNT | Number of attacks (1–10). From class, level and equipment (3.5) | Confirmed (program) |
+| +184 | 6 | HPDAMRC | Melee damage (number of dice, sides, bonus). 2d2 bare-handed (2d4 for ninjas); with a weapon, the weapon's values. The strength modifier is added to the bonus (3.5). (10, 5, 3) for a samurai with the MURAMASA BLADE equipped | Confirmed (program, data) |
+| +190 | 4 | WEPVSTY2 | 2 words of the protection bit set (kinds of enemy). +190 is the OR of the possessions; +192 is a combat copy made from +190 at the start of a battle (checks use +192) (3.5) | Confirmed (program) |
+| +194 | 4 | WEPVSTY3 | 2 words of the resistance bit set. +194 is the OR of the possessions; +196 is a combat copy made from +194 at the start of a battle. Checks use +196 (bit 0 = non-elemental attack spells, bit 1 = fire, bit 2 = cold ([06](06-game-program.md) 3.8), bit 3 = poison, bit 4 = level drain, bit 5 = stoning, breath uses the bit of its kind) (3.5) | Confirmed (program) |
+| +198 | 2 | WEPVSTYP | The purposed-against bit set (kinds of enemy for double damage). The equipped weapon's value (3.5) | Confirmed (program) |
+| +200 | 8 | LOSTXYL | An area whose meaning depends on the situation (table below) | Confirmed (program) |
 
-## 3. 持ち物 1 件(8 バイト)
+## 3. One possession (8 bytes)
 
-| 位置 | 内容 | 確かさ |
+| Offset | Contents | Certainty |
 |---:|---|---|
-| +0 | 装備している(BOOLEAN) | 確認(データ) |
-| +2 | 呪われている(BOOLEAN) | 確認(データ) |
-| +4 | 鑑定済み(BOOLEAN) | 確認(データ) |
-| +6 | アイテム番号([04-items-and-spells.md](04-items-and-spells.md))。#3 は 1000 + 番号(1000 ちょうどは、なくなった持ち物) | #3 の形は確認(プログラム) |
+| +0 | Equipped (BOOLEAN) | Confirmed (data) |
+| +2 | Cursed (BOOLEAN) | Confirmed (data) |
+| +4 | Identified (BOOLEAN) | Confirmed (data) |
+| +6 | Item number ([04-items-and-spells.md](04-items-and-spells.md)). In #3, 1000 + number (exactly 1000 is a possession that has been lost) | The #3 form is Confirmed (program) |
 
-## 4. LOSTXYL(+200〜+206)
+## 4. LOSTXYL (+200–+206)
 
-ソースでは場面によって使い分ける共用の領域(LOCATION / POISNAMT / AWARDS)。
+In the source this is a shared area used differently depending on the situation (LOCATION / POISNAMT / AWARDS).
 
-| 位置 | パーティーにいるとき | 迷宮に置き去りのとき(キャンプからの中断・全滅) |
+| Offset | While in the party | While left in the maze (suspended from camp, or the party was wiped out) |
 |---|---|---|
-| +200 | 毒の量(POISNAMT)。0 = 毒なし。毒を受けると 1、ガス爆弾の罠で 1 ずつ増える。迷宮を 1 歩ごとに HP がこの値だけ減る。治療・死亡で 0 | 位置 X(−1 = 行方不明) |
-| +202 | − | 位置 Y(−1 = 行方不明) |
-| +204 | − | 階(0 以外なら置き去り。−1 = 行方不明) |
-| +206 | 称号のビット(クリアの印。ステータス画面で `>` などの記号になる) | 同じ |
+| +200 | Amount of poison (POISNAMT). 0 = not poisoned. Becomes 1 when poisoned, and increases by 1 with each gas bomb trap. HP decreases by this value for each step in the maze. Set to 0 by a cure or death | Location X (−1 = missing) |
+| +202 | − | Location Y (−1 = missing) |
+| +204 | − | Level (not 0 means left in the maze; −1 = missing) |
+| +206 | Award bits (clear marks; shown as symbols such as `>` on the status screen) | Same |
 
-- 置き去りにすると +200〜+204 が位置で上書きされるので、毒は消える。救出すると +200〜+204 は 0 に戻る。
-- 最初の調査メモにあった「死亡したキャラクターで +204 が 1」は、迷宮の 1 階で死んで置き去りになっていたためと考えられる(蘇生すると 0 に戻る)。
+- Leaving a character in the maze overwrites +200–+204 with the location, so poison disappears. When the character is rescued, +200–+204 return to 0.
+- The note in the first survey that "+204 is 1 for a dead character" is probably because the character had died on maze level 1 and been left there (it returns to 0 when revived).
 
-## 5. 空きスロットと新規作成
+## 5. Empty slots and new characters
 
-- 空きスロットは名前の長さが 0 のレコード。中身はゲームのテンプレート(`UNSETH` で始まる)が多い。
-- ゲームでキャラクタを作ると、セービングスローは 5 つとも 16 で始まり、後でゲームが計算し直す。
+- An empty slot is a record with a name of length 0. Its contents are often the game's template (starting with `UNSETH`).
+- When a character is created in the game, all 5 saving throws start at 16, and the game recalculates them later.

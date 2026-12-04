@@ -1,51 +1,53 @@
 # WizRoster
 
-UCSD p-System 版 Wizardry #1〜#3 のキャラクタ編集ツール(Windows / C# WinForms / .NET 10)。
+English | [日本語](README.ja.md)
 
-ディスクイメージの中の `SCENARIO.DATA` から、キャラクタ 20 人分と、アイテム・呪文などのマスタデータを読み、編集して書き戻す。
-ファイルの場所は p-System のディレクトリから、データの位置は `SCENARIO.DATA` の目次から求めるので、機種ごとの固定の位置は持たない。
+A character editor for the UCSD p-System versions of Wizardry #1–#3 (Windows / C# WinForms / .NET 10).
 
-## 対応するディスク
+It reads the 20 characters and the master data (items, spells and more) from `SCENARIO.DATA` inside a disk image, lets you edit them, and writes them back.
+File locations come from the p-System directory and data locations from the `SCENARIO.DATA` table of contents, so no fixed per-platform offsets are hard-coded.
 
-| 機種 | イメージ | シナリオ |
+## Supported disks
+
+| Platform | Image | Scenarios |
 |---|---|---|
-| PC-98 | FDI | #1 狂王の試練場 / #2 ダイヤモンドの騎士 / #3 リルガミンの遺産 |
-| PC-DOS | 生イメージ | 同上 |
-| MSX2 | 720KB 生イメージ | 同上 |
-| Apple II | 140KB `.dsk`(DOS 3.3 順) | 同上 |
-| PC-8801 | D88 | 同上 |
+| PC-98 | FDI | #1 Proving Grounds of the Mad Overlord / #2 The Knight of Diamonds / #3 Legacy of Llylgamyn |
+| PC-DOS | Raw image | Same as above |
+| MSX2 | 720KB raw image | Same as above |
+| Apple II | 140KB `.dsk` (DOS 3.3 order) | Same as above |
+| PC-8801 | D88 | Same as above |
 
-## 主な機能
+## Main features
 
-- 20 人分をタブで切り替えて編集(基本の値、能力値、セービングスロー、毒、持ち物、呪文、そのほかの項目の生の値)
-- アイテム・呪文・種族などの名前は、開いたディスクから読む
-- ゲームのルールに合わない点を警告(職業の条件、装備できない職業、経験値とレベルの関係など)
-- スロット間のコピー・入れ替え、1 人分の書き出し・読み込み(`.wchr` / `.json`)
-- ボルタック商店の在庫数の編集
-- アイテム・モンスター・宝の表の一覧と、1 件ごとの編集(フォーム。保存は変えたバイトだけを書く)。モンスターの出現する階と宝、アイテムの入手先も出す
-- 迷宮の地図(壁・扉・玄室・特殊なマス・メッセージ。読み取り専用)
-- PC-98 版は漢字の名前も扱える
-- 保存の前に元のファイルを `.bak_日時` として残す
+- Edit all 20 characters, switching between them with tabs (basic values, attributes, saving throws, poison, possessions, spells, and the raw values of the remaining fields)
+- Names of items, spells, races and so on are read from the opened disk
+- Warnings for values that break the game's rules (class requirements, items the class cannot equip, experience versus level, etc.)
+- Copy and swap between slots; export and import a single character (`.wchr` / `.json`)
+- Edit the stock counts of Boltac's Trading Post
+- Lists of items, monsters and reward tables, with a form to edit each entry (saving writes only the changed bytes). Also shows the levels where a monster appears, its rewards, and where each item can be obtained
+- Maze maps (walls, doors, rooms, special squares and messages; read-only)
+- Kanji character names on the PC-98 version
+- Before saving, the original file is kept as `.bak_<date-time>`
 
-## 使い方
+## Usage
 
 ```
-dotnet run --project src/WizRoster -- <イメージのパス>
+dotnet run --project src/WizRoster -- <path to image>
 ```
 
-ファイルはメニュー・ドラッグ&ドロップでも開ける。エミュレータがイメージを開いている間は保存しないこと。
-単体の exe の作り方は [docs/spec/02-design.md](docs/spec/02-design.md) を参照。
+Files can also be opened from the menu or by drag and drop. Do not save while an emulator has the image open.
+See [docs/spec/02-design.md](docs/spec/02-design.md) for how to build a single-file exe.
 
-## ドキュメント
+## Documentation
 
-- [docs/README.md](docs/README.md): 目次
-- ディスクの解析結果: [docs/analysis/](docs/analysis/)(イメージの形式、`SCENARIO.DATA`、キャラクタ・アイテムのレコード、`ASCII.KRN`、ゲーム本体の解析)
-- プログラムの仕様: [docs/spec/](docs/spec/)(画面と機能、構成とつくり)
+- [docs/README.md](docs/README.md): table of contents
+- Disk analysis: [docs/analysis/](docs/analysis/) (image formats, `SCENARIO.DATA`, character and item records, `ASCII.KRN`, analysis of the game program)
+- Program specification: [docs/spec/](docs/spec/) (screens and features, structure and design)
 
-## 構成
+## Layout
 
-- `src/WizRoster.Core`: ディスクイメージ・シナリオ・キャラクタの読み書き(画面に依存しない)
-- `src/WizRoster`: WinForms の画面
-- `tests/WizRoster.Tests`: xUnit のテスト(手元の実イメージがあれば使う)
-- `tools/pcode`: ゲーム本体の p-code を調べる Python スクリプト
-- `tools/msxpics`: MSX2 版のモンスターの絵を PC-98・PC-8801 版のイメージに移すツール
+- `src/WizRoster.Core`: reading and writing disk images, scenarios and characters (no UI dependency)
+- `src/WizRoster`: the WinForms UI
+- `tests/WizRoster.Tests`: xUnit tests (they use real images if you have them locally)
+- `tools/pcode`: Python scripts for examining the game's p-code
+- `tools/msxpics`: a tool that copies the MSX2 monster pictures into PC-98 and PC-8801 images

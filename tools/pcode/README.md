@@ -1,23 +1,25 @@
 # tools/pcode
 
-Wizardry(UCSD p-System 版)のゲーム本体(p-code)を調べるための Python スクリプト。
-セービングスローや毒の扱いは、これで逆アセンブルして確かめた(`docs/analysis/06-game-program.md`)。
+English | [日本語](README.ja.md)
 
-- `ucsd.py`: ディスクイメージからボリュームとコードファイルを取り出す。セグメントと手続きの一覧
-- `disasm.py`: UCSD p-code(II.1 / Apple Pascal 1.1 系)の簡易逆アセンブラ
-- `wizpcode.py`: コマンド
-- `d6502.py`: Apple II 版の機械語の手続き(6502)の簡易逆アセンブラ。戦闘の絵(#3)を描く文字描画などを読むのに使った
+Python scripts for examining the game program (p-code) of Wizardry (UCSD p-System versions).
+The handling of saving throws and poison was confirmed by analyzing the program with these (`docs/analysis/06-game-program.md`).
+
+- `ucsd.py`: extracts volumes and code files from a disk image; lists segments and procedures
+- `disasm.py`: a simple tool that lists the instructions of UCSD p-code (II.1 / Apple Pascal 1.1 family)
+- `wizpcode.py`: the commands
+- `d6502.py`: a simple tool that lists the instructions of the machine-code (6502) procedures of the Apple II version. Used to read the character drawing that draws the battle pictures (#3), among others
 
 ```
-python -I tools/pcode/wizpcode.py segments <イメージ>
-python -I tools/pcode/wizpcode.py disasm   <イメージ> <セグメント名> <手続き番号>
-python -I tools/pcode/wizpcode.py saves    <イメージ>
-python -I tools/pcode/wizpcode.py field    <イメージ> <ワード位置>
-python -I tools/pcode/d6502.py   <イメージ> <セグメント名> <開始バイト> <終了バイト>
+python -I tools/pcode/wizpcode.py segments <image>
+python -I tools/pcode/wizpcode.py disasm   <image> <segment name> <procedure number>
+python -I tools/pcode/wizpcode.py saves    <image>
+python -I tools/pcode/wizpcode.py field    <image> <word offset>
+python -I tools/pcode/d6502.py   <image> <segment name> <start byte> <end byte>
 ```
 
-- PC-DOS 版の画面ドライバ(`SYSTEM.INTERP`、8086)は `ndisasm -b16` で読んだ(`docs/analysis/08-monsters.md` 3.5)。
-- `LOD ^1 5` の `^n` は、n 段外側の手続きの変数。case 文(`XJP`)は値ごとの飛び先も出す。
-- 読み込みだけで、イメージには書き込まない。
-- 対応: Apple II の DOS 3.3 順 `.dsk`(シナリオディスク)、PC-98 の FDI、生イメージ(PC-DOS、MSX2)。D88 は未対応。
-- アスキー移植版(PC-98 など)は文字列を `ASCII.KRN` のメッセージ番号で出すので、逆アセンブルに文字列は出ない。
+- The screen driver of the PC-DOS version (`SYSTEM.INTERP`, 8086) was read with `ndisasm -b16` (`docs/analysis/08-monsters.md` 3.5).
+- In `LOD ^1 5`, `^n` is a variable of the procedure n levels out. Case statements (`XJP`) also show the jump target for each value.
+- Read-only; nothing is written to the image.
+- Supported: Apple II DOS 3.3 order `.dsk` (the scenario disk), PC-98 FDI, raw images (PC-DOS, MSX2). D88 is not supported.
+- The ASCII ports (PC-98 and others) refer to strings by `ASCII.KRN` message number, so no strings appear in the instruction listing.

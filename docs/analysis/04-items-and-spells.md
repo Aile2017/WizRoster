@@ -1,242 +1,244 @@
-# 04. アイテムと呪文
+# 04. Items and spells
 
-## 1. アイテムのレコード(78 バイト)
+English | [日本語](04-items-and-spells.ja.md)
 
-Wizardry のソースの型名は TOBJREC。名前なしの版(46 バイト)は、先頭の名前 32 バイトがないだけで、残りの並びは同じ。
+## 1. The item record (78 bytes)
 
-| 位置 | 46 バイト版 | 名前 | 内容 | 確かさ |
+The type name in the Wizardry source is TOBJREC. The unnamed version (46 bytes) only lacks the 32 bytes of names at the start; the rest of the layout is the same.
+
+| Offset | 46-byte version | Name | Contents | Certainty |
 |---:|---:|---|---|---|
-| +0 | − | NAME | 名前 STRING[15] | 確認(データ) |
-| +16 | − | NAMEUNK | 鑑定前の名前 STRING[15] | 確認(データ) |
-| +32 | +0 | OBJTYPE | 種類: 0 武器、1 鎧、2 盾、3 兜、4 小手、5 特殊(巻物・薬など)、6 その他(指輪・護符など) | 確認(データ) |
-| +34 | +2 | ALIGN | 属性(0 = なし、1〜3 = 専用の属性。違う属性で装備すると呪われる) | 確認(データ) |
-| +36 | +4 | CURSED | 呪われたアイテム(BOOLEAN) | 確認(データ) |
-| +38 | +6 | SPECIAL | 特殊な力(下の 1.1) | 確認(プログラム) |
-| +40 | +8 | CHANGETO | 使うと変わる先のアイテム(0 = BROKEN ITEM) | 確認(プログラム。特殊な力) |
-| +42 | +10 | CHGCHANC | 変わる確率(%) | 確認(プログラム。特殊な力) |
-| +44 | +12 | PRICE | 価格 TWIZLONG | 確認(データ) |
-| +50 | +18 | BOLTACXX | ボルタック商店の在庫数(−1 = 無限、0 = 店に並ばない)。売買でゲームが増減して書き戻す([06-game-program.md](06-game-program.md) 3.6) | 確認(データ、プログラム) |
-| +52 | +20 | SPELLPWR | 使うと唱える呪文の番号(キャラクタの呪文のビットと同じ番号。例: ROD OF FLAME = 7 = MAHALITO) | 確認(データ) |
-| +54 | +22 | CLASSUSE | 装備できる職業のビット列(ビット n = 職業 n) | 確認(データ) |
-| +56 | +24 | HEALPTS | 迷宮を 1 歩ごとの HP 回復量。装備していなくても持っているだけで効き、持ち物の最大値を使う | 確認(プログラム。[06](06-game-program.md) 3.5) |
-| +58 | +26 | WEPVSTY2 | 防御の対象のビット列。持っているだけで効く | 確認(プログラム。[06](06-game-program.md) 3.5) |
-| +60 | +28 | WEPVSTY3 | 抵抗のビット列。持っているだけで効く | 確認(プログラム。[06](06-game-program.md) 3.5) |
-| +62 | +30 | ARMORMOD | AC の修正 | 確認(データ) |
-| +64 | +32 | WEPHITMD | 命中の修正 | 確認(データ) |
-| +66 | +34 | WEPHPDAM | ダメージ(ダイスの数、ダイスの面、加算) | 確認(データ。LONG SWORD = 1d8) |
-| +72 | +40 | XTRASWNG | 攻撃回数。装備すると、今の値とこの値の大きいほうになる(足し算ではない) | 確認(プログラム。[06](06-game-program.md) 3.5) |
-| +74 | +42 | CRITHITM | クリティカル(首をはねる)。武器(種類 0)を装備したとき | 確認(プログラム。[06](06-game-program.md) 3.5) |
-| +76 | +44 | WEPVSTYP | 倍打の対象のビット列。武器(種類 0)を装備したとき | 確認(プログラム。[06](06-game-program.md) 3.5) |
+| +0 | − | NAME | Name STRING[15] | Confirmed (data) |
+| +16 | − | NAMEUNK | Name before identification STRING[15] | Confirmed (data) |
+| +32 | +0 | OBJTYPE | Type: 0 weapon, 1 armor, 2 shield, 3 helmet, 4 gauntlets, 5 special (scrolls, potions, etc.), 6 misc (rings, amulets, etc.) | Confirmed (data) |
+| +34 | +2 | ALIGN | Alignment (0 = none, 1–3 = restricted to that alignment; equipping it with another alignment curses it) | Confirmed (data) |
+| +36 | +4 | CURSED | Cursed item (BOOLEAN) | Confirmed (data) |
+| +38 | +6 | SPECIAL | Special power (1.1 below) | Confirmed (program) |
+| +40 | +8 | CHANGETO | The item it turns into when used (0 = BROKEN ITEM) | Confirmed (program; special powers) |
+| +42 | +10 | CHGCHANC | Chance of changing (%) | Confirmed (program; special powers) |
+| +44 | +12 | PRICE | Price TWIZLONG | Confirmed (data) |
+| +50 | +18 | BOLTACXX | Stock count at Boltac's Trading Post (−1 = unlimited, 0 = not sold in the shop). The game changes it on buying and selling and writes it back ([06-game-program.md](06-game-program.md) 3.6) | Confirmed (data, program) |
+| +52 | +20 | SPELLPWR | Number of the spell cast when used (the same number as a character's spell bits; for example ROD OF FLAME = 7 = MAHALITO) | Confirmed (data) |
+| +54 | +22 | CLASSUSE | Bit set of the classes that can equip it (bit n = class n) | Confirmed (data) |
+| +56 | +24 | HEALPTS | HP regained per step in the maze. Works just by carrying it, even if not equipped; the maximum among the possessions is used | Confirmed (program; [06](06-game-program.md) 3.5) |
+| +58 | +26 | WEPVSTY2 | Protection bit set. Works just by carrying it | Confirmed (program; [06](06-game-program.md) 3.5) |
+| +60 | +28 | WEPVSTY3 | Resistance bit set. Works just by carrying it | Confirmed (program; [06](06-game-program.md) 3.5) |
+| +62 | +30 | ARMORMOD | AC modifier | Confirmed (data) |
+| +64 | +32 | WEPHITMD | To-hit modifier | Confirmed (data) |
+| +66 | +34 | WEPHPDAM | Damage (number of dice, sides, bonus) | Confirmed (data; LONG SWORD = 1d8) |
+| +72 | +40 | XTRASWNG | Number of attacks. When equipped, the larger of the current value and this value is used (it is not added) | Confirmed (program; [06](06-game-program.md) 3.5) |
+| +74 | +42 | CRITHITM | Critical hit (decapitation). When equipped as a weapon (type 0) | Confirmed (program; [06](06-game-program.md) 3.5) |
+| +76 | +44 | WEPVSTYP | Purposed-against bit set (double damage). When equipped as a weapon (type 0) | Confirmed (program; [06](06-game-program.md) 3.5) |
 
-### 1.1 特殊な力(SPECIAL)
+### 1.1 Special powers (SPECIAL)
 
-Apple II 版 #1〜#3 の UTILITIE を逆アセンブルして確かめた(#1・#2 は p26・p27、#3 は p21。2026-11-29)。
+Confirmed by analyzing UTILITIE of Apple II #1–#3 (p26 and p27 in #1 and #2, p21 in #3; 2026-11-29).
 
-- 持ち物を順に見て、SPECIAL > 0 で、その職業が装備できるアイテムについて `WILL YOU INVOKE THE SPECIAL POWER OF YOUR …(Y/N)` と聞く。0 と −1 は「なし」。
-- Y なら、まず `乱数 mod 100 < CHGCHANC` のとき、その持ち物を CHANGETO のアイテムに置き換える(0 なら BROKEN ITEM。#3 は CHANGETO + 1000 を書く)。そのあと効果が起きる。
-- case 文の範囲は #1 が 13〜23、#2 が 13〜27、#3 が 13〜30。1〜12 は case の前で処理する。番号の意味は 3 作で同じ。
+- The game goes through the possessions and, for each item with SPECIAL > 0 that the character's class can equip, asks `WILL YOU INVOKE THE SPECIAL POWER OF YOUR …(Y/N)`. 0 and −1 mean "none".
+- On Y, first, if `random mod 100 < CHGCHANC`, the possession is replaced with the CHANGETO item (BROKEN ITEM if 0; #3 writes CHANGETO + 1000). Then the effect happens.
+- The range of the case statement is 13–23 in #1, 13–27 in #2 and 13–30 in #3. 1–12 are handled before the case. The meaning of each number is the same in all three games.
 
-| 番号 | 効果 | 使っているアイテム |
+| Number | Effect | Items that use it |
 |---:|---|---|
-| 1〜6 | 特性値 +1(1 力、2 知恵、3 信仰心、4 生命力、5 素早さ、6 運)。結果が 3〜18 に収まるときだけ変わる | MURAMASA BLADE(1)、MIND STONE(2)、STONE OF PIETY(3)、THIEF'S PICK(5)、BLARNEY STONE・RABBIT'S FOOT(6) |
-| 7〜12 | 特性値 −1(7 力、8 知恵、9 信仰心、10 生命力、11 素早さ、12 運)。同じく 3〜18 の範囲 | #3 BAG OF EMERALDS(7)、#3 ORB OF MHUUZFES・BOOK OF DEMONS(9) |
-| 13 | 1 歳若返る(年齢 −52 週。20 歳 = 1040 週より上のときだけ) | STONE OF YOUTH |
-| 14 | 1 歳年を取る(年齢 +52 週) | #3 BAG OF GARNETS |
-| 15 | 侍に転職 | − |
-| 16 | 君主に転職 | METAMORPH RING |
-| 17 | 忍者に転職 | THIEVES DAGGER、BUTTERFLY KNIFE |
-| 18 | ゴールド +50,000 | − |
-| 19 | 経験値 +50,000 | AMULET OF SKILL(120 番) |
-| 20 | 状態を LOST(消失)にする | DAMIEN STONE、AMULET OF SKILL(121 番) |
-| 21 | 本人を全快(状態を OK、HP を最大、毒を 0) | − |
-| 22 | 最大 HP +1 | SHURIKEN |
-| 23 | パーティー全員の HP を最大に(状態は変えない) | LORDS GARB、STAFF OF CURING、WERDNA'S AMULET |
-| 24 | 侍・君主・忍者のどれかに転職(乱数) | COIN OF POWER(115 番) |
-| 25 | 戦士・魔術師・僧侶・盗賊・司教のどれかに転職(乱数)し、状態を DEAD、HP を 0 にする | COIN OF POWER(123 番) |
-| 26 | 呪文の回数(魔術師・僧侶の各レベル)をすべて 9 にする | WAND OF MAGES(114 番) |
-| 27 | 26 と同じことをしたあと、覚えている呪文をすべて忘れる | WAND OF MAGES(122 番) |
-| 28 | (#3)善のクリスタル。下の文 | CRYSTAL OF GOOD |
-| 29 | (#3)悪のクリスタル。下の文 | CRYSTAL OF EVIL |
-| 30 | (#3)迷宮で `SCRYING`(水晶占い)。城では `* NO POWER IN CASTLE *`、何もなければ `*** FOUND NOTHING! ***` | ORB OF EARITHIN |
+| 1–6 | Attribute +1 (1 strength, 2 IQ, 3 piety, 4 vitality, 5 agility, 6 luck). Changes only if the result stays within 3–18 | MURAMASA BLADE (1), MIND STONE (2), STONE OF PIETY (3), THIEF'S PICK (5), BLARNEY STONE and RABBIT'S FOOT (6) |
+| 7–12 | Attribute −1 (7 strength, 8 IQ, 9 piety, 10 vitality, 11 agility, 12 luck). Also within 3–18 | #3 BAG OF EMERALDS (7), #3 ORB OF MHUUZFES and BOOK OF DEMONS (9) |
+| 13 | 1 year younger (age −52 weeks; only when over 20 years = 1040 weeks) | STONE OF YOUTH |
+| 14 | 1 year older (age +52 weeks) | #3 BAG OF GARNETS |
+| 15 | Change class to samurai | − |
+| 16 | Change class to lord | METAMORPH RING |
+| 17 | Change class to ninja | THIEVES DAGGER, BUTTERFLY KNIFE |
+| 18 | Gold +50,000 | − |
+| 19 | Experience +50,000 | AMULET OF SKILL (item 120) |
+| 20 | Sets the status to LOST | DAMIEN STONE, AMULET OF SKILL (item 121) |
+| 21 | Fully restores the user (status OK, HP to max, poison 0) | − |
+| 22 | Max HP +1 | SHURIKEN |
+| 23 | Restores the HP of the whole party to max (status is not changed) | LORDS GARB, STAFF OF CURING, WERDNA'S AMULET |
+| 24 | Changes class to samurai, lord or ninja (random) | COIN OF POWER (item 115) |
+| 25 | Changes class to fighter, mage, priest, thief or bishop (random), and sets the status to DEAD and HP to 0 | COIN OF POWER (item 123) |
+| 26 | Sets all spell points (each level of mage and priest) to 9 | WAND OF MAGES (item 114) |
+| 27 | Does the same as 26, then forgets all known spells | WAND OF MAGES (item 122) |
+| 28 | (#3) The crystal of good. See below | CRYSTAL OF GOOD |
+| 29 | (#3) The crystal of evil. See below | CRYSTAL OF EVIL |
+| 30 | (#3) `SCRYING` in the maze. In the castle, `* NO POWER IN CASTLE *`; if there is nothing, `*** FOUND NOTHING! ***` | ORB OF EARITHIN |
 
-- 28・29 は同じ手続き(#3 UTILITIE p26)を、(1, 3, 本人の属性)・(3, 1, 本人の属性)で呼ぶ(1 = 善、3 = 悪)。
-  どの場合も、クリスタルはパーティーの持ち物からなくなる(p27)。使った人の属性で次のように分かれる。
-  - **クリスタルと同じ属性**: パーティーが両方のクリスタルを持っていれば、1 つのアイテムに替わる(p28)。片方だけなら `NOR GOOD NOR EVIL ALONE, … TO TRIUMPH, HAVE THE TWAIN.` と出て失う。
-  - **反対の属性**: `… SHALL PERISH IN FLAME!`。全員の最大 HP を 1 レベル分減らし(p29)、使った人はさらに 3 レベル分減らす。使った人の状態は、レベル 5 以上なら ASHES、それより低ければ LOST(すでに LOST なら変えない)。
-  - **どちらでもない(中立)**: `POWER SPRINGS FROM BOTH EXTREMES, …`。使った人の最大 HP を 1 レベル分減らす。
-  - 「1 レベル分」は 最大 HP ÷ 最高レベル([06](06-game-program.md) 3.9)。
-- 30 の水晶占いで何が見つかるかは追っていない。
-- 呪文(SPELLPWR)を持つアイテムを使う処理は別。DAMIEN STONE・BOOK OF DEMONS のように両方を持つものもある。
+- 28 and 29 call the same procedure (#3 UTILITIE p26) with (1, 3, the user's alignment) and (3, 1, the user's alignment) (1 = good, 3 = evil).
+  In every case the crystal disappears from the party's possessions (p27). What happens depends on the user's alignment:
+  - **Same alignment as the crystal**: if the party has both crystals, they turn into one item (p28). With only one, `NOR GOOD NOR EVIL ALONE, … TO TRIUMPH, HAVE THE TWAIN.` is shown and the crystal is lost.
+  - **Opposite alignment**: `… SHALL PERISH IN FLAME!`. The max HP of everyone is reduced by one level's worth (p29), and the user's by another three levels' worth. The user becomes ASHES at level 5 or above, and LOST below that (unchanged if already LOST).
+  - **Neither (neutral)**: `POWER SPRINGS FROM BOTH EXTREMES, …`. The user's max HP is reduced by one level's worth.
+  - "One level's worth" is max HP ÷ highest level ([06](06-game-program.md) 3.9).
+- What the scrying of 30 finds has not been traced.
+- Using an item with a spell (SPELLPWR) is handled separately. Some items have both, such as DAMIEN STONE and BOOK OF DEMONS.
 
-## 2. 機種間の比較(#1)
+## 2. Comparison between platforms (#1)
 
-- 5 機種とも 101 件で、**名前以外の値(性能)は番号ごとに完全に一致した**(ボルタック商店の在庫数を除く)。
-  キャラクタのレコードも同じ形式なので、同じシナリオどうしなら機種をまたいでキャラクタを移せる。
-- 名前は機種によって違うものがある(下の表で太字)。
-  - PC-98・MSX2・PC-8801 版の 86 番は `MURASAMA BLADE`(Apple II 版は `MURAMASA BLADE`)。#2 では逆に Apple II 版だけが `MURASAMA BLADE`。
-    手元のイメージは `MURAMASA BLADE` に直した(2026-11-30。元は `*.before-muramasa-fix`。下の表は元のデータ)。
-  - PC-DOS 版は `ASCII.KRN` の独自の名前(`POTION OF DIOS`、`COLD CHAIN MAIL`、`PRIESTS RING` など)。
-- #1・#2・#3 は、同じ番号でも別のアイテム。シナリオをまたいで移すと持ち物が別のものになる。
+- All 5 platforms have 101 items, and **every value except the names (the item's performance) matched exactly for each number** (except the stock count at Boltac's Trading Post).
+  The character record is also the same format, so characters can be moved between platforms within the same scenario.
+- Some names differ by platform (bold in the table below).
+  - Item 86 is `MURASAMA BLADE` in the PC-98, MSX2 and PC-8801 versions (`MURAMASA BLADE` in the Apple II version). In #2 it is the other way round: only the Apple II version has `MURASAMA BLADE`.
+    The local images were corrected to `MURAMASA BLADE` (2026-11-30; the originals are `*.before-muramasa-fix`; the table below shows the original data).
+  - The PC-DOS version has its own names from `ASCII.KRN` (`POTION OF DIOS`, `COLD CHAIN MAIL`, `PRIESTS RING`, etc.).
+- In #1, #2 and #3 the same number is a different item. Moving a character between scenarios turns the possessions into other items.
 
-## 3. #1 のアイテムの一覧
+## 3. Items in #1
 
-| 番号 | Apple II | PC-98 | PC-DOS | MSX2 | PC-8801 | 種類 | 装備できる職業 |
+| Number | Apple II | PC-98 | PC-DOS | MSX2 | PC-8801 | Type | Classes that can equip |
 |---:|---|---|---|---|---|---|---|
-| 0 | BROKEN ITEM | BROKEN ITEM | BROKEN ITEM | BROKEN ITEM | BROKEN ITEM | その他 | なし |
-| 1 | LONG SWORD | LONG SWORD | LONG SWORD | LONG SWORD | LONG SWORD | 武器 | 戦士・侍・君主・忍者 |
-| 2 | SHORT SWORD | SHORT SWORD | SHORT SWORD | SHORT SWORD | SHORT SWORD | 武器 | 戦士・盗賊・侍・君主・忍者 |
-| 3 | ANOINTED MACE | ANOINTED MACE | ANOINTED MACE | ANOINTED MACE | ANOINTED MACE | 武器 | 戦士・僧侶・司教・侍・君主・忍者 |
-| 4 | ANOINTED FLAIL | ANOINTED FLAIL | ANOINTED FLAIL | ANOINTED FLAIL | ANOINTED FLAIL | 武器 | 戦士・僧侶・侍・君主・忍者 |
-| 5 | STAFF | STAFF | STAFF | STAFF | STAFF | 武器 | 全職業 |
-| 6 | DAGGER | DAGGER | DAGGER | DAGGER | DAGGER | 武器 | 戦士・魔術師・盗賊・侍・君主・忍者 |
-| 7 | SMALL SHIELD | SMALL SHIELD | SMALL SHIELD | SMALL SHIELD | SMALL SHIELD | 盾 | 戦士・僧侶・盗賊・司教・侍・君主・忍者 |
-| 8 | LARGE SHIELD | LARGE SHIELD | LARGE SHIELD | LARGE SHIELD | LARGE SHIELD | 盾 | 戦士・僧侶・侍・君主・忍者 |
-| 9 | ROBES | ROBES | ROBES | ROBES | ROBES | 鎧 | 全職業 |
-| 10 | LEATHER ARMOR | LEATHER ARMOR | LEATHER ARMOR | LEATHER ARMOR | LEATHER ARMOR | 鎧 | 戦士・僧侶・盗賊・司教・侍・君主・忍者 |
-| 11 | CHAIN MAIL | CHAIN MAIL | CHAIN MAIL | CHAIN MAIL | CHAIN MAIL | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 12 | BREAST PLATE | BREAST PLATE | BREAST PLATE | BREAST PLATE | BREAST PLATE | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 13 | PLATE MAIL | PLATE MAIL | PLATE MAIL | PLATE MAIL | PLATE MAIL | 鎧 | 戦士・侍・君主・忍者 |
-| 14 | HELM | HELM | HELM | HELM | HELM | 兜 | 戦士・侍・君主・忍者 |
-| 15 | DIOS POTION | DIOS POTION | **POTION OF DIOS** | DIOS POTION | DIOS POTION | 特殊 | 全職業 |
-| 16 | LATUMOFIS POT. | LATUMOFIS POT. | **POTION OF LATUMOFIS** | LATUMOFIS POT. | LATUMOFIS POT. | 特殊 | 全職業 |
-| 17 | LONG SWORD+1 | LONG SWORD+1 | LONG SWORD+1 | LONG SWORD+1 | LONG SWORD+1 | 武器 | 戦士・侍・君主・忍者 |
-| 18 | SHORT SWORD+1 | SHORT SWORD+1 | SHORT SWORD+1 | SHORT SWORD+1 | SHORT SWORD+1 | 武器 | 戦士・盗賊・侍・君主・忍者 |
-| 19 | MACE+1 | MACE+1 | MACE+1 | MACE+1 | MACE+1 | 武器 | 戦士・僧侶・司教・侍・君主・忍者 |
-| 20 | STAFF OF MOGREF | STAFF OF MOGREF | STAFF OF MOGREF | STAFF OF MOGREF | STAFF OF MOGREF | 武器 | 魔術師・司教 |
-| 21 | SCROLL/KANTINO | SCROLL/KANTINO | **SCROLL OF KATINO** | SCROLL/KANTINO | SCROLL/KANTINO | 特殊 | 全職業 |
-| 22 | LEATHER + 1 | LEATHER + 1 | **LEATHER+1** | LEATHER + 1 | LEATHER + 1 | 鎧 | 戦士・僧侶・盗賊・司教・侍・君主・忍者 |
-| 23 | CHAIN MAIL + 1 | CHAIN MAIL + 1 | **CHAIN MAIL+1** | CHAIN MAIL + 1 | CHAIN MAIL + 1 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 24 | PLATE MAIL + 1 | PLATE MAIL + 1 | **PLATE MAIL+1** | PLATE MAIL + 1 | PLATE MAIL + 1 | 鎧 | 戦士・侍・君主・忍者 |
-| 25 | SHIELD + 1 | SHIELD + 1 | **SHIELD+1** | SHIELD + 1 | SHIELD + 1 | 盾 | 戦士・僧侶・盗賊・侍・君主・忍者 |
-| 26 | BREAST PLATE +1 | BREAST PLATE +1 | **BREAST PLATE+1** | BREAST PLATE +1 | BREAST PLATE +1 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 27 | SCROLL/BADIOS | SCROLL/BADIOS | **SCROLL OF BADIOS** | SCROLL/BADIOS | SCROLL/BADIOS | 特殊 | 全職業 |
-| 28 | SCROLL/HALITO | SCROLL/HALITO | **SCROLL OF HALITO** | SCROLL/HALITO | SCROLL/HALITO | 特殊 | 全職業 |
-| 29 | LONG SWORD -1 | LONG SWORD -1 | **LONG SWORD-1** | LONG SWORD -1 | LONG SWORD -1 | 武器 | 戦士・侍・君主・忍者 |
-| 30 | SHORT SWORD -1 | SHORT SWORD -1 | **SHORT SWORD-1** | SHORT SWORD -1 | SHORT SWORD -1 | 武器 | 戦士・盗賊・侍・君主・忍者 |
-| 31 | MACE -1 | MACE -1 | **MACE-1** | MACE -1 | MACE -1 | 武器 | 戦士・僧侶・司教・侍・君主・忍者 |
-| 32 | STAFF +2 | STAFF +2 | **STAFF+2** | STAFF +2 | STAFF +2 | 武器 | 全職業 |
-| 33 | DRAGON SLAYER | DRAGON SLAYER | **SLAYER OF DRAGONS** | DRAGON SLAYER | DRAGON SLAYER | 武器 | 戦士・侍・君主・忍者 |
-| 34 | HELM + 1 | HELM + 1 | **HELM+1** | HELM + 1 | HELM + 1 | 兜 | 戦士・侍・君主・忍者 |
-| 35 | LEATHER -1 | LEATHER -1 | **LEATHER-1** | LEATHER -1 | LEATHER -1 | 鎧 | 戦士・僧侶・盗賊・司教・侍・君主 |
-| 36 | CHAIN -1 | CHAIN -1 | **CHAIN-1** | CHAIN -1 | CHAIN -1 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 37 | BREAST PLATE-1 | BREAST PLATE-1 | BREAST PLATE-1 | BREAST PLATE-1 | BREAST PLATE-1 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 38 | SHIELD -1 | SHIELD -1 | **SHIELD-1** | SHIELD -1 | SHIELD -1 | 盾 | 戦士・僧侶・盗賊・侍・君主 |
-| 39 | JEWELED AMULET | JEWELED AMULET | **AMULET OF JEWELS** | JEWELED AMULET | JEWELED AMULET | その他 | 全職業 |
-| 40 | SCROLL/BADIOS | SCROLL/BADIOS | **SCROLL OF BADIOS** | SCROLL/BADIOS | SCROLL/BADIOS | 特殊 | 全職業 |
-| 41 | POTION OF SOPIC | POTION OF SOPIC | POTION OF SOPIC | POTION OF SOPIC | POTION OF SOPIC | 特殊 | 全職業 |
-| 42 | LONG SWORD + 2 | LONG SWORD + 2 | **LONG SWORD+2** | LONG SWORD + 2 | LONG SWORD + 2 | 武器 | 戦士・侍・君主・忍者 |
-| 43 | SHORT SWORD +2 | SHORT SWORD +2 | **SHORT SWORD+2** | SHORT SWORD +2 | SHORT SWORD +2 | 武器 | 戦士・盗賊・侍・君主・忍者 |
-| 44 | MACE + 2 | MACE + 2 | **MACE+2** | MACE + 2 | MACE + 2 | 武器 | 戦士・僧侶・司教・侍・君主・忍者 |
-| 45 | SCROLL/LOMILWA | SCROLL/LOMILWA | **SCROLL OF LOMILWA** | SCROLL/LOMILWA | SCROLL/LOMILWA | 特殊 | 全職業 |
-| 46 | SCROLL/DILTO | SCROLL/DILTO | **SCROLL OF DILTO** | SCROLL/DILTO | SCROLL/DILTO | 特殊 | 全職業 |
-| 47 | COPPER GLOVES | COPPER GLOVES | **GLOVES OF COPPER** | COPPER GLOVES | COPPER GLOVES | 小手 | 戦士・侍・君主・忍者 |
-| 48 | LEATHER + 2 | LEATHER + 2 | **LEATHER+2** | LEATHER + 2 | LEATHER + 2 | 鎧 | 戦士・僧侶・盗賊・司教・侍・君主・忍者 |
-| 49 | CHAIN + 2 | CHAIN + 2 | **CHAIN+2** | CHAIN + 2 | CHAIN + 2 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 50 | PLATE MAIL + 2 | PLATE MAIL + 2 | **PLATE MAIL+2** | PLATE MAIL + 2 | PLATE MAIL + 2 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 51 | SHIELD + 2 | SHIELD + 2 | **SHIELD+2** | SHIELD + 2 | SHIELD + 2 | 盾 | 戦士・僧侶・盗賊・侍・君主・忍者 |
-| 52 | HELM +2 (EVIL) | HELM +2 (EVIL) | **HELM+2 (E)** | HELM +2 (EVIL) | HELM +2 (EVIL) | 兜 | 戦士・侍・君主・忍者 |
-| 53 | POTION OF DIAL | POTION OF DIAL | POTION OF DIAL | POTION OF DIAL | POTION OF DIAL | 特殊 | 全職業 |
-| 54 | RING OF PORFIC | RING OF PORFIC | RING OF PORFIC | RING OF PORFIC | RING OF PORFIC | その他 | 全職業 |
-| 55 | WERE SLAYER | WERE SLAYER | WERE SLAYER | WERE SLAYER | WERE SLAYER | 武器 | 戦士・侍・君主・忍者 |
-| 56 | MAGE MASHER | MAGE MASHER | MAGE MASHER | MAGE MASHER | MAGE MASHER | 武器 | 戦士・盗賊・侍・君主・忍者 |
-| 57 | MACE PRO POISON | MACE PRO POISON | **MACE OF POISON** | MACE PRO POISON | MACE PRO POISON | 武器 | 戦士・僧侶・司教・侍・君主・忍者 |
-| 58 | STAFF/MONTINO | STAFF/MONTINO | **STAFF OF MONTINO** | STAFF/MONTINO | STAFF/MONTINO | 武器 | 全職業 |
-| 59 | BLADE CUSINART' | BLADE CUSINART' | BLADE CUSINART' | BLADE CUSINART' | BLADE CUSINART' | 武器 | 戦士・侍・君主・忍者 |
-| 60 | AMULET/MANIFO | AMULET/MANIFO | **AMULET OF MANIFO** | AMULET/MANIFO | AMULET/MANIFO | その他 | 僧侶 |
-| 61 | ROD OF FLAME | ROD OF FLAME | ROD OF FLAME | ROD OF FLAME | ROD OF FLAME | その他 | 魔術師・司教・侍 |
-| 62 | EVIL CHAIN + 2 | EVIL CHAIN + 2 | **CHAIN+2 (E)** | EVIL CHAIN + 2 | EVIL CHAIN + 2 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 63 | NEUT P-MAIL + 2 | NEUT P-MAIL + 2 | **PLATE+2 (N)** | NEUT P-MAIL + 2 | NEUT P-MAIL + 2 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 64 | EVIL SHIELD +3 | EVIL SHIELD +3 | **SHIELD+3 (E)** | EVIL SHIELD +3 | EVIL SHIELD +3 | 盾 | 戦士・僧侶・盗賊・侍・君主・忍者 |
-| 65 | AMULET/MAKANITO | AMULET/MAKANITO | **AMULET OF MAKANITO** | AMULET/MAKANITO | AMULET/MAKANITO | その他 | 全職業 |
-| 66 | DIADEM OF MALOR | DIADEM OF MALOR | **HELM OF MALOR** | DIADEM OF MALOR | DIADEM OF MALOR | 兜 | 全職業 |
-| 67 | SCROLL/BADIAL | SCROLL/BADIAL | **SCROLL OF BADIAL** | SCROLL/BADIAL | SCROLL/BADIAL | 特殊 | 全職業 |
-| 68 | SHORT SWORD -2 | SHORT SWORD -2 | **SHORT SWORD-2** | SHORT SWORD -2 | SHORT SWORD -2 | 武器 | 戦士・盗賊・侍・君主・忍者 |
-| 69 | DAGGER + 2 | DAGGER + 2 | **DAGGER+2** | DAGGER + 2 | DAGGER + 2 | 武器 | 戦士・魔術師・盗賊・侍・君主・忍者 |
-| 70 | MACE -2 | MACE -2 | **MACE-2** | MACE -2 | MACE -2 | 武器 | 戦士・僧侶・司教・侍・君主・忍者 |
-| 71 | STAFF -2 | STAFF -2 | **STAFF-2** | STAFF -2 | STAFF -2 | 武器 | 全職業 |
-| 72 | DAGGER OF SPEED | DAGGER OF SPEED | DAGGER OF SPEED | DAGGER OF SPEED | DAGGER OF SPEED | 武器 | 魔術師・忍者 |
-| 73 | CURSED ROBE | CURSED ROBE | **ROBE OF CURSES** | CURSED ROBE | CURSED ROBE | 鎧 | 全職業 |
-| 74 | LEATHER -2 | LEATHER -2 | **LEATHER-2** | LEATHER -2 | LEATHER -2 | 鎧 | 戦士・僧侶・盗賊・司教・侍・君主・忍者 |
-| 75 | CHAIN -2 | CHAIN -2 | **CHAIN-2** | CHAIN -2 | CHAIN -2 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 76 | BREAST PLATE -2 | BREAST PLATE -2 | **BREAST PLATE-2** | BREAST PLATE -2 | BREAST PLATE -2 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 77 | SHIELD - 2 | SHIELD - 2 | **SHIELD-2** | SHIELD - 2 | SHIELD - 2 | 盾 | 戦士・僧侶・盗賊・侍・君主・忍者 |
-| 78 | CURSED HELMET | CURSED HELMET | **HELM OF CURSES** | CURSED HELMET | CURSED HELMET | 兜 | 戦士・侍・君主・忍者 |
-| 79 | BREAST PLATE +2 | BREAST PLATE +2 | **BREAST PLATE+2** | BREAST PLATE +2 | BREAST PLATE +2 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 80 | SILVER GLOVES | SILVER GLOVES | **GLOVES OF SILVER** | SILVER GLOVES | SILVER GLOVES | 小手 | 戦士・侍・君主・忍者 |
-| 81 | EVIL SWORD + 3 | EVIL SWORD + 3 | **SWORD+3 (E)** | EVIL SWORD + 3 | EVIL SWORD + 3 | 武器 | 戦士・侍・君主・忍者 |
-| 82 | EVIL SSWORD + 3 | EVIL SSWORD + 3 | **S-SWORD+3 (E)** | EVIL SSWORD + 3 | EVIL SSWORD + 3 | 武器 | 戦士・盗賊・侍・君主・忍者 |
-| 83 | THIEVES DAGGER | THIEVES DAGGER | **DAGGER OF THIEVES** | THIEVES DAGGER | THIEVES DAGGER | 武器 | 盗賊・忍者 |
-| 84 | BREAST PLATE +3 | BREAST PLATE +3 | **BREAST PLATE+3** | BREAST PLATE +3 | BREAST PLATE +3 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 85 | LORDS GARB | LORDS GARB | **GARB OF LORDS** | LORDS GARB | LORDS GARB | 鎧 | 君主 |
-| 86 | MURAMASA BLADE | **MURASAMA BLADE** | **MURAMASA BLADE!** | **MURASAMA BLADE** | **MURASAMA BLADE** | 武器 | 侍 |
-| 87 | SHURIKEN | SHURIKEN | **SHURIKENS** | SHURIKEN | SHURIKEN | 武器 | 忍者 |
-| 88 | CHAIN PRO FIRE | CHAIN PRO FIRE | **COLD CHAIN MAIL** | CHAIN PRO FIRE | CHAIN PRO FIRE | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 89 | EVIL PLATE + 3 | EVIL PLATE + 3 | **PLATE+3 (E)** | EVIL PLATE + 3 | EVIL PLATE + 3 | 鎧 | 戦士・僧侶・侍・君主・忍者 |
-| 90 | SHIELD + 3 | SHIELD + 3 | **SHIELD+3** | SHIELD + 3 | SHIELD + 3 | 盾 | 戦士・僧侶・盗賊・侍・君主・忍者 |
-| 91 | RING OF HEALING | RING OF HEALING | RING OF HEALING | RING OF HEALING | RING OF HEALING | その他 | 全職業 |
-| 92 | RING PRO UNDEAD | RING PRO UNDEAD | **PRIESTS RING** | RING PRO UNDEAD | RING PRO UNDEAD | その他 | 全職業 |
-| 93 | DEADLY RING | DEADLY RING | **RING OF DEATH!** | DEADLY RING | DEADLY RING | その他 | 全職業 |
-| 94 | WERDNA'S AMULET | WERDNA'S AMULET | **AMULET OF WERDNA** | WERDNA'S AMULET | WERDNA'S AMULET | その他 | 全職業 |
-| 95 | STATUETTE/BEAR | STATUETTE/BEAR | **STATUE OF BEAR** | STATUETTE/BEAR | STATUETTE/BEAR | 特殊 | なし |
-| 96 | STATUETTE/FROG | STATUETTE/FROG | **STATUE OF FROG** | STATUETTE/FROG | STATUETTE/FROG | 特殊 | なし |
-| 97 | BRONZE KEY | BRONZE KEY | **KEY OF BRONZE** | BRONZE KEY | BRONZE KEY | 特殊 | なし |
-| 98 | SILVER KEY | SILVER KEY | **KEY OF SILVER** | SILVER KEY | SILVER KEY | 特殊 | なし |
-| 99 | GOLD KEY | GOLD KEY | **KEY OF GOLD** | GOLD KEY | GOLD KEY | 特殊 | なし |
-| 100 | BLUE RIBBON | BLUE RIBBON | BLUE RIBBON | BLUE RIBBON | BLUE RIBBON | 特殊 | なし |
+| 0 | BROKEN ITEM | BROKEN ITEM | BROKEN ITEM | BROKEN ITEM | BROKEN ITEM | Misc | None |
+| 1 | LONG SWORD | LONG SWORD | LONG SWORD | LONG SWORD | LONG SWORD | Weapon | Fighter, Samurai, Lord, Ninja |
+| 2 | SHORT SWORD | SHORT SWORD | SHORT SWORD | SHORT SWORD | SHORT SWORD | Weapon | Fighter, Thief, Samurai, Lord, Ninja |
+| 3 | ANOINTED MACE | ANOINTED MACE | ANOINTED MACE | ANOINTED MACE | ANOINTED MACE | Weapon | Fighter, Priest, Bishop, Samurai, Lord, Ninja |
+| 4 | ANOINTED FLAIL | ANOINTED FLAIL | ANOINTED FLAIL | ANOINTED FLAIL | ANOINTED FLAIL | Weapon | Fighter, Priest, Samurai, Lord, Ninja |
+| 5 | STAFF | STAFF | STAFF | STAFF | STAFF | Weapon | All classes |
+| 6 | DAGGER | DAGGER | DAGGER | DAGGER | DAGGER | Weapon | Fighter, Mage, Thief, Samurai, Lord, Ninja |
+| 7 | SMALL SHIELD | SMALL SHIELD | SMALL SHIELD | SMALL SHIELD | SMALL SHIELD | Shield | Fighter, Priest, Thief, Bishop, Samurai, Lord, Ninja |
+| 8 | LARGE SHIELD | LARGE SHIELD | LARGE SHIELD | LARGE SHIELD | LARGE SHIELD | Shield | Fighter, Priest, Samurai, Lord, Ninja |
+| 9 | ROBES | ROBES | ROBES | ROBES | ROBES | Armor | All classes |
+| 10 | LEATHER ARMOR | LEATHER ARMOR | LEATHER ARMOR | LEATHER ARMOR | LEATHER ARMOR | Armor | Fighter, Priest, Thief, Bishop, Samurai, Lord, Ninja |
+| 11 | CHAIN MAIL | CHAIN MAIL | CHAIN MAIL | CHAIN MAIL | CHAIN MAIL | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 12 | BREAST PLATE | BREAST PLATE | BREAST PLATE | BREAST PLATE | BREAST PLATE | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 13 | PLATE MAIL | PLATE MAIL | PLATE MAIL | PLATE MAIL | PLATE MAIL | Armor | Fighter, Samurai, Lord, Ninja |
+| 14 | HELM | HELM | HELM | HELM | HELM | Helmet | Fighter, Samurai, Lord, Ninja |
+| 15 | DIOS POTION | DIOS POTION | **POTION OF DIOS** | DIOS POTION | DIOS POTION | Special | All classes |
+| 16 | LATUMOFIS POT. | LATUMOFIS POT. | **POTION OF LATUMOFIS** | LATUMOFIS POT. | LATUMOFIS POT. | Special | All classes |
+| 17 | LONG SWORD+1 | LONG SWORD+1 | LONG SWORD+1 | LONG SWORD+1 | LONG SWORD+1 | Weapon | Fighter, Samurai, Lord, Ninja |
+| 18 | SHORT SWORD+1 | SHORT SWORD+1 | SHORT SWORD+1 | SHORT SWORD+1 | SHORT SWORD+1 | Weapon | Fighter, Thief, Samurai, Lord, Ninja |
+| 19 | MACE+1 | MACE+1 | MACE+1 | MACE+1 | MACE+1 | Weapon | Fighter, Priest, Bishop, Samurai, Lord, Ninja |
+| 20 | STAFF OF MOGREF | STAFF OF MOGREF | STAFF OF MOGREF | STAFF OF MOGREF | STAFF OF MOGREF | Weapon | Mage, Bishop |
+| 21 | SCROLL/KANTINO | SCROLL/KANTINO | **SCROLL OF KATINO** | SCROLL/KANTINO | SCROLL/KANTINO | Special | All classes |
+| 22 | LEATHER + 1 | LEATHER + 1 | **LEATHER+1** | LEATHER + 1 | LEATHER + 1 | Armor | Fighter, Priest, Thief, Bishop, Samurai, Lord, Ninja |
+| 23 | CHAIN MAIL + 1 | CHAIN MAIL + 1 | **CHAIN MAIL+1** | CHAIN MAIL + 1 | CHAIN MAIL + 1 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 24 | PLATE MAIL + 1 | PLATE MAIL + 1 | **PLATE MAIL+1** | PLATE MAIL + 1 | PLATE MAIL + 1 | Armor | Fighter, Samurai, Lord, Ninja |
+| 25 | SHIELD + 1 | SHIELD + 1 | **SHIELD+1** | SHIELD + 1 | SHIELD + 1 | Shield | Fighter, Priest, Thief, Samurai, Lord, Ninja |
+| 26 | BREAST PLATE +1 | BREAST PLATE +1 | **BREAST PLATE+1** | BREAST PLATE +1 | BREAST PLATE +1 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 27 | SCROLL/BADIOS | SCROLL/BADIOS | **SCROLL OF BADIOS** | SCROLL/BADIOS | SCROLL/BADIOS | Special | All classes |
+| 28 | SCROLL/HALITO | SCROLL/HALITO | **SCROLL OF HALITO** | SCROLL/HALITO | SCROLL/HALITO | Special | All classes |
+| 29 | LONG SWORD -1 | LONG SWORD -1 | **LONG SWORD-1** | LONG SWORD -1 | LONG SWORD -1 | Weapon | Fighter, Samurai, Lord, Ninja |
+| 30 | SHORT SWORD -1 | SHORT SWORD -1 | **SHORT SWORD-1** | SHORT SWORD -1 | SHORT SWORD -1 | Weapon | Fighter, Thief, Samurai, Lord, Ninja |
+| 31 | MACE -1 | MACE -1 | **MACE-1** | MACE -1 | MACE -1 | Weapon | Fighter, Priest, Bishop, Samurai, Lord, Ninja |
+| 32 | STAFF +2 | STAFF +2 | **STAFF+2** | STAFF +2 | STAFF +2 | Weapon | All classes |
+| 33 | DRAGON SLAYER | DRAGON SLAYER | **SLAYER OF DRAGONS** | DRAGON SLAYER | DRAGON SLAYER | Weapon | Fighter, Samurai, Lord, Ninja |
+| 34 | HELM + 1 | HELM + 1 | **HELM+1** | HELM + 1 | HELM + 1 | Helmet | Fighter, Samurai, Lord, Ninja |
+| 35 | LEATHER -1 | LEATHER -1 | **LEATHER-1** | LEATHER -1 | LEATHER -1 | Armor | Fighter, Priest, Thief, Bishop, Samurai, Lord |
+| 36 | CHAIN -1 | CHAIN -1 | **CHAIN-1** | CHAIN -1 | CHAIN -1 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 37 | BREAST PLATE-1 | BREAST PLATE-1 | BREAST PLATE-1 | BREAST PLATE-1 | BREAST PLATE-1 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 38 | SHIELD -1 | SHIELD -1 | **SHIELD-1** | SHIELD -1 | SHIELD -1 | Shield | Fighter, Priest, Thief, Samurai, Lord |
+| 39 | JEWELED AMULET | JEWELED AMULET | **AMULET OF JEWELS** | JEWELED AMULET | JEWELED AMULET | Misc | All classes |
+| 40 | SCROLL/BADIOS | SCROLL/BADIOS | **SCROLL OF BADIOS** | SCROLL/BADIOS | SCROLL/BADIOS | Special | All classes |
+| 41 | POTION OF SOPIC | POTION OF SOPIC | POTION OF SOPIC | POTION OF SOPIC | POTION OF SOPIC | Special | All classes |
+| 42 | LONG SWORD + 2 | LONG SWORD + 2 | **LONG SWORD+2** | LONG SWORD + 2 | LONG SWORD + 2 | Weapon | Fighter, Samurai, Lord, Ninja |
+| 43 | SHORT SWORD +2 | SHORT SWORD +2 | **SHORT SWORD+2** | SHORT SWORD +2 | SHORT SWORD +2 | Weapon | Fighter, Thief, Samurai, Lord, Ninja |
+| 44 | MACE + 2 | MACE + 2 | **MACE+2** | MACE + 2 | MACE + 2 | Weapon | Fighter, Priest, Bishop, Samurai, Lord, Ninja |
+| 45 | SCROLL/LOMILWA | SCROLL/LOMILWA | **SCROLL OF LOMILWA** | SCROLL/LOMILWA | SCROLL/LOMILWA | Special | All classes |
+| 46 | SCROLL/DILTO | SCROLL/DILTO | **SCROLL OF DILTO** | SCROLL/DILTO | SCROLL/DILTO | Special | All classes |
+| 47 | COPPER GLOVES | COPPER GLOVES | **GLOVES OF COPPER** | COPPER GLOVES | COPPER GLOVES | Gauntlets | Fighter, Samurai, Lord, Ninja |
+| 48 | LEATHER + 2 | LEATHER + 2 | **LEATHER+2** | LEATHER + 2 | LEATHER + 2 | Armor | Fighter, Priest, Thief, Bishop, Samurai, Lord, Ninja |
+| 49 | CHAIN + 2 | CHAIN + 2 | **CHAIN+2** | CHAIN + 2 | CHAIN + 2 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 50 | PLATE MAIL + 2 | PLATE MAIL + 2 | **PLATE MAIL+2** | PLATE MAIL + 2 | PLATE MAIL + 2 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 51 | SHIELD + 2 | SHIELD + 2 | **SHIELD+2** | SHIELD + 2 | SHIELD + 2 | Shield | Fighter, Priest, Thief, Samurai, Lord, Ninja |
+| 52 | HELM +2 (EVIL) | HELM +2 (EVIL) | **HELM+2 (E)** | HELM +2 (EVIL) | HELM +2 (EVIL) | Helmet | Fighter, Samurai, Lord, Ninja |
+| 53 | POTION OF DIAL | POTION OF DIAL | POTION OF DIAL | POTION OF DIAL | POTION OF DIAL | Special | All classes |
+| 54 | RING OF PORFIC | RING OF PORFIC | RING OF PORFIC | RING OF PORFIC | RING OF PORFIC | Misc | All classes |
+| 55 | WERE SLAYER | WERE SLAYER | WERE SLAYER | WERE SLAYER | WERE SLAYER | Weapon | Fighter, Samurai, Lord, Ninja |
+| 56 | MAGE MASHER | MAGE MASHER | MAGE MASHER | MAGE MASHER | MAGE MASHER | Weapon | Fighter, Thief, Samurai, Lord, Ninja |
+| 57 | MACE PRO POISON | MACE PRO POISON | **MACE OF POISON** | MACE PRO POISON | MACE PRO POISON | Weapon | Fighter, Priest, Bishop, Samurai, Lord, Ninja |
+| 58 | STAFF/MONTINO | STAFF/MONTINO | **STAFF OF MONTINO** | STAFF/MONTINO | STAFF/MONTINO | Weapon | All classes |
+| 59 | BLADE CUSINART' | BLADE CUSINART' | BLADE CUSINART' | BLADE CUSINART' | BLADE CUSINART' | Weapon | Fighter, Samurai, Lord, Ninja |
+| 60 | AMULET/MANIFO | AMULET/MANIFO | **AMULET OF MANIFO** | AMULET/MANIFO | AMULET/MANIFO | Misc | Priest |
+| 61 | ROD OF FLAME | ROD OF FLAME | ROD OF FLAME | ROD OF FLAME | ROD OF FLAME | Misc | Mage, Bishop, Samurai |
+| 62 | EVIL CHAIN + 2 | EVIL CHAIN + 2 | **CHAIN+2 (E)** | EVIL CHAIN + 2 | EVIL CHAIN + 2 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 63 | NEUT P-MAIL + 2 | NEUT P-MAIL + 2 | **PLATE+2 (N)** | NEUT P-MAIL + 2 | NEUT P-MAIL + 2 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 64 | EVIL SHIELD +3 | EVIL SHIELD +3 | **SHIELD+3 (E)** | EVIL SHIELD +3 | EVIL SHIELD +3 | Shield | Fighter, Priest, Thief, Samurai, Lord, Ninja |
+| 65 | AMULET/MAKANITO | AMULET/MAKANITO | **AMULET OF MAKANITO** | AMULET/MAKANITO | AMULET/MAKANITO | Misc | All classes |
+| 66 | DIADEM OF MALOR | DIADEM OF MALOR | **HELM OF MALOR** | DIADEM OF MALOR | DIADEM OF MALOR | Helmet | All classes |
+| 67 | SCROLL/BADIAL | SCROLL/BADIAL | **SCROLL OF BADIAL** | SCROLL/BADIAL | SCROLL/BADIAL | Special | All classes |
+| 68 | SHORT SWORD -2 | SHORT SWORD -2 | **SHORT SWORD-2** | SHORT SWORD -2 | SHORT SWORD -2 | Weapon | Fighter, Thief, Samurai, Lord, Ninja |
+| 69 | DAGGER + 2 | DAGGER + 2 | **DAGGER+2** | DAGGER + 2 | DAGGER + 2 | Weapon | Fighter, Mage, Thief, Samurai, Lord, Ninja |
+| 70 | MACE -2 | MACE -2 | **MACE-2** | MACE -2 | MACE -2 | Weapon | Fighter, Priest, Bishop, Samurai, Lord, Ninja |
+| 71 | STAFF -2 | STAFF -2 | **STAFF-2** | STAFF -2 | STAFF -2 | Weapon | All classes |
+| 72 | DAGGER OF SPEED | DAGGER OF SPEED | DAGGER OF SPEED | DAGGER OF SPEED | DAGGER OF SPEED | Weapon | Mage, Ninja |
+| 73 | CURSED ROBE | CURSED ROBE | **ROBE OF CURSES** | CURSED ROBE | CURSED ROBE | Armor | All classes |
+| 74 | LEATHER -2 | LEATHER -2 | **LEATHER-2** | LEATHER -2 | LEATHER -2 | Armor | Fighter, Priest, Thief, Bishop, Samurai, Lord, Ninja |
+| 75 | CHAIN -2 | CHAIN -2 | **CHAIN-2** | CHAIN -2 | CHAIN -2 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 76 | BREAST PLATE -2 | BREAST PLATE -2 | **BREAST PLATE-2** | BREAST PLATE -2 | BREAST PLATE -2 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 77 | SHIELD - 2 | SHIELD - 2 | **SHIELD-2** | SHIELD - 2 | SHIELD - 2 | Shield | Fighter, Priest, Thief, Samurai, Lord, Ninja |
+| 78 | CURSED HELMET | CURSED HELMET | **HELM OF CURSES** | CURSED HELMET | CURSED HELMET | Helmet | Fighter, Samurai, Lord, Ninja |
+| 79 | BREAST PLATE +2 | BREAST PLATE +2 | **BREAST PLATE+2** | BREAST PLATE +2 | BREAST PLATE +2 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 80 | SILVER GLOVES | SILVER GLOVES | **GLOVES OF SILVER** | SILVER GLOVES | SILVER GLOVES | Gauntlets | Fighter, Samurai, Lord, Ninja |
+| 81 | EVIL SWORD + 3 | EVIL SWORD + 3 | **SWORD+3 (E)** | EVIL SWORD + 3 | EVIL SWORD + 3 | Weapon | Fighter, Samurai, Lord, Ninja |
+| 82 | EVIL SSWORD + 3 | EVIL SSWORD + 3 | **S-SWORD+3 (E)** | EVIL SSWORD + 3 | EVIL SSWORD + 3 | Weapon | Fighter, Thief, Samurai, Lord, Ninja |
+| 83 | THIEVES DAGGER | THIEVES DAGGER | **DAGGER OF THIEVES** | THIEVES DAGGER | THIEVES DAGGER | Weapon | Thief, Ninja |
+| 84 | BREAST PLATE +3 | BREAST PLATE +3 | **BREAST PLATE+3** | BREAST PLATE +3 | BREAST PLATE +3 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 85 | LORDS GARB | LORDS GARB | **GARB OF LORDS** | LORDS GARB | LORDS GARB | Armor | Lord |
+| 86 | MURAMASA BLADE | **MURASAMA BLADE** | **MURAMASA BLADE!** | **MURASAMA BLADE** | **MURASAMA BLADE** | Weapon | Samurai |
+| 87 | SHURIKEN | SHURIKEN | **SHURIKENS** | SHURIKEN | SHURIKEN | Weapon | Ninja |
+| 88 | CHAIN PRO FIRE | CHAIN PRO FIRE | **COLD CHAIN MAIL** | CHAIN PRO FIRE | CHAIN PRO FIRE | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 89 | EVIL PLATE + 3 | EVIL PLATE + 3 | **PLATE+3 (E)** | EVIL PLATE + 3 | EVIL PLATE + 3 | Armor | Fighter, Priest, Samurai, Lord, Ninja |
+| 90 | SHIELD + 3 | SHIELD + 3 | **SHIELD+3** | SHIELD + 3 | SHIELD + 3 | Shield | Fighter, Priest, Thief, Samurai, Lord, Ninja |
+| 91 | RING OF HEALING | RING OF HEALING | RING OF HEALING | RING OF HEALING | RING OF HEALING | Misc | All classes |
+| 92 | RING PRO UNDEAD | RING PRO UNDEAD | **PRIESTS RING** | RING PRO UNDEAD | RING PRO UNDEAD | Misc | All classes |
+| 93 | DEADLY RING | DEADLY RING | **RING OF DEATH!** | DEADLY RING | DEADLY RING | Misc | All classes |
+| 94 | WERDNA'S AMULET | WERDNA'S AMULET | **AMULET OF WERDNA** | WERDNA'S AMULET | WERDNA'S AMULET | Misc | All classes |
+| 95 | STATUETTE/BEAR | STATUETTE/BEAR | **STATUE OF BEAR** | STATUETTE/BEAR | STATUETTE/BEAR | Special | None |
+| 96 | STATUETTE/FROG | STATUETTE/FROG | **STATUE OF FROG** | STATUETTE/FROG | STATUETTE/FROG | Special | None |
+| 97 | BRONZE KEY | BRONZE KEY | **KEY OF BRONZE** | BRONZE KEY | BRONZE KEY | Special | None |
+| 98 | SILVER KEY | SILVER KEY | **KEY OF SILVER** | SILVER KEY | SILVER KEY | Special | None |
+| 99 | GOLD KEY | GOLD KEY | **KEY OF GOLD** | GOLD KEY | GOLD KEY | Special | None |
+| 100 | BLUE RIBBON | BLUE RIBBON | BLUE RIBBON | BLUE RIBBON | BLUE RIBBON | Special | None |
 
-## 4. #1 の呪文の一覧
+## 4. Spells in #1
 
-呪文の番号は、キャラクタの「覚えている呪文」のビットと、アイテムの SPELLPWR に共通。#1〜#3・全機種で同じ並び。
+Spell numbers are shared by a character's "known spells" bits and an item's SPELLPWR. The order is the same in #1–#3 on all platforms.
 
-| ビット | 系統 | Lv | 名前 |
+| Bit | School | Lv | Name |
 |---:|---|---:|---|
-| 1 | 魔術師 | 1 | HALITO |
-| 2 | 魔術師 | 1 | MOGREF |
-| 3 | 魔術師 | 1 | KATINO |
-| 4 | 魔術師 | 1 | DUMAPIC |
-| 5 | 魔術師 | 2 | DILTO |
-| 6 | 魔術師 | 2 | SOPIC |
-| 7 | 魔術師 | 3 | MAHALITO |
-| 8 | 魔術師 | 3 | MOLITO |
-| 9 | 魔術師 | 4 | MORLIS |
-| 10 | 魔術師 | 4 | DALTO |
-| 11 | 魔術師 | 4 | LAHALITO |
-| 12 | 魔術師 | 5 | MAMORLIS |
-| 13 | 魔術師 | 5 | MAKANITO |
-| 14 | 魔術師 | 5 | MADALTO |
-| 15 | 魔術師 | 6 | LAKANITO |
-| 16 | 魔術師 | 6 | ZILWAN |
-| 17 | 魔術師 | 6 | MASOPIC |
-| 18 | 魔術師 | 6 | HAMAN |
-| 19 | 魔術師 | 7 | MALOR |
-| 20 | 魔術師 | 7 | MAHAMAN |
-| 21 | 魔術師 | 7 | TILTOWAIT |
-| 22 | 僧侶 | 1 | KALKI |
-| 23 | 僧侶 | 1 | DIOS |
-| 24 | 僧侶 | 1 | BADIOS |
-| 25 | 僧侶 | 1 | MILWA |
-| 26 | 僧侶 | 1 | PORFIC |
-| 27 | 僧侶 | 2 | MATU |
-| 28 | 僧侶 | 2 | CALFO |
-| 29 | 僧侶 | 2 | MANIFO |
-| 30 | 僧侶 | 2 | MONTINO |
-| 31 | 僧侶 | 3 | LOMILWA |
-| 32 | 僧侶 | 3 | DIALKO |
-| 33 | 僧侶 | 3 | LATUMAPIC |
-| 34 | 僧侶 | 3 | BAMATU |
-| 35 | 僧侶 | 4 | DIAL |
-| 36 | 僧侶 | 4 | BADIAL |
-| 37 | 僧侶 | 4 | LATUMOFIS |
-| 38 | 僧侶 | 4 | MAPORFIC |
-| 39 | 僧侶 | 5 | DIALMA |
-| 40 | 僧侶 | 5 | BADIALMA |
-| 41 | 僧侶 | 5 | LITOKAN |
-| 42 | 僧侶 | 5 | KANDI |
-| 43 | 僧侶 | 5 | DI |
-| 44 | 僧侶 | 5 | BADI |
-| 45 | 僧侶 | 6 | LORTO |
-| 46 | 僧侶 | 6 | MADI |
-| 47 | 僧侶 | 6 | MABADI |
-| 48 | 僧侶 | 6 | LOKTOFEIT |
-| 49 | 僧侶 | 7 | MALIKTO |
-| 50 | 僧侶 | 7 | KADORTO |
+| 1 | Mage | 1 | HALITO |
+| 2 | Mage | 1 | MOGREF |
+| 3 | Mage | 1 | KATINO |
+| 4 | Mage | 1 | DUMAPIC |
+| 5 | Mage | 2 | DILTO |
+| 6 | Mage | 2 | SOPIC |
+| 7 | Mage | 3 | MAHALITO |
+| 8 | Mage | 3 | MOLITO |
+| 9 | Mage | 4 | MORLIS |
+| 10 | Mage | 4 | DALTO |
+| 11 | Mage | 4 | LAHALITO |
+| 12 | Mage | 5 | MAMORLIS |
+| 13 | Mage | 5 | MAKANITO |
+| 14 | Mage | 5 | MADALTO |
+| 15 | Mage | 6 | LAKANITO |
+| 16 | Mage | 6 | ZILWAN |
+| 17 | Mage | 6 | MASOPIC |
+| 18 | Mage | 6 | HAMAN |
+| 19 | Mage | 7 | MALOR |
+| 20 | Mage | 7 | MAHAMAN |
+| 21 | Mage | 7 | TILTOWAIT |
+| 22 | Priest | 1 | KALKI |
+| 23 | Priest | 1 | DIOS |
+| 24 | Priest | 1 | BADIOS |
+| 25 | Priest | 1 | MILWA |
+| 26 | Priest | 1 | PORFIC |
+| 27 | Priest | 2 | MATU |
+| 28 | Priest | 2 | CALFO |
+| 29 | Priest | 2 | MANIFO |
+| 30 | Priest | 2 | MONTINO |
+| 31 | Priest | 3 | LOMILWA |
+| 32 | Priest | 3 | DIALKO |
+| 33 | Priest | 3 | LATUMAPIC |
+| 34 | Priest | 3 | BAMATU |
+| 35 | Priest | 4 | DIAL |
+| 36 | Priest | 4 | BADIAL |
+| 37 | Priest | 4 | LATUMOFIS |
+| 38 | Priest | 4 | MAPORFIC |
+| 39 | Priest | 5 | DIALMA |
+| 40 | Priest | 5 | BADIALMA |
+| 41 | Priest | 5 | LITOKAN |
+| 42 | Priest | 5 | KANDI |
+| 43 | Priest | 5 | DI |
+| 44 | Priest | 5 | BADI |
+| 45 | Priest | 6 | LORTO |
+| 46 | Priest | 6 | MADI |
+| 47 | Priest | 6 | MABADI |
+| 48 | Priest | 6 | LOKTOFEIT |
+| 49 | Priest | 7 | MALIKTO |
+| 50 | Priest | 7 | KADORTO |

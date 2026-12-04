@@ -1,139 +1,141 @@
-# 01. 画面と機能
+# 01. Screens and features
 
-## 1. 対応するディスク
+English | [日本語](01-features.ja.md)
 
-| 機種 | イメージ | シナリオ |
+## 1. Supported disks
+
+| Platform | Image | Scenarios |
 |---|---|---|
-| PC-98 | FDI | #1〜#3 |
-| PC-DOS | 生イメージ(`WIZn.DSK`、`SAVEn.DSK`) | #1〜#3 |
-| MSX2 | 720KB 生イメージ(Game Disk / User Disk) | #1〜#3 |
-| Apple II | 140KB `.dsk`(DOS 3.3 順。シナリオディスク) | #1〜#3 |
-| PC-8801 | D88(1 ファイルに複数のディスク) | #1〜#3 |
+| PC-98 | FDI | #1–#3 |
+| PC-DOS | Raw image (`WIZn.DSK`, `SAVEn.DSK`) | #1–#3 |
+| MSX2 | 720KB raw image (Game Disk / User Disk) | #1–#3 |
+| Apple II | 140KB `.dsk` (DOS 3.3 order; the scenario disk) | #1–#3 |
+| PC-8801 | D88 (several disks in one file) | #1–#3 |
 
-形式は中身で判別する(拡張子では決めない)。#4・#5 は対象外。
+The format is identified from the contents, not from the file extension. #4 and #5 are not supported.
 
-## 2. ファイルを開く・保存する
+## 2. Opening and saving files
 
-- 開き方: メニュー「ファイル → 開く」、ツールバーの「開く」、ウィンドウへのドラッグ&ドロップ、起動時の引数(`WizRoster.exe <イメージ>`)。
-- 開くと、タイトルバーとステータスバーの左端に「PC-DOS 版 #2 ダイヤモンドの騎士」のように機種とシナリオを出す。
-  ステータスバーには、イメージの形式、ボリューム名、シナリオ名、名前の取得元(アイテム名・呪文名・種族など)、ファイルの場所も出す。
-- **上書き保存**: 元のファイルを `<名前>.bak_yyyyMMdd_HHmmss` にコピーしてから、一時ファイルに書いて置き換える。
-  書き換えるのはキャラクタのレコードだけで、ほかのバイトは変えない。
-- **名前を付けて保存**: 別のファイルに保存する(保存先が既にあればバックアップを残す)。
-- 保存していない変更があるときは、別のファイルを開く・終了するときに確認する。
-- 保存に失敗したとき(エミュレータがファイルを開いているなど)は、理由を表示する。
+- Ways to open: the menu "File → Open", the "Open" toolbar button, drag and drop onto the window, or a command-line argument (`WizRoster.exe <image>`).
+- After opening, the platform and scenario are shown in the title bar and at the left of the status bar, for example "PC-DOS #2 The Knight of Diamonds".
+  The status bar also shows the image format, the volume name, the scenario name, where the names (item names, spell names, races, etc.) came from, and the file location.
+- **Save**: the original file is copied to `<name>.bak_yyyyMMdd_HHmmss`, then the data is written to a temporary file that replaces the original.
+  Only the character records are rewritten; no other bytes change.
+- **Save As**: saves to another file (a backup is kept if the destination already exists).
+- If there are unsaved changes, you are asked to confirm before another file is opened or the program exits.
+- If saving fails (for example because an emulator has the file open), the reason is shown.
 
-### 2.1 D88(複数のディスク)
+### 2.1 D88 (several disks)
 
-- キャラクタの入っているディスクを自動で選ぶ。
-- 「ファイル → ディスクの切り替え」に、各ディスクの名前、キャラクタの有無、書き込み禁止かどうかを出し、切り替えられる。
-- 書き込み禁止のディスク(マスターディスク)は、開いて編集できるが保存はしない(保存しようとすると理由を表示し、「書き出し」を案内する)。
-  タイトルとステータスバーに「[書き込み禁止]」と出す。
+- The disk that holds the characters is selected automatically.
+- "File → Switch Disk" lists each disk's name, whether it has characters and whether it is write-protected, and lets you switch.
+- A write-protected disk (the master disk) can be opened and edited but is not saved (trying to save shows the reason and suggests "Export").
+  "[write-protected]" is shown in the title and status bar.
 
-## 3. 画面の構成
+## 3. Screen layout
 
-- 上: メニュー(ファイル・キャラクタ・便利)とツールバー。
-- 20 個のタブ(スロット 0〜19)。タブ名は「番号: 名前」、空きスロットは「(空き)」、変更したスロットには `*`。
-- 空きスロットのタブは「このスロットにキャラクタを作る」「ファイルから読み込む」のボタンだけを出す。
-- キャラクタのタブは、次の欄に分かれる。
+- Top: the menus (File, Character, Tools) and the toolbar.
+- 20 tabs (slots 0–19). A tab is labeled "number: name", an empty slot "(empty)", and a changed slot gets `*`.
+- The tab of an empty slot shows only the buttons "Create a character in this slot" and "Import from file".
+- A character tab is divided into the following sections.
 
-| 欄 | 内容 |
+| Section | Contents |
 |---|---|
-| 基本 | 名前、パスワード、種族、職業、属性、状態、毒、年齢(週。歳と週の表示つき)、迷宮内、レベル・最高レベル、HP・最大 HP、AC、所持金、経験値 |
-| 経験値の説明 | 「経験値は Lv ○ 相当 / Lv ○ まであと ○○」。「レベルに合わせる」ボタン |
-| 能力値 | 力・知恵・信仰心・体力・素早さ・運 |
-| セービングスロー | 毒・麻痺・即死 / 石化 / 未使用 / ブレス・ガス / 呪文・罠。項目にマウスを乗せると、用途・避ける条件・職業と種族の補正・計算式を出す |
-| 持ち物 | 8 行の一覧表(アイテム、装備、呪い、鑑定)。「▲ 上へ」「▼ 下へ」で選んだ行を移動。下の詳細欄は、行を選んだときだけそのアイテムの情報を出す |
-| 呪文 | 魔術師 21・僧侶 29 のチェックリスト、レベルごとの回数 |
-| その他(生の値) | +174 以降の項目を生の数値で編集(16 進は `0x` を付けて入力) |
-| 16 進 | 208 バイトの 16 進表示 |
-| 警告 | ゲームのルールに合わない点(下の 5 章) |
+| Basic | Name, password, race, class, alignment, status, poison, age (in weeks, also shown as years and weeks), in maze, level and max level, HP and max HP, AC, gold, experience |
+| Experience note | "Experience equals Lv ○ / ○○ more to Lv ○", and a "Match level" button |
+| Attributes | Strength, IQ, Piety, Vitality, Agility, Luck |
+| Saving throws | Poison/paralysis/death / Stoning / Unused / Breath/gas / Spells/traps. Hovering over an item shows what it is used for, the condition for avoiding, the class and race modifiers, and the formula |
+| Possessions | A list of 8 rows (item, equipped, cursed, identified). "▲ Up" and "▼ Down" move the selected row. The detail pane below shows information about the item only while a row is selected |
+| Spells | Check lists of the 21 mage and 29 priest spells, and the spell points for each level |
+| Other (raw values) | The fields from +174 on, edited as raw numbers (enter hexadecimal with a `0x` prefix) |
+| Hex | Hexadecimal view of the 208 bytes |
+| Warnings | Values that break the game's rules (chapter 5 below) |
 
-- 種族・職業・状態・属性のコンボボックスの名前は、ディスクにあるものを使う(`ASCII.KRN` → 目次の名前 → 既定の日本語名の順)。
-- アイテムと呪文の一覧も、開いたディスクから読む。#3 は持ち物を「1000 + アイテム番号」で記録するので、一覧で選ぶと自動でその番号を書く(表示はアイテム表の番号)。1000 が足されていない番号は警告し、JSON・`.wchr` の読み込みでは 1000 を足す。
-- 持ち物は、途中の行を「(なし)」にすると後ろが前に詰まる(ゲームは先頭から「持ち物の数」だけを読むため)。
-- 持ち物や装備を変えても、装備から計算する値(AC、命中、攻撃回数、ダメージ、セービングスローなど。「その他」の +174〜+198)は計算し直さない。ゲームで装備し直すと計算し直される([06-game-program.md](../analysis/06-game-program.md) 3.5)。
-- 毒の欄は、迷宮に置き去り中(+204 が 0 以外。+200〜+204 が位置になっている)は編集できない。
+- The names in the race, class, status and alignment combo boxes are taken from the disk (`ASCII.KRN`, then the names in the table of contents, then the built-in Japanese names).
+- The item and spell lists are also read from the opened disk. #3 records possessions as "1000 + item number", so choosing an item from the list writes that number automatically (the display shows the number in the item table). A number without the 1000 added is warned about, and importing JSON or `.wchr` adds 1000.
+- In the possessions, setting a row in the middle to "(none)" moves the rows below it up (the game reads only "number of possessions" entries from the top).
+- Changing possessions or equipment does not recalculate the values derived from equipment (AC, to-hit, number of attacks, damage, saving throws, etc.; +174 to +198 in "Other"). The game recalculates them when the character re-equips ([06-game-program.md](../analysis/06-game-program.md) 3.5).
+- The poison field cannot be edited while the character is left in the maze (+204 is not 0 and +200 to +204 hold the location).
 
-## 4. 操作
+## 4. Operations
 
-| メニュー | 操作 |
+| Menu | Operation |
 |---|---|
-| キャラクタ → 別のスロットへコピー | 選んでいるキャラクタを別のスロットに複製(上書きは確認) |
-| キャラクタ → 別のスロットと入れ替え | 2 つのスロットを入れ替える |
-| キャラクタ → 書き出し / 読み込み | 1 人分をファイルに保存する・ファイルから読み込む(6 章) |
-| キャラクタ → 新規作成 | レベル 1 の人間の戦士(名前 `NEW番号`)を作る |
-| キャラクタ → 削除して空きにする | 開いたディスクの空きスロットの内容で上書きする |
-| キャラクタ → このスロットの変更を取り消す | 最後に保存(読み込み)した内容に戻す |
-| 便利 → 魔術師 / 僧侶の呪文をすべて覚える | 覚えている呪文のビットを立て、その系統の回数をゲームと同じ計算(職業とレベルから。[06-game-program.md](../analysis/06-game-program.md) 3.3)で入れる |
-| 便利 → 呪文をすべて忘れる | ビットをすべて消す |
-| 便利 → 経験値をレベルに合わせる | 経験値を今のレベルに必要な最小の値にする |
-| 便利 → HP を全回復 | HP を最大 HP にする |
-| 便利 → 状態を正常にする | 状態を正常にし、HP が 0 以下なら最大にし、毒を消す(置き去り中は位置を守るため毒は触らない) |
-| 便利 → 持ち物をすべて鑑定し、呪いを解く | 鑑定済みにし、呪いを外す |
-| 表示 → アイテム一覧(F7) / モンスター一覧(F8) | ディスクから読んだアイテム表・モンスター表を一覧で見る。列の見出しで並べ替え、行を選ぶと下に「編集」(フォーム)と「説明」。モンスターは絵も出す。開いたままキャラクタの編集を続けられ、別のイメージを開くと閉じる。編集と保存は 4.1 |
-| (アイテム一覧の説明) | 特殊な力を効果の名前で出す。入手先として、そのアイテムが出る宝の表ごとに 1 回の戦闘で出る確率とその表を使うモンスター(玄室・うろつき)、手に入る迷宮のマスを出す([09](../analysis/09-encounters-and-rewards.md) 3.1) |
-| (モンスター一覧) | 「出現する階」の列。説明に、階ごとの出現確率、決まったマスの戦闘、仲間として出る相手、REWARD1・REWARD2 の宝の中身(ゴールド・アイテム・罠)を出す([09](../analysis/09-encounters-and-rewards.md)) |
-| 表示 → 迷宮の地図(F9) | 階ごとの 20×20 の地図(壁・扉・隠し扉・玄室・暗闇・岩・特殊なマス)。マスにマウスを乗せると座標と内容、右に階の特殊なマスの一覧とメッセージの本文。メッセージは漢字・かな・英語から選べる(その版にあるものだけ。最初は漢字、なければかな)([10](../analysis/10-maze.md)) |
-| 便利 → ボルタック商店の在庫 | アイテムごとの在庫数(−1 = 無限、0 = 並ばない)の一覧を編集する。店に並ぶか(呪われた品は並ばない)も出す。保存でアイテム表の在庫の 2 バイトだけを書く |
+| Character → Copy to Another Slot | Duplicates the selected character into another slot (asks before overwriting) |
+| Character → Swap with Another Slot | Swaps two slots |
+| Character → Export / Import | Saves one character to a file or loads one from a file (chapter 6) |
+| Character → New | Creates a level 1 human fighter (named `NEW<number>`) |
+| Character → Delete (Make Empty) | Overwrites the slot with the contents of an empty slot on the opened disk |
+| Character → Revert This Slot | Returns to the contents last saved (or loaded) |
+| Tools → Learn All Mage / Priest Spells | Sets the bits of the known spells and fills in the spell points of that school with the same calculation as the game (from class and level; [06-game-program.md](../analysis/06-game-program.md) 3.3) |
+| Tools → Forget All Spells | Clears all the bits |
+| Tools → Match Experience to Level | Sets experience to the minimum needed for the current level |
+| Tools → Fully Restore HP | Sets HP to max HP |
+| Tools → Restore Status | Sets the status to OK, sets HP to max if it is 0 or less, and removes poison (while left in the maze, poison is not touched so the location is kept) |
+| Tools → Identify All and Remove Curses | Marks all possessions identified and removes curses |
+| View → Item List (F7) / Monster List (F8) | Shows the item and monster tables read from the disk as a list. Click a column header to sort; selecting a row shows "Edit" (a form) and "Description" below. Monsters also show their picture. You can keep editing characters while the window is open; it closes when another image is opened. Editing and saving are described in 4.1 |
+| (Item list description) | Shows special powers by the name of their effect. As sources of the item, shows for each reward table that can contain it the chance per battle and the monsters that use that table (room and wandering), and the maze squares where it can be obtained ([09](../analysis/09-encounters-and-rewards.md) 3.1) |
+| (Monster list) | A "Levels" column. The description shows the encounter chance on each level, fixed-square battles, the monsters it appears with as a group, and the contents of the REWARD1 and REWARD2 tables (gold, items, traps) ([09](../analysis/09-encounters-and-rewards.md)) |
+| View → Maze Map (F9) | A 20×20 map for each level (walls, doors, hidden doors, rooms, darkness, rock, special squares). Hovering over a square shows its coordinates and contents; on the right are the level's special squares and the message text. Messages can be shown in kanji, kana or English (only those the version has; kanji first, otherwise kana) ([10](../analysis/10-maze.md)) |
+| Tools → Boltac's Stock | Edits a list of the stock count of each item (−1 = unlimited, 0 = not sold). Also shows whether the item is on sale (cursed items are not). Saving writes only the 2 stock bytes of the item table |
 
-### 4.1 アイテム・モンスター・宝の表の編集
+### 4.1 Editing items, monsters and reward tables
 
-アイテム一覧・モンスター一覧の下の「編集」タブで、選んだ 1 件の内容を編集する(迷宮の地図は読み取り専用)。宝の表は「表示 → 宝の表」(F10)のタブで見て編集する。
+The "Edit" tab below the item list and the monster list edits the selected entry (the maze map is read-only). Reward tables are viewed and edited in the "View → Reward Tables" (F10) window.
 
-- **ページ**: 項目が多いので、フォームはサブタブに分ける(アイテム: 基本・装備の効果・使ったときの効果・対象。モンスター: 基本・攻撃・呪文・特性・仲間と宝)。職業は一般職業(戦士・魔術師・僧侶・盗賊)と上級職業(司教・侍・君主・忍者)の 2 段、モンスターの種族のビット列は戦士〜神話と竜〜魔法生物の 2 段に並べる。モンスターの絵は「編集」「説明」のどちらのタブでも右に出す。
-- **フォーム**: ダイスは「個数 d 面数 + 加算」の 3 つの数値欄、職業・倍打・防御・抵抗・特殊能力・ブレスなどのビット列はチェックボックス、種類・属性・呪文・特殊・変化先・宝の表・仲間のモンスターは名前で選ぶコンボボックス。意味を資料で確かめていない項目には「(未確認)」を付ける。
-- **宝の表**: 一覧に宝箱の有無・罠の候補・中身の要約・使うモンスターの数を出し、「説明」に使うモンスターを並べる。「編集」で宝箱の有無、罠のビット、行の数(0〜9)、各行の確率と、ゴールドの式またはアイテムの範囲(最初の番号・候補の数・格上げの確率と回数・進む番号)を変える。1 つの表は複数のモンスターが共有するので、変えると全員の宝が変わる。ダイスの面数 0、ないアイテム番号、確率が 0〜100 の外は警告する。
-- **名前**: レコードの中に名前がある版(Apple II 版 #1・#2、PC-98 版 #1 など)だけ編集できる。名前が `ASCII.KRN` にある版(PC-DOS 版、アスキー移植版の #2・#3 など)は、名前の欄が使えない(KRN は暗号化された索引つきで、書き換えない)。
-- **警告**: ダイスの面数 0(戦闘で 0 除算になり止まる。#1 の MAELIFIC の `1d0+1` と同じ)、存在しない変化先・呪文・宝の表・仲間・絵、装備できる職業がない装備品などを、フォームの先頭に出す。
-- **変更の印**: 変更した行は一覧で色を変える。「このレコードを元に戻す」「すべて元に戻す」で取り消せる。メイン画面のタイトルに `*` が付く。
-- **保存**: メイン画面の保存(上書き保存・名前を付けて保存)で、キャラクタ・ボルタック商店の在庫と一緒に書く。変えた項目のバイトだけを書き(知らない項目や同じ値のバイトは触らない)、保存の前に元のファイルを `.bak_日時` に残す。ボルタック商店の在庫は書かない(別の画面)。経験値(モンスター。データは 0 でゲームが計算している)は編集しない。
-- **別のディスクへ**: D88 のようにディスクが複数あるファイルでは、保存のときに「同じファイルの別のディスク(書き込み禁止のものを除く)にも同じ変更を書くか」を聞く。MSX2 版のように別のファイルになっているゲームディスクとユーザーディスクには、それぞれのファイルを開いて同じ編集をする(自動では写さない)。
+- **Pages**: there are many fields, so the form is split into sub-tabs (items: Basic, Equipment effects, Effect when used, Targets; monsters: Basic, Attacks, Spells, Traits, Group and rewards). Classes are shown in two rows, basic classes (fighter, mage, priest, thief) and elite classes (bishop, samurai, lord, ninja); the monster class bits are shown in two rows, fighter–mythical and dragon–enchanted. The monster picture is shown on the right in both the "Edit" and "Description" tabs.
+- **Form**: dice are three number fields "count d sides + bonus"; bit sets such as classes, purposed-against, protection, resistance, special abilities and breath are check boxes; type, alignment, spell, special, change-to item, reward table and group monster are chosen by name from combo boxes. Fields whose meaning has not been confirmed in the references are marked "(unconfirmed)".
+- **Reward tables**: the list shows whether there is a chest, the trap candidates, a summary of the contents and the number of monsters using the table; "Description" lists those monsters. "Edit" changes whether there is a chest, the trap bits, the number of rows (0–9), and for each row the chance and either the gold formula or the item range (first number, number of candidates, chance and count of upgrades, number step). One table is shared by several monsters, so changing it changes the rewards of all of them. Dice with 0 sides, item numbers that do not exist, and chances outside 0–100 are warned about.
+- **Names**: can be edited only in versions that keep the name in the record (Apple II #1 and #2, PC-98 #1, etc.). In versions whose names are in `ASCII.KRN` (PC-DOS, the ASCII ports of #2 and #3, etc.) the name fields are disabled (the KRN is an encrypted, indexed file and is not rewritten).
+- **Warnings**: dice with 0 sides (division by zero stops the game in combat, like MAELIFIC's `1d0+1` in #1), change-to items, spells, reward tables, group monsters or pictures that do not exist, equipment that no class can equip, and so on, are shown at the top of the form.
+- **Change marks**: changed rows are shown in another color in the list. "Revert this record" and "Revert all" undo the changes. The main window title gets `*`.
+- **Saving**: written together with the characters and Boltac's stock by the main window's Save and Save As. Only the bytes of changed fields are written (unknown fields and bytes with the same value are not touched), and the original file is kept as `.bak_<date-time>` before saving. Boltac's stock is not written here (it has its own window). Experience (for monsters; the data is 0 and the game computes it) is not editable.
+- **Other disks**: for a file with several disks, such as D88, saving asks whether to write the same changes to the other disks in the file (except write-protected ones). For game and user disks that are separate files, as in the MSX2 version, open each file and make the same edits (they are not copied automatically).
 
-## 5. 入力の範囲と警告
+## 5. Input ranges and warnings
 
-### 5.1 入力の範囲
+### 5.1 Input ranges
 
-| 項目 | 範囲 |
+| Field | Range |
 |---|---|
-| レベル、最高レベル、HP、最大 HP、年齢、毒 | 0〜32,767 |
-| AC | −32,768〜32,767 |
-| 所持金、経験値 | 0〜999,999,999,999 |
-| 能力値、セービングスロー | 0〜31 |
-| 呪文の回数 | 0〜9 |
-| 名前 | 15 文字までの ASCII(空白〜`~`)。PC-98 版は漢字・かなも使える(シフト JIS で 15 バイトまで。漢字は 2 バイト) |
-| パスワード | 15 文字までの ASCII(空白〜`~`) |
-| その他(生の値) | 符号付きの項目は −32,768〜32,767、ビット列は 0〜65,535 |
+| Level, max level, HP, max HP, age, poison | 0–32,767 |
+| AC | −32,768–32,767 |
+| Gold, experience | 0–999,999,999,999 |
+| Attributes, saving throws | 0–31 |
+| Spell points | 0–9 |
+| Name | Up to 15 ASCII characters (space to `~`). The PC-98 version also allows kanji and kana (up to 15 bytes of Shift JIS; a kanji takes 2 bytes) |
+| Password | Up to 15 ASCII characters (space to `~`) |
+| Other (raw values) | −32,768–32,767 for signed fields, 0–65,535 for bit sets |
 
-ディスクにもともと範囲外の値があるときは、画面では端の値に丸めて表示し、警告で実際の値を知らせる(触らなければ元の値のまま保存する)。
+If the disk already holds an out-of-range value, the screen shows it clamped to the nearest limit and a warning reports the actual value (if you do not touch it, the original value is saved unchanged).
 
-### 5.2 警告(ゲームのルールに合わない点)
+### 5.2 Warnings (values that break the game's rules)
 
-入力は止めず、警告欄に出すだけ。
+Input is not blocked; the issues are only shown in the warnings section.
 
-- 種族・職業・状態・属性の値がゲームの範囲外
-- データとして範囲外の値(レベルなどが 32,768 以上、所持金・経験値の 1 ワードが 9,999 を超える)
-- 能力値が 18 を超える
-- 職業の条件(能力値・属性)を満たしていない。条件は一般的な Wizardry の知識による(戦士: 力 11、魔術師: 知恵 11、僧侶: 信仰心 11・善か悪、
-  盗賊: 素早さ 11・中立か悪、司教: 知恵 12・信仰心 12・善か悪、侍: 力 15・知恵 11・信仰心 10・体力 14・素早さ 10・善か中立、
-  君主: 力 15・知恵 12・信仰心 12・体力 15・素早さ 14・運 15・善、忍者: すべて 17・悪)
-- HP が最大 HP を超える、レベルが最高レベルを超える、死亡以上なのに HP が残っている
-- レベルに対して経験値が足りない(経験値が多いのは宿屋でまだ上がっていないだけなので警告しない)
-- 持ち物: 数が 0〜8 の範囲外、アイテム表にない番号、装備できない職業、属性違いの装備、同じ部位を 2 つ以上装備、装備品でないものを装備
-- 呪文: 未使用のビット 0 や表にない番号が立っている、回数が 9 を超える
+- Race, class, status or alignment values outside the game's range
+- Values outside the data range (level and similar fields of 32,768 or more, a word of gold or experience over 9,999)
+- Attributes over 18
+- Class requirements (attributes, alignment) not met. The requirements follow general Wizardry knowledge (fighter: Str 11; mage: IQ 11; priest: Pie 11, good or evil;
+  thief: Agi 11, neutral or evil; bishop: IQ 12, Pie 12, good or evil; samurai: Str 15, IQ 11, Pie 10, Vit 14, Agi 10, good or neutral;
+  lord: Str 15, IQ 12, Pie 12, Vit 15, Agi 14, Luck 15, good; ninja: all 17, evil)
+- HP over max HP, level over max level, HP remaining while dead or worse
+- Not enough experience for the level (more experience only means the character has not leveled up at the inn yet, so it is not warned about)
+- Possessions: count outside 0–8, item numbers not in the item table, a class that cannot equip the item, equipment of a different alignment, two or more items equipped in the same slot, a non-equipment item equipped
+- Spells: the unused bit 0 or a number not in the table is set, spell points over 9
 
-## 6. 書き出し・読み込みの形式
+## 6. Export and import formats
 
-| 形式 | 内容 |
+| Format | Contents |
 |---|---|
-| `.wchr` | 208 バイトの生データ。そのまま復元できる |
-| `.json` | 人が読める形式。`Raw`(208 バイトの 16 進)を土台にし、各項目の値で上書きして読み込む |
+| `.wchr` | The raw 208 bytes. Restored exactly as is |
+| `.json` | A human-readable format. Imported by taking `Raw` (the 208 bytes in hexadecimal) as the base and overwriting it with the value of each field |
 
-JSON の項目: `Name`、`Password`、`InMaze`、`Race`・`Class`・`Status`・`Alignment`(と名前)、`Age`、`Attributes`[6]、`SavingThrows`[5]、
-`Gold`、`Experience`、`Level`、`MaxLevel`、`Hp`、`HpMax`、`ArmorClass`、`Items`(各要素に `Index`、`Name`、`Equipped`、`Cursed`、`Identified`)、
-`Spells`(ビット番号)、`SpellNames`、`MageSpellPoints`[7]、`PriestSpellPoints`[7]、`Extra`(`"+174"` などの位置と値)、`Raw`。
+JSON fields: `Name`, `Password`, `InMaze`, `Race`, `Class`, `Status`, `Alignment` (and their names), `Age`, `Attributes`[6], `SavingThrows`[5],
+`Gold`, `Experience`, `Level`, `MaxLevel`, `Hp`, `HpMax`, `ArmorClass`, `Items` (each with `Index`, `Name`, `Equipped`, `Cursed`, `Identified`),
+`Spells` (bit numbers), `SpellNames`, `MageSpellPoints`[7], `PriestSpellPoints`[7], `Extra` (positions such as `"+174"` and their values), `Raw`.
 
-- 読み込むときは、5.1 章と同じ範囲で確かめ、範囲外があればすべて並べてエラーにする。
-- `Extra` は「その他」に出している位置だけを受け付ける(名前などほかの位置は書き換えさせない)。
-- 範囲外の値を持つキャラクタは JSON では読み戻せないので、`.wchr` で移す。
-- 機種をまたいで移せる(レコードの形式とアイテムの番号が同じ)。シナリオをまたぐとアイテムの番号の意味が変わるので注意。
+- On import, values are checked against the ranges in 5.1, and if any are out of range they are all listed in one error.
+- `Extra` accepts only the positions shown in "Other" (other positions, such as the name, cannot be rewritten this way).
+- A character with out-of-range values cannot be read back from JSON; move it with `.wchr` instead.
+- Characters can be moved between platforms (the record format and item numbers are the same). Moving between scenarios changes what the item numbers mean, so be careful.
