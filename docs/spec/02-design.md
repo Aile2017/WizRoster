@@ -118,4 +118,24 @@ dotnet publish src/WizRoster -c Release -r win-x64 --self-contained true -p:Publ
 dotnet publish src/WizRoster -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o publish\runtime-required
 ```
 
+### 6.1 Release packages
+
+`tools/package/package.ps1 -Version <version>` builds both exes and makes two zips in `dist/` (excluded by `.gitignore`), each with the exe and the usage texts `README.txt` / `README.ja.txt` (from `tools/package/`, UTF-8 with BOM):
+
+- `WizRoster-<version>-win-x64.zip`: with the .NET runtime
+- `WizRoster-<version>-win-x64-runtime-required.zip`: needs the .NET 10 Desktop Runtime
+
+The version goes into the exe's file version.
+
+`.github/workflows/release.yml` runs the tests and this script on GitHub Actions (windows-latest).
+Pushing a tag `v<version>` makes a GitHub release with the two zips:
+
+```
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+"Run workflow" on the Actions page only builds the zips and keeps them as artifacts of the run.
+The disk images are not on GitHub, so the tests that need them return early there.
+
 Where the environment variable `Platform=x64` is set, the output of `dotnet build` may be split between `bin\x64\Debug\…` and `bin\Debug\…`.

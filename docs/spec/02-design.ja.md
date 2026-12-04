@@ -118,4 +118,24 @@ dotnet publish src/WizRoster -c Release -r win-x64 --self-contained true -p:Publ
 dotnet publish src/WizRoster -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o publish\runtime-required
 ```
 
+### 6.1 配布用のパッケージ
+
+`tools/package/package.ps1 -Version <バージョン>` で 2 つの exe をビルドし、`dist/`(`.gitignore` で除外)に zip を 2 つ作る。どちらにも exe と使い方のテキスト `README.txt`・`README.ja.txt`(`tools/package/` にある。BOM 付き UTF-8)が入る。
+
+- `WizRoster-<バージョン>-win-x64.zip`: .NET ランタイム込み
+- `WizRoster-<バージョン>-win-x64-runtime-required.zip`: .NET 10 デスクトップランタイムが必要
+
+バージョンは exe のファイルバージョンに入る。
+
+`.github/workflows/release.yml` が GitHub Actions(windows-latest)でテストとこのスクリプトを実行する。
+タグ `v<バージョン>` を push すると、2 つの zip を付けた GitHub のリリースができる。
+
+```
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Actions のページの「Run workflow」は zip を作るだけで、実行結果の成果物(artifact)として残す。
+GitHub にはディスクイメージが無いので、イメージを使うテストはそこでは何もせずに終わる。
+
 環境変数 `Platform=x64` が設定されている環境では、`dotnet build` の出力が `bin\x64\Debug\…` と `bin\Debug\…` に分かれることがある。

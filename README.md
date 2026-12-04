@@ -32,12 +32,18 @@ File locations come from the p-System directory and data locations from the `SCE
 
 ## Usage
 
+Download a zip from [Releases](https://github.com/Aile2017/WizRoster/releases) and run `WizRoster.exe` (64-bit Windows 10/11).
+`WizRoster-<version>-win-x64.zip` runs as is; the smaller `...-runtime-required.zip` needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+`README.txt` in the zip explains the basics. No game data is included.
+
+From the source:
+
 ```
 dotnet run --project src/WizRoster -- <path to image>
 ```
 
 Files can also be opened from the menu or by drag and drop. Do not save while an emulator has the image open.
-See [docs/spec/02-design.md](docs/spec/02-design.md) for how to build a single-file exe.
+See [docs/spec/02-design.md](docs/spec/02-design.md) for how to build a single-file exe and the release packages.
 
 ## Documentation
 
@@ -52,3 +58,7 @@ See [docs/spec/02-design.md](docs/spec/02-design.md) for how to build a single-f
 - `tests/WizRoster.Tests`: xUnit tests (they use real images if you have them locally)
 - `tools/pcode`: Python scripts for examining the game's p-code
 - `tools/msxpics`: a tool that copies the MSX2 monster pictures into PC-98 and PC-8801 images
+
+## License
+
+[MIT License](LICENSE). Wizardry is a trademark of its owners; this project is not affiliated with them, and no game data is included.

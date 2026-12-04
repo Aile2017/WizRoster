@@ -32,12 +32,18 @@ UCSD p-System 版 Wizardry #1〜#3 のキャラクタ編集ツール(Windows / C
 
 ## 使い方
 
+[Releases](https://github.com/Aile2017/WizRoster/releases) から zip をダウンロードして `WizRoster.exe` を起動する(64 ビットの Windows 10・11)。
+`WizRoster-<バージョン>-win-x64.zip` はそのまま動く。小さい `...-runtime-required.zip` は [.NET 10 デスクトップランタイム](https://dotnet.microsoft.com/download/dotnet/10.0) が必要。
+zip の中の `README.ja.txt` に基本的な使い方がある。ゲームのデータは入っていない。
+
+ソースから動かすとき:
+
 ```
 dotnet run --project src/WizRoster -- <イメージのパス>
 ```
 
 ファイルはメニュー・ドラッグ&ドロップでも開ける。エミュレータがイメージを開いている間は保存しないこと。
-単体の exe の作り方は [docs/spec/02-design.md](docs/spec/02-design.ja.md) を参照。
+単体の exe と配布用のパッケージの作り方は [docs/spec/02-design.md](docs/spec/02-design.ja.md) を参照。
 
 ## ドキュメント
 
@@ -52,3 +58,7 @@ dotnet run --project src/WizRoster -- <イメージのパス>
 - `tests/WizRoster.Tests`: xUnit のテスト(手元の実イメージがあれば使う)
 - `tools/pcode`: ゲーム本体の p-code を調べる Python スクリプト
 - `tools/msxpics`: MSX2 版のモンスターの絵を PC-98・PC-8801 版のイメージに移すツール
+
+## ライセンス
+
+[MIT License](LICENSE)。Wizardry は各権利者の商標で、このプロジェクトは権利者とは関係ない。ゲームのデータは含まない。
