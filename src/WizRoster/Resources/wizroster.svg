@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <!-- W: left arm, two bowls, middle arm (the right arm is the sword's guard) -->
+    <path id="w" d="M42,50 L84,42
+             C64,72 60,105 62,140
+             C64,172 76,190 92,190
+             C104,190 110,182 110,168
+             L110,62 L99,50 L143,42 L140,58
+             L140,165
+             C142,183 152,190 162,190
+             C170,190 174,187 176,184
+             L188,184 L188,205
+             C176,214 160,214 148,212
+             C136,210 128,202 125,196
+             C116,208 104,214 88,214
+             C54,214 32,186 30,148
+             C28,108 36,76 42,50 Z"/>
+    <clipPath id="leftArm"><rect x="0" y="117" width="80" height="22"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" rx="36" fill="#000"/>
+  <use href="#w" fill="#e8141c"/>
+  <g fill="#e8141c" stroke="#000" stroke-width="3" stroke-linejoin="round">
+    <!-- blade: passes in front of the middle arm ... -->
+    <path d="M8,128 L30,120 L178,119 L178,137 L30,136 Z"/>
+    <!-- ... and behind the left arm, so the tip goes behind the W -->
+    <use href="#w" clip-path="url(#leftArm)"/>
+    <!-- grip and pommel -->
+    <rect x="198" y="122" width="26" height="12" rx="2"/>
+    <circle cx="234" cy="128" r="13"/>
+    <!-- guard = the W's right arm -->
+    <path d="M170,50 L206,42 L200,58 L200,198 L206,214 L170,206 L174,198 L174,58 Z"/>
+  </g>
+</svg>

@@ -8,6 +8,15 @@ internal sealed record ValueItem(int Value, string Text, bool IsUnknown = false)
 
 internal static class UiHelpers
 {
+    /// <summary>The application icon (Resources\WizRoster.ico, embedded), for the windows.</summary>
+    public static Icon AppIcon { get; } = LoadAppIcon();
+
+    private static Icon LoadAppIcon()
+    {
+        using var stream = typeof(UiHelpers).Assembly.GetManifestResourceStream("WizRoster.ico");
+        return stream != null ? new Icon(stream) : SystemIcons.Application;
+    }
+
     public static ComboBox EnumCombo(IReadOnlyList<string> names, int width = 140)
     {
         var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = width };

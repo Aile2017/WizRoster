@@ -28,6 +28,7 @@ internal sealed class BoltacStockDialog : Form
     {
         _doc = doc;
         Text = L.T("Boltac's Trading Post Stock");
+        Icon = UiHelpers.AppIcon;
         StartPosition = FormStartPosition.CenterParent;
         ShowInTaskbar = false;
         MinimizeBox = false;

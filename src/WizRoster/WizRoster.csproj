@@ -10,7 +10,13 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>Resources\WizRoster.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The same icon for the windows (title bar and taskbar), loaded with all its sizes -->
+    <EmbeddedResource Include="Resources\WizRoster.ico" LogicalName="WizRoster.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <Using Include="WizRoster.Core.Localization" />

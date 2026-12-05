@@ -29,6 +29,7 @@ internal sealed class MainForm : Form
     public MainForm(string? initialPath)
     {
         Text = AppTitle;
+        Icon = UiHelpers.AppIcon;
         Size = new Size(1360, 900);
         MinimumSize = new Size(900, 600);
         StartPosition = FormStartPosition.CenterScreen;

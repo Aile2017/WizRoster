@@ -45,6 +45,7 @@ internal sealed class GameDataDialog : Form
         _doc = doc;
         _scenario = doc.Scenario;
         Text = L.T("Game data") + $" - {doc.Game.DisplayName}";
+        Icon = UiHelpers.AppIcon;
         StartPosition = FormStartPosition.CenterParent;
         ShowInTaskbar = false;
         Size = new Size(1200, 800);
