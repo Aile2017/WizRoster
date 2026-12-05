@@ -7,6 +7,8 @@ UCSD p-System 版 Wizardry #1〜#3 のキャラクタ編集ツール(Windows / C
 ディスクイメージの中の `SCENARIO.DATA` から、キャラクタ 20 人分と、アイテム・呪文などのマスタデータを読み、編集して書き戻す。
 ファイルの場所は p-System のディレクトリから、データの位置は `SCENARIO.DATA` の目次から求めるので、機種ごとの固定の位置は持たない。
 
+![WizRoster の画面(Apple II 版 #1 のユーザーディスクを開いたところ)](docs/images/screenshot.ja.png)
+
 ## 対応するディスク
 
 | 機種 | イメージ | シナリオ |
@@ -29,6 +31,20 @@ UCSD p-System 版 Wizardry #1〜#3 のキャラクタ編集ツール(Windows / C
 - PC-98 版は漢字の名前も扱える
 - 英語と日本語の画面(Windows の表示言語に合わせる。「ファイル → 設定」でフォントと一緒に変えられる)
 - 保存の前に元のファイルを `.bak_日時` として残す
+
+## 画面
+
+アイテム一覧(MURAMASA BLADE を選んだところ):
+
+![アイテム一覧](docs/images/items.ja.png)
+
+モンスター一覧(HIGHWAYMAN を選んだところ):
+
+![モンスター一覧](docs/images/monsters.ja.png)
+
+迷宮の地図(地下 1 階):
+
+![迷宮の地図](docs/images/maze.ja.png)
 
 ## 使い方
 

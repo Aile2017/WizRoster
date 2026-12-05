@@ -7,6 +7,8 @@ A character editor for the UCSD p-System versions of Wizardry #1–#3 (Windows /
 It reads the 20 characters and the master data (items, spells and more) from `SCENARIO.DATA` inside a disk image, lets you edit them, and writes them back.
 File locations come from the p-System directory and data locations from the `SCENARIO.DATA` table of contents, so no fixed per-platform offsets are hard-coded.
 
+![WizRoster with the user disk of the Apple II version of #1 open](docs/images/screenshot.png)
+
 ## Supported disks
 
 | Platform | Image | Scenarios |
@@ -29,6 +31,20 @@ File locations come from the p-System directory and data locations from the `SCE
 - Kanji character names on the PC-98 version
 - English and Japanese screens (follows the Windows display language; can be changed in File → Settings, along with the font)
 - Before saving, the original file is kept as `.bak_<date-time>`
+
+## Screenshots
+
+Item list (MURAMASA BLADE selected):
+
+![Item list](docs/images/items.png)
+
+Monster list (HIGHWAYMAN selected):
+
+![Monster list](docs/images/monsters.png)
+
+Maze map (level 1):
+
+![Maze map](docs/images/maze.png)
 
 ## Usage
 
