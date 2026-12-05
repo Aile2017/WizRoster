@@ -20,7 +20,7 @@ The same format on all platforms and in #1–#3. All values are little-endian. N
 | Offset | Length | Name | Contents | Certainty |
 |---:|---:|---|---|---|
 | +0 | 16 | NAME | Name STRING[15]. A length of 0 means an empty slot. In the PC-98 version the game lets you give kanji names, stored in Shift JIS (the length is in bytes; for example "炎燕" = 04 89 8A 89 8D, checked by creating it in the game on 2026-12-01) | Confirmed (data) |
-| +16 | 16 | PASSWORD | Password STRING[15] | Confirmed (data; `POP` for NINJA TURTLE in the MSX2 version) |
+| +16 | 16 | PASSWORD | Password STRING[15], plain text. Apple II #3 and the ASCII ports turn typed lowercase into uppercase, so a lowercase password can never be entered there ([06](06-game-program.md) 3.10) | Confirmed (data; `POP` for NINJA TURTLE in the MSX2 version; program) |
 | +32 | 2 | INMAZE | In the maze (BOOLEAN). Becomes 0 when the game is suspended from camp. In the castle, characters for which "this value is true or +204 is not 0" are shown as "OUT" | Confirmed (program) |
 | +34 | 2 | RACE | Race 1–5 (human, elf, dwarf, gnome, hobbit). 0 is unset | Confirmed (program) |
 | +36 | 2 | CLASS | Class 0–7 (fighter, mage, priest, thief, bishop, samurai, lord, ninja) | Confirmed (program) |

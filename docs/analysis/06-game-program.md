@@ -309,10 +309,35 @@ The level and highest level do not change. If HP becomes 0 or less, the status i
 **Display**: Apple II #3 shows +130 in the level column of the camp list (CAMP p4), the ability screen (`LEV` in CAMP p7) and UTILITIE p41.
 The camp of PC-98 #3 has no place that reads +130.
 
+### 3.10 Password (+16) and the keys that can be typed
+
+The password is kept as plain text (a STRING[15]); it is not encrypted.
+Examined in Apple II #1–#3, PC-98 #1–#3, PC-DOS #1 and MSX2 #1–#3 (2026-12-05).
+
+**Check** (Apple II #1 CASTLE p9, PC-98 #1 CASTLE p13): when a character is added to the party at the tavern, the game shows `ENTER PASSWORD  >`,
+reads the input with local procedure p2 and compares it with +16 as a whole string (`INC 8 ; NEQ`). If they differ, `** THATS NOT IT **`.
+The ASCII ports also do the same check in ROLLER (the training grounds).
+
+**Input** (CASTLE p2 and ROLLER p2, same contents): reads one key at a time until RETURN (13). Up to 15 characters are kept; further keys are not stored (Apple II rings the bell).
+Each character is echoed as 1 or 2 `X` at random, so the length cannot be seen. Backspace is not handled (it becomes part of the password).
+Setting a password in the training grounds uses the same p2, so a password made in the game can always be typed again.
+
+**Key routine** (WIZARDRY p13 in Apple II, WIZARDRY p11 in the ASCII ports): what decides the case.
+
+| Version | Processing | Lowercase password |
+|---|---|---|
+| Apple II #1, #2 | Returns the key as read | Matches only on a keyboard that can type lowercase (not on the Apple II / II+, which types only uppercase) |
+| Apple II #3 | While the key is above 95, subtracts 32 (makes it uppercase) | Never matches |
+| PC-98 #1–#3, PC-DOS #1, MSX2 #1–#3 | Subtracts 32 from 96–126 (makes it uppercase), then ignores 91–127 | Never matches. `[ \ ] ^ _` and the like cannot be typed either |
+
+So a password containing lowercase letters (or, in the ASCII ports, the characters 91–127) that is written with an editor
+makes the character impossible to add to the party in those versions. WizRoster does not check this; use uppercase letters, digits and the usual symbols.
+
 ## 4. Not yet analyzed
 
 - Of the ASCII ports, those other than PC-98 (PC-DOS, MSX2, PC-8801) have not been analyzed (they are assumed to be the same as PC-98).
 - The situations where UTILITIE p25 is called "without choosing equipment" (argument true), such as level up, have not been traced. The contents of p28 and p32, called from level up (CASTLE p26), have not been examined.
 - Which enemy action is cancelled by protection (+192) (the details of CUTIL p20), and which enemy field is the "enemy value" in the to-hit formula, have not been confirmed.
 - The processing when resuming with a party that was left in the maze has not been traced.
+- The password check of PC-DOS #2 and #3 could not be located with the scripts, and PC-8801 (D88) is not supported by them (3.10).
 - Why #3 adds 1000 to possession numbers (the design intent) cannot be told from the program.
