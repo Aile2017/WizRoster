@@ -22,6 +22,7 @@ public class BoltacStockTests : IDisposable
             return;
         string path = Path.Combine(_tempDir, Path.GetFileName(source));
         File.Copy(source, path);
+        File.SetAttributes(path, FileAttributes.Normal); // the originals may be read-only
         byte[] before = File.ReadAllBytes(path);
 
         var doc = RosterDocument.Open(path);

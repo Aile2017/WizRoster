@@ -18,6 +18,7 @@ English | [日本語](02-design.ja.md)
 | `Disk` | `IBlockImage` | Reads and writes 512-byte blocks. Write protection, disk number and name (D88) |
 | | `LinearImage` | An image whose blocks are contiguous (FDI, raw image, MSX2, etc.). Holds the start offset |
 | | `AppleDosOrderImage` | Apple II DOS 3.3 order `.dsk` (reorders sectors) |
+| | `TrackImage` | PC-DOS master disk images stored track by track (320KB with side 1 in reverse order, 640KB disks in 720KB images) |
 | | `D88Disk`, `D88Image` | Parsing D88, and reading and writing the blocks of one disk |
 | | `ImageLoader` | Identifies the format and returns candidate volumes that contain `SCENARIO.DATA` |
 | `Ucsd` | `UcsdDirectory` | The directory (blocks 2–5) |
@@ -56,7 +57,7 @@ UI (WizRoster): `MainForm` (menus, tabs, status bar), `CharacterEditor` (editing
 
 1. `ImageLoader.OpenCandidates` builds candidate ways of reading the file from its format.
    - For D88, it builds only D88 candidates, one per disk (treating the file as a contiguous image would break the sector headers).
-   - For FDI, the offset after the header and cylinder 0; for 140KB, Apple II DOS 3.3 order; then a raw image starting at 0.
+   - For FDI, the offset after the header and cylinder 0; for 140KB, Apple II DOS 3.3 order; for a 720KB image whose ninth sectors are all dummies, the PC-DOS 640KB order; then a raw image starting at 0; for 320KB, then the PC-DOS #1 master disk order (side 1 reversed).
    - Finally, a candidate whose start is worked back from the directory position found by searching for the file name `SCENARIO.DATA` (MSX2 and others).
 2. For each candidate it reads the directory and returns those that contain `SCENARIO.DATA`.
 3. `RosterDocument.Open` builds a `ScenarioFile` for each candidate and takes the first one whose table of contents reads correctly (to avoid stale copies of the directory).
@@ -95,7 +96,7 @@ The location of `media/` can be changed with the environment variable `WIZROSTER
 | `WIZROSTER_PC98` | The FDI of PC-98 #1 |
 | `WIZROSTER_APPLE2` | The scenario disk of Apple II #1 (the User Disk `.dsk`) |
 | `WIZROSTER_PCDOS` | The save disk of PC-DOS #1 (`SAVE1.DSK`) |
-| `WIZROSTER_MSX` | The folder with the Game Disk and User Disk of MSX2 #1 |
+| `WIZROSTER_MSX` | The disk of MSX2 #1 (`.dsk`) |
 | `WIZROSTER_PC88` | The D88 of PC-8801 #1 |
 
 The tests for platform and scenario identification, #2 and #3, names, experience and saving throws use the #1–#3 images at the places written in the test code directly (read-only).

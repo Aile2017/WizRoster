@@ -43,6 +43,9 @@ public sealed record GameInfo(string? Platform, string PlatformReason, int? Scen
             return ("Apple II", L.T("SCENARIO.MESGS is present and ASCII.KRN is not"));
         if (Has("SYSTEM.INTERP") && Has("KANJI.KRN"))
             return ("PC-98", L.F("{0} is present", "SYSTEM.INTERP / KANJI.KRN"));
+        // The PC-DOS #1 master disk (PC_Wizardry I .img) has neither HAS.STROPS nor HAS.CACHE.
+        if (Has("SYSTEM.INTERP"))
+            return ("PC-DOS", L.T("SYSTEM.INTERP is present and KANJI.KRN is not"));
         return (null, L.T("No file that shows the platform was found"));
     }
 

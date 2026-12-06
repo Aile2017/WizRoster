@@ -14,7 +14,7 @@ File locations come from the p-System directory and data locations from the `SCE
 | Platform | Image | Scenarios |
 |---|---|---|
 | PC-98 | FDI | #1 Proving Grounds of the Mad Overlord / #2 The Knight of Diamonds / #3 Legacy of Llylgamyn |
-| PC-DOS | Raw image | Same as above |
+| PC-DOS | Raw image (WIZDOS `.DSK`, master disk `.img`) | Same as above |
 | MSX2 | 720KB raw image | Same as above |
 | Apple II | 140KB `.dsk` (DOS 3.3 order) | Same as above |
 | PC-8801 | D88 | Same as above |

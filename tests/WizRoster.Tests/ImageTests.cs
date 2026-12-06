@@ -6,7 +6,8 @@ namespace WizRoster.Tests;
 
 /// <summary>
 /// Tests on the local real images. They pass without doing anything if there are no images.
-/// The local images change as they are played and edited, so character names and values are not compared with fixed values.
+/// The local images change as they are played and edited (or are replaced by clean originals with no characters),
+/// so character names and values are not compared with fixed values, and the roster may be empty.
 /// The locations can be changed with the environment variables WIZROSTER_PC98 / WIZROSTER_APPLE2.
 /// </summary>
 public class ImageTests : IDisposable
@@ -20,11 +21,8 @@ public class ImageTests : IDisposable
     private static readonly string PcDosImage = Environment.GetEnvironmentVariable("WIZROSTER_PCDOS")
         ?? @"PC\WIZDOS\SAVE1.DSK";
 
-    private static readonly string MsxDir = Environment.GetEnvironmentVariable("WIZROSTER_MSX")
-        ?? @"MSX";
-
-    private static string MsxImage(string kind) =>
-        Path.Combine(MsxDir, $"MSX_Wizardry I - Proving Grounds of the Mad Overlord ({kind} Disk).dsk");
+    private static readonly string MsxImage = Environment.GetEnvironmentVariable("WIZROSTER_MSX")
+        ?? @"MSX\MSX_Wizardry I - Proving Grounds of the Mad Overlord.dsk";
 
     private static readonly string Pc88Image = Environment.GetEnvironmentVariable("WIZROSTER_PC88")
         ?? @"NEC PC-8801\PC88_Wizardry I - Proving Grounds of the Mad Overlord.d88";
@@ -39,6 +37,7 @@ public class ImageTests : IDisposable
             return null;
         string dest = Path.Combine(_tempDir, Path.GetFileName(source));
         File.Copy(source, dest);
+        File.SetAttributes(dest, FileAttributes.Normal); // the originals may be read-only
         return dest;
     }
 
@@ -79,7 +78,6 @@ public class ImageTests : IDisposable
 
         var doc = RosterDocument.Open(path);
         var c = doc.Characters[0];
-        Assert.False(c.IsEmpty);
         c.Gold = 123_456_789;
         c.SetAttribute(4, 17);
         Assert.True(doc.IsDirty(0));
@@ -123,7 +121,7 @@ public class ImageTests : IDisposable
 
         var doc = RosterDocument.Open(path);
         Assert.Equal(20, doc.Scenario.CharacterCount);
-        Assert.Equal("MURAMASA BLADE", doc.Scenario.Items[86].Name);
+        Assert.Equal("LONG SWORD", doc.Scenario.Items[1].Name);
         Assert.Equal("STYX", doc.Characters[6].Name);
         Assert.Equal(3, doc.Characters[6].Race);
         Assert.Equal(154_647, doc.Characters[6].Experience);
@@ -160,8 +158,6 @@ public class ImageTests : IDisposable
         Assert.Equal(1, s.PriestSpells[0].Level);
         Assert.Equal("KADORTO", s.PriestSpells[28].Name);
         Assert.Equal(7, s.PriestSpells[28].Level);
-
-        Assert.False(doc.Characters[0].IsEmpty);
     }
 
     [Fact]
@@ -186,29 +182,38 @@ public class ImageTests : IDisposable
         Assert.Equal(9999, RosterDocument.Open(path).Characters[0].Gold);
     }
 
-    /// <summary>The Game Disk keeps a copy of an old directory, so the right one must be chosen.</summary>
+    /// <summary>The #1 disk keeps a copy of an old directory in its first half, so the right one must be chosen.</summary>
     [Fact]
-    public void Msx_GameDisk_SkipsStaleDirectory()
+    public void Msx_SkipsStaleDirectory()
     {
-        string? path = CopyImage(MsxImage("Game"));
+        string? path = CopyImage(MsxImage);
         if (path == null)
             return;
 
         var doc = RosterDocument.Open(path);
+        Assert.Equal("Raw image (starts at byte 368640)", doc.Image.FormatName);
         Assert.Equal(20, doc.Scenario.CharacterCount);
-        Assert.Equal(new[] { "F1", "F2", "F3", "P1", "M1", "T1" }, doc.Characters.Take(6).Select(c => c.Name));
+        Assert.Equal(101, doc.Scenario.Items.Count);
         Assert.Equal("SCENARIO.DATA", doc.Scenario.SpellNameSource);
         Assert.Equal("HALITO", doc.Scenario.MageSpells[0].Name);
         Assert.Equal(21, doc.Scenario.MageSpells.Count);
     }
 
-    /// <summary>The start of the spell name table on the User Disk is broken, so the names are read from ASCII.KRN.</summary>
+    /// <summary>
+    /// On a played MSX2 #1 disk the start of the spell name table is overwritten with 0Dh (16 bytes, `HALITO\rM` is gone),
+    /// so the names are read from ASCII.KRN. The damage is made here on a copy of the clean disk.
+    /// </summary>
     [Fact]
-    public void Msx_UserDisk_FallsBackToKrnForDamagedSpellTable()
+    public void Msx_FallsBackToKrnForDamagedSpellTable()
     {
-        string? path = CopyImage(MsxImage("User"));
+        string? path = CopyImage(MsxImage);
         if (path == null)
             return;
+        const int spellTable = 368640 + 178 * 512; // block 178 of the volume (SCENARIO.DATA block 1)
+        byte[] image = File.ReadAllBytes(path);
+        Assert.Equal("HALITO\rM"u8.ToArray(), image.AsSpan(spellTable, 8).ToArray());
+        image.AsSpan(spellTable - 8, 16).Fill(0x0D);
+        File.WriteAllBytes(path, image);
         byte[] before = File.ReadAllBytes(path);
 
         var doc = RosterDocument.Open(path);
@@ -219,7 +224,6 @@ public class ImageTests : IDisposable
         Assert.Equal(29, s.PriestSpells.Count);
         Assert.Equal("HALITO", s.MageSpells[0].Name);
         Assert.Equal("MOGREF", s.MageSpells[1].Name);
-        Assert.False(doc.Characters[0].IsEmpty);
 
         doc.Characters[0].Gold = 4321;
         doc.Save(backup: false);
@@ -255,13 +259,22 @@ public class ImageTests : IDisposable
         Assert.Equal(17, c.GetAttribute(0));
     }
 
-    /// <summary>A D88 holds 2 disks, and the first one (writable, with the characters) is chosen automatically.</summary>
+    /// <summary>
+    /// A D88 holds 2 disks, and the first one (writable, with the characters) is chosen automatically.
+    /// A character is put on the first disk first, because a clean image has none on either disk.
+    /// </summary>
     [Fact]
     public void Pc88_OpensDiskWithCharacters()
     {
         string? path = CopyImage(Pc88Image);
         if (path == null)
             return;
+        var first = RosterDocument.Open(path, diskIndex: 0);
+        if (first.Characters[0].IsEmpty)
+        {
+            first.Characters[0].Name = "TEST";
+            first.Save(backup: false);
+        }
 
         var doc = RosterDocument.Open(path);
         Assert.Equal(0, doc.Image.DiskIndex);
@@ -327,7 +340,8 @@ public class ImageTests : IDisposable
         if (path == null)
             return;
         var doc = RosterDocument.Open(path);
-        var original = doc.Characters[0];
+        // A clean image has no characters (an empty slot holds leftovers that are not saved), so a new one is made then
+        var original = doc.Characters.FirstOrDefault(c => !c.IsEmpty) ?? Character.CreateNew("TEST");
 
         string json = Path.Combine(_tempDir, "c.json");
         CharacterFile.Save(json, original, doc.Scenario);

@@ -18,6 +18,7 @@
 | `Disk` | `IBlockImage` | 512 バイトのブロックの読み書き。書き込み禁止、ディスクの番号・名前(D88) |
 | | `LinearImage` | ブロックが連続しているイメージ(FDI、生イメージ、MSX2 など)。先頭の位置を持つ |
 | | `AppleDosOrderImage` | Apple II の DOS 3.3 順 `.dsk`(セクタの並べ替え) |
+| | `TrackImage` | トラック順に保存された PC-DOS のマスターディスクのイメージ(裏面が逆順の 320KB、720KB イメージに入った 640KB ディスク) |
 | | `D88Disk`、`D88Image` | D88 の解析と、ディスク 1 枚のブロックの読み書き |
 | | `ImageLoader` | 形式を判別し、`SCENARIO.DATA` を含むボリュームの候補を返す |
 | `Ucsd` | `UcsdDirectory` | ディレクトリ(ブロック 2〜5) |
@@ -56,7 +57,7 @@
 
 1. `ImageLoader.OpenCandidates` が、ファイルの形式から読み方の候補を作る。
    - D88 なら、ディスクごとに D88 の候補だけを作る(連続したイメージとして扱うとセクタの見出しを壊すため)。
-   - FDI ならヘッダとシリンダ 0 を飛ばした位置、140KB なら Apple II の DOS 3.3 順、それから先頭 0 の生イメージ。
+   - FDI ならヘッダとシリンダ 0 を飛ばした位置、140KB なら Apple II の DOS 3.3 順、9 番目のセクタがすべてダミーの 720KB なら PC-DOS の 640KB の並び、それから先頭 0 の生イメージ、320KB ならその後に PC-DOS #1 のマスターディスクの並び(裏面が逆順)。
    - 最後に、ファイル名 `SCENARIO.DATA` を探してディレクトリの位置から先頭を逆算した候補(MSX2 など)。
 2. 各候補でディレクトリを読み、`SCENARIO.DATA` があるものを返す。
 3. `RosterDocument.Open` が、候補ごとに `ScenarioFile` を作り、目次まで正しく読めた最初のものを採用する(古いディレクトリの写しを避けるため)。
@@ -95,7 +96,7 @@ dotnet test
 | `WIZROSTER_PC98` | PC-98 版 #1 の FDI |
 | `WIZROSTER_APPLE2` | Apple II 版 #1 のシナリオディスク(User Disk の `.dsk`) |
 | `WIZROSTER_PCDOS` | PC-DOS 版 #1 の保存ディスク(`SAVE1.DSK`) |
-| `WIZROSTER_MSX` | MSX2 版 #1 の Game Disk・User Disk のあるフォルダ |
+| `WIZROSTER_MSX` | MSX2 版 #1 のディスク(`.dsk`) |
 | `WIZROSTER_PC88` | PC-8801 版 #1 の D88 |
 
 機種・シナリオの判別、#2・#3、名前、経験値、セービングスローのテストは、テストのコードに書いた場所の #1〜#3 のイメージを直接使う(読み込みだけ)。

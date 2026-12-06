@@ -7,8 +7,8 @@ English | [日本語](01-features.ja.md)
 | Platform | Image | Scenarios |
 |---|---|---|
 | PC-98 | FDI | #1–#3 |
-| PC-DOS | Raw image (`WIZn.DSK`, `SAVEn.DSK`) | #1–#3 |
-| MSX2 | 720KB raw image (Game Disk / User Disk) | #1–#3 |
+| PC-DOS | Raw image (`WIZn.DSK`, `SAVEn.DSK`), master disk images (320KB / 720KB `.img`) | #1–#3 |
+| MSX2 | 720KB raw image | #1–#3 |
 | Apple II | 140KB `.dsk` (DOS 3.3 order; the scenario disk) | #1–#3 |
 | PC-8801 | D88 (several disks in one file) | #1–#3 |
 

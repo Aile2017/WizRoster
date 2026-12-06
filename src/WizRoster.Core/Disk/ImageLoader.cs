@@ -68,7 +68,16 @@ public static class ImageLoader
             yield return new LinearImage(bytes, 0, L.T("Apple II (ProDOS order .po)"));
         }
 
+        // PC-DOS master disks: 640 KB disks saved as 720 KB images (a dummy ninth sector in every track).
+        if (TrackImage.HasDummyNinthSectors(bytes))
+            yield return TrackImage.Pc720(bytes);
+
         yield return new LinearImage(bytes, 0, L.T("Raw image"));
+
+        // PC-DOS 320 KB master disk (side 1 in reverse order). The WIZDOS images of the same size are in block order,
+        // so this comes after the raw image: there the table of contents of SCENARIO.DATA cannot be read and this is tried next.
+        if (bytes.Length == TrackImage.Pc320Size)
+            yield return TrackImage.Pc320(bytes);
 
         // If the blocks are continuous, the start can be worked out from a file name in the directory.
         foreach (long baseOffset in ScanDirectoryBases(bytes))

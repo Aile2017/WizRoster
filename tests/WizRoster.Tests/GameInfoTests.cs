@@ -12,6 +12,7 @@ public class GameInfoTests
     private const string Apple = @"Apple II\";
     private const string Pc88 = @"NEC PC-8801\";
     private const string Msx = @"MSX\";
+    private const string Pc = @"PC\";
 
     private const string Msx1 = Msx + @"MSX_Wizardry I - Proving Grounds of the Mad Overlord";
     private const string Msx2 = Msx + @"MSX_Wizardry II - Knight of Diamonds";
@@ -33,12 +34,12 @@ public class GameInfoTests
     [InlineData(Pc88 + "PC88_Wizardry I - Proving Grounds of the Mad Overlord.d88", "PC-8801", 1)]
     [InlineData(Pc88 + "PC88_Wizardry II - Knight of Diamonds.d88", "PC-8801", 2)]
     [InlineData(Pc88 + "PC88_Wizardry III - Legacy of Llylgamyn.d88", "PC-8801", 3)]
-    [InlineData(Msx1 + " (Game Disk).dsk", "MSX2", 1)]
-    [InlineData(Msx1 + " (User Disk).dsk", "MSX2", 1)]
-    [InlineData(Msx2 + " (Game Disk).dsk", "MSX2", 2)]
-    [InlineData(Msx2 + " (User Disk).dsk", "MSX2", 2)] // remade in the game on 2026-11-29 (before, its contents were #3)
-    [InlineData(Msx3 + " (Game Disk).dsk", "MSX2", 3)]
-    [InlineData(Msx3 + " (User Disk).dsk", "MSX2", 3)]
+    [InlineData(Msx1 + ".dsk", "MSX2", 1)]
+    [InlineData(Msx2 + ".dsk", "MSX2", 2)]
+    [InlineData(Msx3 + ".dsk", "MSX2", 3)]
+    [InlineData(Pc + "PC_Wizardry I - Proving Grounds of the Mad Overlord.img", "PC-DOS", 1)]
+    [InlineData(Pc + "PC_Wizardry II - Knight of Diamonds.img", "PC-DOS", 2)]
+    [InlineData(Pc + "PC_Wizardry III - Legacy of Llylgamyn.img", "PC-DOS", 3)]
     public void Identify_RealImages(string path, string platform, int scenario)
     {
         if (!File.Exists(path))

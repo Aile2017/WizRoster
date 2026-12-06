@@ -8,10 +8,9 @@ namespace WizRoster.Tests;
 public class MonsterPictureTests
 {
     private const string Pc98 = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
-    // Copies of the originals with unchanged pictures (the disks in use may have pictures replaced by tools/msxpics)
-    private const string Pc88 = @"NEC PC-8801\_bak\PC88_Wizardry I - Proving Grounds of the Mad Overlord.d88";
+    private const string Pc88 = @"NEC PC-8801\PC88_Wizardry I - Proving Grounds of the Mad Overlord.d88";
     private const string PcDos = @"PC\WIZDOS\SAVE1.DSK";
-    private const string Msx = @"MSX\MSX_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk";
+    private const string Msx = @"MSX\MSX_Wizardry I - Proving Grounds of the Mad Overlord.dsk";
 
     [Theory]
     [InlineData(Pc98, "400.MONSTERS", 80, 1)]

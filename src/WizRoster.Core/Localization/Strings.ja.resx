@@ -361,6 +361,9 @@
   <data name="Purposed against {0}" xml:space="preserve"><value>倍打の対象 {0}</value></data>
   <data name="Race" xml:space="preserve"><value>種族</value></data>
   <data name="Races, classes, etc.: {0}" xml:space="preserve"><value>種族・職業など: {0}</value></data>
+  <data name="PC-DOS 320 KB (side 1 in reverse order)" xml:space="preserve"><value>PC-DOS 320KB(裏面は逆順)</value></data>
+  <data name="PC-DOS 640 KB in a 720 KB image (9th sectors unused)" xml:space="preserve"><value>PC-DOS 640KB を 720KB イメージに格納(9 番目のセクタは未使用)</value></data>
+  <data name="The image size does not match the disk format." xml:space="preserve"><value>イメージの大きさがディスクの形式と合いません。</value></data>
   <data name="Raw image" xml:space="preserve"><value>生イメージ</value></data>
   <data name="Raw image (starts at byte {0})" xml:space="preserve"><value>生イメージ (先頭 {0} バイト)</value></data>
   <data name="Raw is not 208 bytes long." xml:space="preserve"><value>Raw の長さが 208 バイトではありません。</value></data>
@@ -388,6 +391,7 @@
   <data name="Runs away" xml:space="preserve"><value>逃げる</value></data>
   <data name="S&amp;wap with Another Slot..." xml:space="preserve"><value>別のスロットと入れ替え(&amp;W)...</value></data>
   <data name="SCENARIO.DATA zone 6" xml:space="preserve"><value>SCENARIO.DATA 区分 6</value></data>
+  <data name="SYSTEM.INTERP is present and KANJI.KRN is not" xml:space="preserve"><value>SYSTEM.INTERP があり KANJI.KRN がない</value></data>
   <data name="SCENARIO.MESGS is present and ASCII.KRN is not" xml:space="preserve"><value>SCENARIO.MESGS があり ASCII.KRN がない</value></data>
   <data name="Same as Windows" xml:space="preserve"><value>Windows と同じ</value></data>
   <data name="Sample" xml:space="preserve"><value>見本</value></data>
