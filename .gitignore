@@ -483,6 +483,7 @@ $RECYCLE.BIN/
 
 # Local disk images and character data (not tracked)
 media/
+media_org/
 characters/
 
 # Release packages made by tools/package/package.ps1
