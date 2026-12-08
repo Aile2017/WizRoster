@@ -333,6 +333,42 @@ Setting a password in the training grounds uses the same p2, so a password made 
 So a password containing lowercase letters (or, in the ASCII ports, the characters 91–127) that is written with an editor
 makes the character impossible to add to the party in those versions. WizRoster does not check this; use uppercase letters, digits and the usual symbols.
 
+### 3.11 MAKANITO and spell resistance (differences between versions)
+
+In #1, the MAKANITO code differs between the Apple II version and the others (the ASCII ports and Mac), and so does its effect.
+The monster data (HP dice, class, spell resistance) is the same in Apple II, PC-98, PC-DOS, MSX2 and Mac (2026-12-08).
+
+| Version | Procedure | Processing |
+|---|---|---|
+| Apple II #1 | CASTASPE p25 | For each living group: if the class is undead (10), `ARE UNAFFECTED!`; if the number of HP dice (the level) is above 7, `SURVIVE!`; otherwise `PERISH!`, and every member gets HP 0 and status 5. **Spell resistance (UNAFFCT) is not checked** |
+| PC-98 #1 | CASTASPE p27 → p6 → p4 | For each group that is not undead and has fewer than 8 HP dice, calls p6 for each monster with its current HP as the damage. p6 first calls p4 (the resistance check: if `UNAFFCT > random mod 100`, `IS UNAFFECTED!` and nothing happens). Nothing is shown for an undead group |
+| PC-DOS #1 | CASTASPE p27 → p14 → p4 | Same as PC-98. This version has nameless records, so the fields are at other places (123 words per group, level `IND 80`, class `IND 83`, resistance `IND 120`) |
+| MSX2 #1 | CASTASPE p27 → p6 → p4 | Same as PC-98 (only the segment numbers differ) |
+| Mac #1 | Spell2 (spell number 13) → SPELLS +$F48 → +$C26 → +$978 | The procedure shared by the spells that change status. For each monster: skip if already dead → **skip if the number of HP dice is above 8** → skip if the class is not in the target set (the caller clears undead, bit 10) → if `random mod 100 < resistance`, it resists (`# resisted the spell!`) → status 5 and HP 0 (`asphixiated`). **Spell resistance is checked** |
+
+In Mac, monsters with **8 or fewer** HP dice die (7 or fewer in Apple II and the ASCII ports). A monster with exactly 8 dice is a target of MAKANITO only in Mac.
+
+In PC-98, the spell procedures are numbered 2 higher than in Apple II (MAKANITO is `CIP 25` in Apple II and `CIP 27` in PC-98).
+Every version calls MAKANITO after comparing with the spell name hash `LDCI 6612`.
+
+**Examples**: the difference is largest for monsters with few HP dice and high resistance.
+
+| Monster | HP | Resistance | Apple II | ASCII ports, Mac |
+|---|---|---:|---|---|
+| POISON GIANT | 1d1+80 | 95% | Always all killed | Each dies with 5% |
+| FROST GIANT | 1d8+50 | 95% | Always all killed | Each dies with 5% |
+| EARTH GIANT | 1d1+40 | 85% | Always all killed | Each dies with 15% |
+
+This is read from the program and has not been tried in the game. The PC-8801 version (D88) has not been examined.
+
+**How Mac was examined**: the Mac version is 68000 machine code, not p-code, and its disk image is HFS.
+The `CODE` resources (with segment names such as `SPELLS` and `Spell1`–`Spell4`) in the resource fork of `Wizardry I` were disassembled with capstone.
+Spells are dispatched by number (the order of `STR#` 1030; MAKANITO is 13) through the tables (`jmp (pc,d0.w)`) of `Spell1`–`Spell4`.
+Messages are referred to as `STR#` number × 1000 + index (e.g. `$13D623` = item 3 of 1300, `# resisted the spell!`).
+The combat group records are $17A bytes each (from `-$39DE(a5)`); the number of HP dice is at +$128, the class at +$12E and the resistance at +$176.
+In the monster record of the `Scenario` file (154 bytes, big-endian) these are +$48, +$4E and +$96,
+so the group record seems to hold the record as is from +$E0.
+
 ## 4. Not yet analyzed
 
 - Of the ASCII ports, those other than PC-98 (PC-DOS, MSX2, PC-8801) have not been analyzed (they are assumed to be the same as PC-98).

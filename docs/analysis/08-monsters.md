@@ -34,7 +34,7 @@ The names come from `ASCII.KRN` 13000 + 4n (+0 unidentified name, +1 plural of t
 | +146 | +82 | 2 | PRISPELS | Level of the priest spells it casts | Confirmed (data) |
 | +148 | +84 | 2 | UNIQUE | Encounter limit. −1 = unlimited | Guess (data; only the last entry is 0) |
 | +150 | +86 | 2 | BREATHE | Breath 0–5 (none, fire, cold, poison, level drain, stoning) | Confirmed (data; FIRE DRAGON 1, GAS DRAGON 3, GORGON 5) |
-| +152 | +88 | 2 | UNAFFCT | Spell resistance (%). If `random mod 100` is less than this, `IS UNAFFECTED!` (CASTASPE p3 and p8) | Confirmed (program; WILL O' WISP 95, WERDNA 70) |
+| +152 | +88 | 2 | UNAFFCT | Spell resistance (%). If `random mod 100` is less than this, `IS UNAFFECTED!` (CASTASPE p3 and p8). Apple II #1 MAKANITO does not check it ([06](06-game-program.md) 3.11) | Confirmed (program; WILL O' WISP 95, WERDNA 70) |
 | +154 | +90 | 2 | WEPVSTY3 | Resistance bit set (table below) | Confirmed (program) |
 | +156 | +92 | 2 | SPPC | Special ability bit set (table below) | Confirmed (data; MEDUSALIZARD = stoning, CREEPING CRUD = poison, ninja = critical hit) |
 

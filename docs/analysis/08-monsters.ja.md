@@ -34,7 +34,7 @@
 | +146 | +82 | 2 | PRISPELS | 唱える僧侶の呪文のレベル | 確認(データ) |
 | +148 | +84 | 2 | UNIQUE | 出現の上限。−1 = 無制限 | 推測(データ。最後の 1 件だけ 0) |
 | +150 | +86 | 2 | BREATHE | ブレス 0〜5(なし・炎・冷気・毒・レベル吸収・石化) | 確認(データ。FIRE DRAGON 1、GAS DRAGON 3、GORGON 5) |
-| +152 | +88 | 2 | UNAFFCT | 呪文無効化率(%)。`乱数 mod 100` がこれより小さいと `IS UNAFFECTED!`(CASTASPE p3・p8) | 確認(プログラム。WILL O' WISP 95、WERDNA 70) |
+| +152 | +88 | 2 | UNAFFCT | 呪文無効化率(%)。`乱数 mod 100` がこれより小さいと `IS UNAFFECTED!`(CASTASPE p3・p8)。Apple II 版 #1 の MAKANITO はこれを見ない([06](06-game-program.ja.md) 3.11) | 確認(プログラム。WILL O' WISP 95、WERDNA 70) |
 | +154 | +90 | 2 | WEPVSTY3 | 抵抗のビット列(下の表) | 確認(プログラム) |
 | +156 | +92 | 2 | SPPC | 特殊能力のビット列(下の表) | 確認(データ。MEDUSALIZARD = 石化、CREEPING CRUD = 毒、忍者 = クリティカル) |
 

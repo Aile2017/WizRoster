@@ -89,3 +89,65 @@ The "Maze" tab of the game data window (`MazeView`, `MazeInfo`).
 - Hovering over a square shows its coordinates and contents (the first line of a message); on the right is the list of the level's specials (messages in full).
 - Messages can be shown in kanji, kana or English (only those the version has). Kanji first (kana if there is none). The chosen language is kept when the window is reopened or when switching to another disk in the same file.
 - Even in the Japanese KRNs, the names of races, classes, statuses, spells, items and monsters stay in English (only the on-screen prompts and maze messages are Japanese). So the language choice affects only the maze messages.
+
+## 4. How the PC-98 version draws the maze view
+
+Analyzed from RUNNER and `SYSTEM.INTERP` of PC-98 #1 (2026-12-08). Other versions are not checked, and the result has not been compared with screenshots from the game.
+
+### 4.1 A grid of character cells
+
+- The 3D view is neither an image nor drawn lines. It is a grid of 36 × 20 character cells (720 cells) holding line-shaped characters. The window is made by KANJIREA p25 with `CXP 1 19 (1, 1, 38, 22, 0, 1, 0, 0)`; its inside is 36 × 20.
+- A cell is 16 dots wide (2 text columns). Its shape comes from `200.CHARSET` (16 × 8 dots, 16 bytes per code) or `400.CHARSET` (16 × 16 dots, 32 bytes per code), at code × size.
+- Codes used for the view:
+
+| Code | Shape |
+|---:|---|
+| 1–8 | Window frame |
+| 9 | Horizontal line at the bottom of the cell |
+| 10 | Horizontal line at the top of the cell |
+| 11 | Vertical line at the left of the cell |
+| 12 | Vertical line at the right of the cell |
+| 13 | `/` from corner to corner |
+| 14 | `\` from corner to corner |
+| 15, 19, 28 | Vertical lines in the middle of the cell (doors 2 squares ahead) |
+
+### 4.2 RUNNER
+
+- p3 fills the whole buffer with blanks (`FILLCHAR` of 36 × 40 bytes with 32), then draws one square at a time, from the nearest: p8 moves one square forward (p7), then p17, p23, p29 and p35 draw distances 0–3.
+  Distances 2 and 3 are drawn only while global 34 > 0. p3 decreases globals 33 and 34 by 1 each time; they are probably the light from MILWA/LOMILWA (not confirmed).
+- Each distance procedure draws the left side, the right side and the front:
+
+| Distance | Left wall | Left open (front face of the next square) | Right wall | Right open | Front wall (cells) |
+|---:|---|---|---|---|---|
+| 0 | p18 | p19 | p20 | p21 | p22 (x 9–26, y 1–18) |
+| 1 | p24 | p25 | p26 | p27 | p28 (x 13–22, y 5–14) |
+| 2 | p30 | p31 | p32 | p33 | p34 (x 15–20, y 7–12) |
+| 3 | p36 | p37 | p38 | p39 | p40 (x 16–19, y 8–11) |
+
+  When there is a wall in front, it is drawn and p4 ends the drawing (nothing farther is drawn).
+- The wall procedures are lists of line commands with constant arguments: p5(x, y, dx, dy, count, code) puts `code` in `count` cells, starting at (x, y) and moving by (dx, dy). p6(x, y, code) puts one cell. Example (p22, front wall at distance 0): `(10, 1, 1, 0, 16, 9)`, `(9, 2, 0, 1, 16, 12)`, `(10, 18, 1, 0, 16, 10)`, `(26, 2, 0, 1, 16, 11)`.
+- Sloping edges have a slope of 1 cell per cell (left side: top edge at y = x − 8, bottom edge at y = 27 − x; the right side is the mirror image, x → 35 − x).
+- When the wall value is 2 (door), more lines draw the door frame inside the wall.
+- Only the edges are drawn. The faces of the walls, the floor and the ceiling stay blank.
+- p8 also handles DARK and TRANSFER squares (DARK uses code 96), and p17/p23 call p14. These were not traced.
+
+### 4.3 The driver (`SYSTEM.INTERP`)
+
+8086 code loaded at 0x100 (file offset = address − 0x100).
+
+- p5 calls `UNITWRITE` to unit 13, with the command number in the length argument. The command table is at 0xBA7. Command 5 (handler 0x156F) writes the cells along the line, clipped to the window. Cells are 2 bytes each, from window + 0xA.
+- p4 sends command 3 and leaves the drawing procedure (not traced further).
+- Drawing a cell (around 0x0FE0): the driver keeps the last code drawn in each cell and redraws only cells whose code changed.
+  - Code 0 or 0x20 (blank): 0x1222 writes zeros to graphics memory (black) and a space to text memory. The 400-line case is at 0x1282.
+  - Other codes: the shape is written to the blue plane (A800), and the B000 and B800 planes are cleared. The palette swaps colors 1 and 7, so the lines look white.
+- So changing the shapes of codes 9–14 changes only the lines. The faces of the walls are painted black by the driver whatever the shapes are.
+
+### 4.4 Trial: softened lines (not adopted)
+
+Mock-ups were made (2026-12-08) from the p5 calls above and the shapes in `400.CHARSET`, to see whether softened lines would look more solid.
+
+- Shapes with a dithered glow beside the line (changing `CHARSET` only): the glow stays inside one cell. Cells of a sloping line touch only at their corners, so the glow narrows at every joint and the line looks like a string of sausages.
+- An even glow needs extra codes in the blank cells to the left and right of each sloping cell, so RUNNER has to be changed (more p5 calls).
+- Shading the faces of the walls needs larger changes to RUNNER and many new codes.
+
+Because the program has to be changed, the line drawing was kept.
