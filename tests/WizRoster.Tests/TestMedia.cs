@@ -4,7 +4,9 @@ namespace WizRoster.Tests;
 
 /// <summary>
 /// The test disk images go in the media folder at the top of the repo (not in git).
-/// Paths in the tests are relative to media, so the working folder is set to media at startup.
+/// When media_org (untouched copies of the images) is there too, it is used instead, because the images in media
+/// may have been changed by playing or editing (the tests expect the original contents).
+/// Paths in the tests are relative to that folder, so the working folder is set to it at startup.
 /// The environment variable WIZROSTER_MEDIA can point elsewhere. Without media each test returns quietly.
 /// </summary>
 internal static class TestMedia
@@ -30,8 +32,13 @@ internal static class TestMedia
         {
             if (File.Exists(Path.Combine(dir.FullName, "WizRoster.sln")))
             {
-                string media = Path.Combine(dir.FullName, "media");
-                return Directory.Exists(media) ? media : null;
+                foreach (string name in new[] { "media_org", "media" })
+                {
+                    string media = Path.Combine(dir.FullName, name);
+                    if (Directory.Exists(media))
+                        return media;
+                }
+                return null;
             }
         }
         return null;

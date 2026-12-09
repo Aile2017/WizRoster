@@ -80,6 +80,7 @@ dotnet test
 
 If you have real images locally they are used; otherwise the tests pass without doing anything.
 Images go in `media/` at the repository root, one folder per platform (not tracked by git). The test code uses paths relative to `media/`, and the working directory is set to `media/` at startup (`tests/WizRoster.Tests/TestMedia.cs`).
+When `media_org/` (untouched copies of the images in the same layout) is also there, the tests use it instead of `media/`, because the images in `media/` may have been changed by playing or editing.
 The location of `media/` can be changed with the environment variable `WIZROSTER_MEDIA`. The main images can also be changed one by one with the environment variables below.
 
 | Folder | Contents |

@@ -41,6 +41,23 @@ public class ImageTests : IDisposable
         return dest;
     }
 
+    /// <summary>
+    /// Copies a one-disk D88 image and appends a second, write-protected copy of its disk,
+    /// to test the handling of multi-disk images.
+    /// </summary>
+    private string? CopyAsTwoDiskD88(string source)
+    {
+        string? path = CopyImage(source);
+        if (path == null)
+            return null;
+        byte[] data = File.ReadAllBytes(path);
+        int size = BitConverter.ToInt32(data, 0x1C);
+        byte[] second = data[..size];
+        second[0x1A] = 0x10; // write protected
+        File.WriteAllBytes(path, [.. data[..size], .. second]);
+        return path;
+    }
+
     [Fact]
     public void Pc98_ReadsMasterData()
     {
@@ -266,7 +283,7 @@ public class ImageTests : IDisposable
     [Fact]
     public void Pc88_OpensDiskWithCharacters()
     {
-        string? path = CopyImage(Pc88Image);
+        string? path = CopyAsTwoDiskD88(Pc88Image);
         if (path == null)
             return;
         var first = RosterDocument.Open(path, diskIndex: 0);
@@ -294,7 +311,7 @@ public class ImageTests : IDisposable
     [Fact]
     public void Pc88_SaveChangesOnlyTheCharacterSectors()
     {
-        string? path = CopyImage(Pc88Image);
+        string? path = CopyAsTwoDiskD88(Pc88Image);
         if (path == null)
             return;
         byte[] before = File.ReadAllBytes(path);
@@ -320,7 +337,7 @@ public class ImageTests : IDisposable
     [Fact]
     public void Pc88_WriteProtectedDiskCannotBeSaved()
     {
-        string? path = CopyImage(Pc88Image);
+        string? path = CopyAsTwoDiskD88(Pc88Image);
         if (path == null)
             return;
         byte[] before = File.ReadAllBytes(path);
