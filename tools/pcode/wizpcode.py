@@ -11,7 +11,7 @@ Usage (Python 3.10 or later; it only reads images outside the WizRoster reposito
   python -I tools/pcode/wizpcode.py field <image> <word position>
       the places that read and write <word position> of the character record (e.g. 100 = +200) with INC / IND
 
-Supported: Apple II DOS 3.3 order .dsk (scenario disk), PC-98 FDI, raw images. D88 is not supported.
+Supported: Apple II DOS 3.3 order .dsk (scenario disk), PC-98 FDI, PC-8801 D88, raw images.
 """
 import struct
 import sys

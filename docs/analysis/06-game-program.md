@@ -375,5 +375,5 @@ so the group record seems to hold the record as is from +$E0.
 - The situations where UTILITIE p25 is called "without choosing equipment" (argument true), such as level up, have not been traced. The contents of p28 and p32, called from level up (CASTLE p26), have not been examined.
 - Which enemy action is cancelled by protection (+192) (the details of CUTIL p20), and which enemy field is the "enemy value" in the to-hit formula, have not been confirmed.
 - The processing when resuming with a party that was left in the maze has not been traced.
-- The password check of PC-DOS #2 and #3 could not be located with the scripts, and PC-8801 (D88) is not supported by them (3.10).
+- The password check of PC-DOS #2 and #3 could not be located with the scripts, and PC-8801 (D88) has not been examined (3.10).
 - Why #3 adds 1000 to possession numbers (the design intent) cannot be told from the program.

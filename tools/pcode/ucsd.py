@@ -1,7 +1,6 @@
 """Reads UCSD p-System disk images and code files (for investigation).
 
-- Disk images: Apple II DOS 3.3 order .dsk, PC-98 FDI, raw images (from byte 0 / byte 368640 on MSX2).
-  D88 is not supported (use D88Disk of WizRoster itself).
+- Disk images: Apple II DOS 3.3 order .dsk, PC-98 FDI, PC-8801 D88, raw images (from byte 0 / byte 368640 on MSX2).
 - Code files (II family / Apple Pascal): block 0 is the segment dictionary.
   16 entries of (start block, length [bytes]) from +0, 16 names (8 characters) from +64.
 - End of a segment: the last word is (segment number, number of procedures). Before it come self-relative
@@ -46,10 +45,39 @@ def _directory(volume: bytes):
     return files
 
 
+def _d88_volumes(d: bytes):
+    """The volumes of each disk in a D88 file (PC-8801: sectors in track order, then by R; cylinder 0 = 32 sectors skipped)."""
+    result = []
+    pos = 0
+    while pos + 0x2B0 <= len(d):
+        size = struct.unpack_from('<I', d, pos + 0x1C)[0]
+        if size < 0x2B0:
+            break
+        disk = d[pos:pos + size]
+        tracks = []
+        for t in range(164):
+            off = struct.unpack_from('<I', disk, 0x20 + 4 * t)[0]
+            if not off or off >= len(disk):
+                continue
+            n = struct.unpack_from('<H', disk, off + 4)[0]
+            sectors, p = [], off
+            for _ in range(n):
+                r, length = disk[p + 2], struct.unpack_from('<H', disk, p + 14)[0]
+                sectors.append((r, disk[p + 16:p + 16 + length]))
+                p += 16 + length
+            sectors.sort(key=lambda s: s[0])
+            tracks.append((t, b''.join(s for _, s in sectors)))
+        result.append(b''.join(s for _, s in sorted(tracks))[32 * 256:])
+        pos += size
+    return result
+
+
 def load_volume(path: str) -> bytes:
     """Returns the image as a volume with the blocks in order from block 0."""
     d = open(path, 'rb').read()
     candidates = []
+    if path.lower().endswith('.d88'):
+        candidates.extend(_d88_volumes(d))
     if len(d) == APPLE_DSK_SIZE:
         candidates.append(_apple_linear(d))
     if len(d) >= 32:
@@ -63,7 +91,7 @@ def load_volume(path: str) -> bytes:
         files = _directory(v)
         if files and ('SCENARIO.DATA' in files):
             return v
-    raise ValueError('No UCSD volume found (D88 is not supported)')
+    raise ValueError('No UCSD volume found')
 
 
 def read_file(volume: bytes, name: str) -> bytes:

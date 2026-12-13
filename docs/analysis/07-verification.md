@@ -41,5 +41,6 @@ Getting 9 points at every spell level needs a fairly high level.
 | How the game behaves after values are rewritten | When rewritten values (saving throws, AC, spell points, etc.) get recalculated has not been traced |
 | How disks edited and saved with WizRoster behave in the game | Not tried yet |
 | Resuming a party left in the maze | The processing has not been traced |
-| The game program of the PC-DOS, MSX2 and PC-8801 versions | Not analyzed (assumed to be the same as PC-98) |
+| The game program of the PC-DOS, MSX2 and PC-8801 versions | Hardly analyzed (assumed to be the same as PC-98). Only the dice procedure and the interpreters' handling of division by 0 were checked ([11](11-maelific.md)) |
+| The MAELIFIC division by zero | The cause and the differences between platforms were confirmed in the program ([11](11-maelific.md)). Not made to happen in the game |
 | #4 and #5 | Not supported because the format is different |

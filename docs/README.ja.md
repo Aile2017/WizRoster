@@ -18,6 +18,7 @@ UCSD p-System 版 Wizardry #1〜#3(PC-98・PC-DOS・MSX2・Apple II・PC-8801)�
 | [08-monsters.md](analysis/08-monsters.ja.md) | モンスターのレコード(158 / 94 バイト)、種族・特殊能力の番号、絵のファイルの形式 |
 | [09-encounters-and-rewards.md](analysis/09-encounters-and-rewards.ja.md) | モンスターの出現(迷宮の各階の出現の範囲、決まったマスの戦闘)と宝の表(ゴールド・アイテム・罠) |
 | [10-maze.md](analysis/10-maze.ja.md) | 迷宮の地図(壁・扉・玄室・特殊なマスの種類と AUX の意味) |
+| [11-maelific.md](analysis/11-maelific.ja.md) | #1 の MAELIFIC の 0 除算: 原因(面数 0 のダイス)と、機種ごとに止まるかどうか(ダイスの手続きとインタプリタの解析) |
 
 確かさの表し方(各文書で共通):
 

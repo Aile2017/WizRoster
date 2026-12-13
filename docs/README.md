@@ -18,6 +18,7 @@ Results of analyzing the disk images of the UCSD p-System versions of Wizardry #
 | [08-monsters.md](analysis/08-monsters.md) | Monster records (158 / 94 bytes), monster class and special ability numbers, the picture file formats |
 | [09-encounters-and-rewards.md](analysis/09-encounters-and-rewards.md) | Monster encounters (encounter ranges on each maze level, fixed-square battles) and reward tables (gold, items, traps) |
 | [10-maze.md](analysis/10-maze.md) | Maze maps (walls, doors, rooms, kinds of special squares and the meaning of their AUX values) |
+| [11-maelific.md](analysis/11-maelific.md) | The MAELIFIC division by zero in #1: the cause (a die with 0 sides) and whether each platform stops (analysis of the dice procedures and the interpreters) |
 
 How certainty is marked (common to all documents):
 
