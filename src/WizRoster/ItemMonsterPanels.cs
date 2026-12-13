@@ -69,7 +69,7 @@ internal sealed class ItemEditPanel : RecordEditPanel<ItemDef>
     protected override IEnumerable<string> Warnings(ItemDef d)
     {
         if (d.DamageDice > 0 && d.DamageSides <= 0)
-            yield return L.T("The damage dice have 0 sides. The game may stop with a division by zero when attacking.");
+            yield return L.T("The damage dice have 0 sides. On Apple II, PC-8801 and MSX2 #1 and others, the game may stop with a division by zero when attacking.");
         if (d.ChangeChance > 0 && _scenario.FindItem(d.ChangeTo) == null)
             yield return L.F("There is no item {0} to change into.", d.ChangeTo);
         if (d.SpellPower > 0 && _scenario.FindSpell(d.SpellPower) == null)
@@ -163,7 +163,7 @@ internal sealed class MonsterEditPanel : RecordEditPanel<MonsterDef>
         {
             var dice = d.AttackDice[i];
             if (dice.Count > 0 && dice.Sides <= 0)
-                yield return L.F("The dice of attack {0} have 0 sides. The game stops with a division by zero when it hits (the same cause as the MAELIFIC freeze).", i + 1);
+                yield return L.F("The dice of attack {0} have 0 sides. When it hits, the game stops with a division by zero on Apple II, PC-8801 and MSX2 #1 and others (the same cause as the MAELIFIC freeze).", i + 1);
         }
         if (d.HitPoints.Count > 0 && d.HitPoints.Sides <= 0)
             yield return L.T("The HP dice have 0 sides.");

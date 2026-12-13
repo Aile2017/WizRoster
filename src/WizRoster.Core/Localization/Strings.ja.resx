@@ -467,9 +467,9 @@
   <data name="The chance of changing is 0–100." xml:space="preserve"><value>変わる確率は 0〜100 です。</value></data>
   <data name="The class value {0} is outside the game's range." xml:space="preserve"><value>職業の値 {0} はゲームの範囲外です。</value></data>
   <data name="The current HP ({0}) is over the max HP ({1})." xml:space="preserve"><value>現在 HP({0})が最大 HP({1})を超えています。</value></data>
-  <data name="The damage dice have 0 sides. The game may stop with a division by zero when attacking." xml:space="preserve"><value>ダメージのダイスの面数が 0 です。攻撃したときにゲームが 0 除算で止まるおそれがあります。</value></data>
+  <data name="The damage dice have 0 sides. On Apple II, PC-8801 and MSX2 #1 and others, the game may stop with a division by zero when attacking." xml:space="preserve"><value>ダメージのダイスの面数が 0 です。Apple II・PC-8801・MSX2 の #1 などでは、攻撃したときにゲームが 0 除算で止まるおそれがあります。</value></data>
   <data name="The dice have 0 or fewer sides. The game may stop with a division by zero." xml:space="preserve"><value>ダイスの面数が 0 以下です。ゲームが 0 除算で止まるおそれがあります。</value></data>
-  <data name="The dice of attack {0} have 0 sides. The game stops with a division by zero when it hits (the same cause as the MAELIFIC freeze)." xml:space="preserve"><value>攻撃 {0} のダイスの面数が 0 です。当たるとゲームが 0 除算で止まります(MAELIFIC のフリーズと同じ原因)。</value></data>
+  <data name="The dice of attack {0} have 0 sides. When it hits, the game stops with a division by zero on Apple II, PC-8801 and MSX2 #1 and others (the same cause as the MAELIFIC freeze)." xml:space="preserve"><value>攻撃 {0} のダイスの面数が 0 です。Apple II・PC-8801・MSX2 の #1 などでは、当たるとゲームが 0 除算で止まります(MAELIFIC のフリーズと同じ原因)。</value></data>
   <data name="The disk is write-protected, so the changes cannot be saved. Discard the changes?" xml:space="preserve"><value>書き込み禁止のディスクなので、変更は保存できません。変更を破棄してよろしいですか?</value></data>
   <data name="The font is used for the whole screen, including names and maze messages from the Japanese versions. Choose a font that has Japanese characters, or they may be shown as boxes.&#xA;The settings take effect the next time WizRoster starts." xml:space="preserve"><value>フォントは画面全体に使います。日本語版のディスクの名前や迷宮のメッセージもこのフォントで出すので、日本語の文字があるフォントを選んでください。ないと四角で表示されることがあります。
 設定は次に WizRoster を起動したときから使われます。</value></data>
