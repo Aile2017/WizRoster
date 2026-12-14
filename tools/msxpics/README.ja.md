@@ -14,7 +14,31 @@ dotnet run --project tools/msxpics -- <PC-98/PC-88 のイメージ> <MSX2 のゲ
 dotnet run --project tools/msxpics -- "PC98_Wizardry II - Knight of Diamonds.fdi" "MSX_Wizardry II - Knight of Diamonds (Game Disk).dsk" "PC98_Wizardry II - Knight of Diamonds_MSXpics.fdi"
 ```
 
-- 元のイメージには書き込まず、書き出し先に写しを作る。書き出し先に元のイメージを指定することはできない。
+## 絵を切り替える
+
+イメージの中の絵を、好きなときに MSX2 の絵と元の絵とで切り替えるには:
+
+```
+dotnet run --project tools/msxpics -- msx <PC-98/PC-88 のイメージ> <MSX2 のディスク>                   # MSX2 の絵にする
+dotnet run --project tools/msxpics -- restore <PC-98/PC-88 のイメージ> <手を加えていないイメージ>      # 元の絵に戻す
+dotnet run --project tools/msxpics -- status <PC-98/PC-88 のイメージ> <MSX2 のディスク> <手を加えていないイメージ>
+```
+
+`restore` は、同じ機種・同じシナリオの手を加えていないイメージ(`media_org` にあるものなど)から `400.MONSTERS`・`200.MONSTERS` を写す。イメージを書き換える前に、バックアップ「名前.bak_日時」を残す。すでに目的の絵になっていれば何も書かない。読み取り専用のイメージは読み取り専用のまま。
+
+`switch-pictures.ps1` は、`media` のイメージと `media_org` の手を加えていないイメージを使って、#1〜#3 をまとめて切り替える:
+
+```
+tools\msxpics\switch-pictures.ps1 msx        # MSX2 の絵にする
+tools\msxpics\switch-pictures.ps1 original   # 元の絵に戻す
+tools\msxpics\switch-pictures.ps1 status     # 各イメージがどちらの絵か
+```
+
+`-Platform PC88` を付けると PC-8801 のイメージを切り替える。切り替えるときはエミュレータを閉じておくこと。
+
+## 補足
+
+- 書き出し先を指定したときは、元のイメージには書き込まず、書き出し先に写しを作る。書き出し先に入力のイメージ(どちらも)を指定することはできない。
 - 書き換えるのは `400.MONSTERS`・`200.MONSTERS` だけ。キャラクター・プログラム・シナリオはそのまま。
 - MSX2 側はゲームディスクを使う(手元の #1 のユーザーディスクは絵が壊れていた。`docs/analysis/08-monsters.md` 3.3)。
 - シナリオの番号が違う組み合わせは断る。

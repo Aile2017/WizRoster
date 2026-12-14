@@ -14,7 +14,31 @@ Example:
 dotnet run --project tools/msxpics -- "PC98_Wizardry II - Knight of Diamonds.fdi" "MSX_Wizardry II - Knight of Diamonds (Game Disk).dsk" "PC98_Wizardry II - Knight of Diamonds_MSXpics.fdi"
 ```
 
-- The original image is not written to; a copy is made at the output path. The output path cannot be the original image.
+## Switching the pictures back and forth
+
+To swap the pictures inside an image and back again whenever you like:
+
+```
+dotnet run --project tools/msxpics -- msx <PC-98/PC-88 image> <MSX2 disk>             # MSX2 pictures
+dotnet run --project tools/msxpics -- restore <PC-98/PC-88 image> <untouched image>   # original pictures
+dotnet run --project tools/msxpics -- status <PC-98/PC-88 image> <MSX2 disk> <untouched image>
+```
+
+`restore` copies `400.MONSTERS` and `200.MONSTERS` from an untouched image of the same platform and scenario (such as the one in `media_org`). Before an image changes, a backup `name.bak_date-time` is kept; nothing is written if the image already has the wanted pictures. Read-only images stay read-only.
+
+`switch-pictures.ps1` does this for #1–#3 at once, with the images in `media` and the untouched ones in `media_org`:
+
+```
+tools\msxpics\switch-pictures.ps1 msx        # MSX2 pictures
+tools\msxpics\switch-pictures.ps1 original   # original pictures
+tools\msxpics\switch-pictures.ps1 status     # which pictures each image holds
+```
+
+`-Platform PC88` switches the PC-8801 images instead. Close the emulator before switching.
+
+## Notes
+
+- With an output path, the original image is not written to; a copy is made at the output path. The output path cannot be either input image.
 - Only `400.MONSTERS` and `200.MONSTERS` are rewritten. Characters, the program and the scenario are left as they are.
 - The game disk is used on the MSX2 side (the pictures on the local #1 user disk were damaged; `docs/analysis/08-monsters.md` 3.3).
 - A combination with different scenario numbers is refused.
