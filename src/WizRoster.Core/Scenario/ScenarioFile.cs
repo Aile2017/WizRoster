@@ -247,6 +247,10 @@ public sealed class ScenarioFile
             };
             Write(RecordOffset(p.Zone, p.Index, size) + p.Offset, p.Data);
         }
+    }
+
+    internal void MarkRecordEditsSaved()
+    {
         _items.MarkSaved();
         _monsters.MarkSaved();
         _rewards.MarkSaved();

@@ -5,7 +5,7 @@ using WizRoster.Core.Model;
 namespace WizRoster.Tests;
 
 /// <summary>
-/// Tests on the local real images. They pass without doing anything if there are no images.
+/// Tests on the local real images. They are skipped when an image is unavailable.
 /// The local images change as they are played and edited (or are replaced by clean originals with no characters),
 /// so character names and values are not compared with fixed values, and the roster may be empty.
 /// The locations can be changed with the environment variables WIZROSTER_PC98 / WIZROSTER_APPLE2.
@@ -31,10 +31,9 @@ public class ImageTests : IDisposable
 
     public void Dispose() => Directory.Delete(_tempDir, recursive: true);
 
-    private string? CopyImage(string source)
+    private string CopyImage(string source)
     {
-        if (!File.Exists(source))
-            return null;
+        TestMedia.RequireFile(source);
         string dest = Path.Combine(_tempDir, Path.GetFileName(source));
         File.Copy(source, dest);
         File.SetAttributes(dest, FileAttributes.Normal); // the originals may be read-only
@@ -45,11 +44,9 @@ public class ImageTests : IDisposable
     /// Copies a one-disk D88 image and appends a second, write-protected copy of its disk,
     /// to test the handling of multi-disk images.
     /// </summary>
-    private string? CopyAsTwoDiskD88(string source)
+    private string CopyAsTwoDiskD88(string source)
     {
-        string? path = CopyImage(source);
-        if (path == null)
-            return null;
+        string path = CopyImage(source);
         byte[] data = File.ReadAllBytes(path);
         int size = BitConverter.ToInt32(data, 0x1C);
         byte[] second = data[..size];
@@ -58,12 +55,10 @@ public class ImageTests : IDisposable
         return path;
     }
 
-    [Fact]
+    [MediaFact]
     public void Pc98_ReadsMasterData()
     {
-        string? path = CopyImage(Pc98Image);
-        if (path == null)
-            return;
+        string path = CopyImage(Pc98Image);
 
         var doc = RosterDocument.Open(path);
         var s = doc.Scenario;
@@ -85,12 +80,10 @@ public class ImageTests : IDisposable
         Assert.Equal("MAHALITO", s.FindSpell(s.Items[61].SpellPower)?.Name);
     }
 
-    [Fact]
+    [MediaFact]
     public void Pc98_SaveRoundTripChangesOnlyTheCharacter()
     {
-        string? path = CopyImage(Pc98Image);
-        if (path == null)
-            return;
+        string path = CopyImage(Pc98Image);
         byte[] before = File.ReadAllBytes(path);
 
         var doc = RosterDocument.Open(path);
@@ -118,23 +111,40 @@ public class ImageTests : IDisposable
         Assert.Equal(17, reopened.GetAttribute(4));
     }
 
-    [Fact]
+    [MediaFact]
+    public void Save_UsesNextBackupNameWhenTimestampAlreadyExists()
+    {
+        string path = CopyImage(Pc98Image);
+        byte[] before = File.ReadAllBytes(path);
+        var occupied = new List<string>();
+        DateTime now = DateTime.Now;
+        for (int i = -1; i <= 3; i++)
+        {
+            string backup = $"{path}.bak_{now.AddSeconds(i):yyyyMMdd_HHmmss}";
+            File.WriteAllText(backup, "occupied");
+            occupied.Add(backup);
+        }
+
+        string? backupPath = RosterDocument.Open(path).Save();
+
+        Assert.NotNull(backupPath);
+        Assert.DoesNotContain(backupPath, occupied);
+        Assert.Equal(before, File.ReadAllBytes(backupPath!));
+    }
+
+    [MediaFact]
     public void Pc98_SaveWithoutChangesKeepsFileIdentical()
     {
-        string? path = CopyImage(Pc98Image);
-        if (path == null)
-            return;
+        string path = CopyImage(Pc98Image);
         byte[] before = File.ReadAllBytes(path);
         RosterDocument.Open(path).Save(backup: false);
         Assert.Equal(before, File.ReadAllBytes(path));
     }
 
-    [Fact]
+    [MediaFact]
     public void Apple2_ReadsRoster()
     {
-        string? path = CopyImage(AppleImage);
-        if (path == null)
-            return;
+        string path = CopyImage(AppleImage);
 
         var doc = RosterDocument.Open(path);
         Assert.Equal(20, doc.Scenario.CharacterCount);
@@ -144,12 +154,10 @@ public class ImageTests : IDisposable
         Assert.Equal(154_647, doc.Characters[6].Experience);
     }
 
-    [Fact]
+    [MediaFact]
     public void PcDos_ReadsNamesFromKrn()
     {
-        string? path = CopyImage(PcDosImage);
-        if (path == null)
-            return;
+        string path = CopyImage(PcDosImage);
 
         var doc = RosterDocument.Open(path);
         var s = doc.Scenario;
@@ -177,12 +185,10 @@ public class ImageTests : IDisposable
         Assert.Equal(7, s.PriestSpells[28].Level);
     }
 
-    [Fact]
+    [MediaFact]
     public void PcDos_SaveChangesOnlyTheCharacter()
     {
-        string? path = CopyImage(PcDosImage);
-        if (path == null)
-            return;
+        string path = CopyImage(PcDosImage);
         byte[] before = File.ReadAllBytes(path);
 
         var doc = RosterDocument.Open(path);
@@ -200,12 +206,10 @@ public class ImageTests : IDisposable
     }
 
     /// <summary>The #1 disk keeps a copy of an old directory in its first half, so the right one must be chosen.</summary>
-    [Fact]
+    [MediaFact]
     public void Msx_SkipsStaleDirectory()
     {
-        string? path = CopyImage(MsxImage);
-        if (path == null)
-            return;
+        string path = CopyImage(MsxImage);
 
         var doc = RosterDocument.Open(path);
         Assert.Equal("Raw image (starts at byte 368640)", doc.Image.FormatName);
@@ -220,12 +224,10 @@ public class ImageTests : IDisposable
     /// On a played MSX2 #1 disk the start of the spell name table is overwritten with 0Dh (16 bytes, `HALITO\rM` is gone),
     /// so the names are read from ASCII.KRN. The damage is made here on a copy of the clean disk.
     /// </summary>
-    [Fact]
+    [MediaFact]
     public void Msx_FallsBackToKrnForDamagedSpellTable()
     {
-        string? path = CopyImage(MsxImage);
-        if (path == null)
-            return;
+        string path = CopyImage(MsxImage);
         const int spellTable = 368640 + 178 * 512; // block 178 of the volume (SCENARIO.DATA block 1)
         byte[] image = File.ReadAllBytes(path);
         Assert.Equal("HALITO\rM"u8.ToArray(), image.AsSpan(spellTable, 8).ToArray());
@@ -254,12 +256,10 @@ public class ImageTests : IDisposable
         Assert.Equal(4321, RosterDocument.Open(path).Characters[0].Gold);
     }
 
-    [Fact]
+    [MediaFact]
     public void Apple2_SaveRoundTrip()
     {
-        string? path = CopyImage(AppleImage);
-        if (path == null)
-            return;
+        string path = CopyImage(AppleImage);
         byte[] before = File.ReadAllBytes(path);
 
         var doc = RosterDocument.Open(path);
@@ -280,12 +280,10 @@ public class ImageTests : IDisposable
     /// A D88 holds 2 disks, and the first one (writable, with the characters) is chosen automatically.
     /// A character is put on the first disk first, because a clean image has none on either disk.
     /// </summary>
-    [Fact]
+    [MediaFact]
     public void Pc88_OpensDiskWithCharacters()
     {
-        string? path = CopyAsTwoDiskD88(Pc88Image);
-        if (path == null)
-            return;
+        string path = CopyAsTwoDiskD88(Pc88Image);
         var first = RosterDocument.Open(path, diskIndex: 0);
         if (first.Characters[0].IsEmpty)
         {
@@ -308,12 +306,10 @@ public class ImageTests : IDisposable
         Assert.Equal(29, doc.Scenario.PriestSpells.Count);
     }
 
-    [Fact]
+    [MediaFact]
     public void Pc88_SaveChangesOnlyTheCharacterSectors()
     {
-        string? path = CopyAsTwoDiskD88(Pc88Image);
-        if (path == null)
-            return;
+        string path = CopyAsTwoDiskD88(Pc88Image);
         byte[] before = File.ReadAllBytes(path);
 
         var doc = RosterDocument.Open(path);
@@ -334,12 +330,32 @@ public class ImageTests : IDisposable
         Assert.Equal(16, c.GetAttribute(5));
     }
 
-    [Fact]
+    [MediaFact]
+    public void Pc88_SecondSaveKeepsEarlierChangesToOtherWritableDisk()
+    {
+        string path = CopyAsTwoDiskD88(Pc88Image);
+
+        byte[] bytes = File.ReadAllBytes(path);
+        int firstDiskSize = BitConverter.ToInt32(bytes, 0x1C);
+        bytes[firstDiskSize + 0x1A] = 0;
+        File.WriteAllBytes(path, bytes);
+
+        var doc = RosterDocument.Open(path, diskIndex: 0);
+        var item = doc.Scenario.Items[1];
+        doc.Scenario.SetItem(1, item with { Price = item.Price + 1 });
+        doc.Save(backup: false, allDisks: true);
+
+        doc.Characters[0].Gold = 13579;
+        doc.Save(backup: false);
+
+        var other = RosterDocument.Open(path, diskIndex: 1);
+        Assert.Equal(item.Price + 1, other.Scenario.Items[1].Price);
+    }
+
+    [MediaFact]
     public void Pc88_WriteProtectedDiskCannotBeSaved()
     {
-        string? path = CopyAsTwoDiskD88(Pc88Image);
-        if (path == null)
-            return;
+        string path = CopyAsTwoDiskD88(Pc88Image);
         byte[] before = File.ReadAllBytes(path);
 
         var doc = RosterDocument.Open(path, diskIndex: 1);
@@ -350,12 +366,10 @@ public class ImageTests : IDisposable
         Assert.Equal(before, File.ReadAllBytes(path));
     }
 
-    [Fact]
+    [MediaFact]
     public void Json_RoundTripPreservesRaw()
     {
-        string? path = CopyImage(Pc98Image);
-        if (path == null)
-            return;
+        string path = CopyImage(Pc98Image);
         var doc = RosterDocument.Open(path);
         // A clean image has no characters (an empty slot holds leftovers that are not saved), so a new one is made then
         var original = doc.Characters.FirstOrDefault(c => !c.IsEmpty) ?? Character.CreateNew("TEST");

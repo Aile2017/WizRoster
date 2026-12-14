@@ -169,32 +169,66 @@ public static class CharacterFile
         Range(L.T("Gold"), dto.Gold, 0, WizBytes.WizLongMax);
         Range(L.T("Experience"), dto.Experience, 0, WizBytes.WizLongMax);
 
-        for (int i = 0; i < dto.Attributes.Length; i++)
-            Range(L.F("Attribute {0}", i < GameNames.Attributes.Length ? GameNames.Attributes[i] : i.ToString()), dto.Attributes[i], 0, ValueRanges.Packed5Max);
-        for (int i = 0; i < dto.SavingThrows.Length; i++)
-            Range(L.F("Saving throw {0} ({1})", i + 1, i < GameNames.SavingThrows.Length ? GameNames.SavingThrows[i] : "?"),
-                dto.SavingThrows[i], 0, ValueRanges.Packed5Max);
-        for (int i = 0; i < dto.MageSpellPoints.Length; i++)
-            Range(L.F("Mage spell points Lv{0}", i + 1), dto.MageSpellPoints[i], 0, ValueRanges.SpellPointsMax);
-        for (int i = 0; i < dto.PriestSpellPoints.Length; i++)
-            Range(L.F("Priest spell points Lv{0}", i + 1), dto.PriestSpellPoints[i], 0, ValueRanges.SpellPointsMax);
+        if (dto.Attributes == null)
+            errors.Add(L.T("Attributes are missing."));
+        else
+            for (int i = 0; i < dto.Attributes.Length; i++)
+                Range(L.F("Attribute {0}", i < GameNames.Attributes.Length ? GameNames.Attributes[i] : i.ToString()), dto.Attributes[i], 0, ValueRanges.Packed5Max);
 
-        if (dto.Items.Count > Character.MaxItems)
-            errors.Add(L.F("Number of possessions {0} (up to {1})", dto.Items.Count, Character.MaxItems));
-        for (int i = 0; i < dto.Items.Count; i++)
-            Range(L.F("Item number of possession {0}", i + 1), dto.Items[i].Index, 0, ValueRanges.IntegerMax);
-        foreach (int bit in dto.Spells)
-            Range(L.T("Spell number"), bit, 0, Character.SpellBitCount - 1);
+        if (dto.SavingThrows == null)
+            errors.Add(L.T("Saving throws are missing."));
+        else
+            for (int i = 0; i < dto.SavingThrows.Length; i++)
+                Range(L.F("Saving throw {0} ({1})", i + 1, i < GameNames.SavingThrows.Length ? GameNames.SavingThrows[i] : "?"),
+                    dto.SavingThrows[i], 0, ValueRanges.Packed5Max);
 
-        foreach (var (key, value) in dto.Extra)
+        if (dto.MageSpellPoints == null)
+            errors.Add(L.T("Mage spell points are missing."));
+        else
+            for (int i = 0; i < dto.MageSpellPoints.Length; i++)
+                Range(L.F("Mage spell points Lv{0}", i + 1), dto.MageSpellPoints[i], 0, ValueRanges.SpellPointsMax);
+
+        if (dto.PriestSpellPoints == null)
+            errors.Add(L.T("Priest spell points are missing."));
+        else
+            for (int i = 0; i < dto.PriestSpellPoints.Length; i++)
+                Range(L.F("Priest spell points Lv{0}", i + 1), dto.PriestSpellPoints[i], 0, ValueRanges.SpellPointsMax);
+
+        if (dto.Items == null)
+            errors.Add(L.T("Possessions are missing."));
+        else
         {
-            var field = RawFields.Extra.FirstOrDefault(f => $"+{f.Offset}" == key);
-            if (field == null)
-                errors.Add(L.F("\"{0}\" in Extra (allowed: {1})", key, string.Join(", ", RawFields.Extra.Select(f => $"+{f.Offset}"))));
-            else if (field.Signed)
-                Range($"Extra {key}", value, ValueRanges.IntegerMin, ValueRanges.IntegerMax);
-            else
-                Range($"Extra {key}", value, 0, ushort.MaxValue);
+            if (dto.Items.Count > Character.MaxItems)
+                errors.Add(L.F("Number of possessions {0} (up to {1})", dto.Items.Count, Character.MaxItems));
+            for (int i = 0; i < dto.Items.Count; i++)
+            {
+                if (dto.Items[i] == null)
+                    errors.Add(L.F("Possession {0} is missing.", i + 1));
+                else
+                    Range(L.F("Item number of possession {0}", i + 1), dto.Items[i].Index, 0, ValueRanges.IntegerMax);
+            }
+        }
+
+        if (dto.Spells == null)
+            errors.Add(L.T("Spells are missing."));
+        else
+            foreach (int bit in dto.Spells)
+                Range(L.T("Spell number"), bit, 0, Character.SpellBitCount - 1);
+
+        if (dto.Extra == null)
+            errors.Add(L.T("Extra fields are missing."));
+        else
+        {
+            foreach (var (key, value) in dto.Extra)
+            {
+                var field = RawFields.Extra.FirstOrDefault(f => $"+{f.Offset}" == key);
+                if (field == null)
+                    errors.Add(L.F("\"{0}\" in Extra (allowed: {1})", key, string.Join(", ", RawFields.Extra.Select(f => $"+{f.Offset}"))));
+                else if (field.Signed)
+                    Range($"Extra {key}", value, ValueRanges.IntegerMin, ValueRanges.IntegerMax);
+                else
+                    Range($"Extra {key}", value, 0, ushort.MaxValue);
+            }
         }
 
         if (errors.Count > 0)

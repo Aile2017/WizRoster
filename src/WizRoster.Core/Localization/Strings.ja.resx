@@ -96,6 +96,7 @@
   <data name="Attacks" xml:space="preserve"><value>攻撃</value></data>
   <data name="Attacks {0}: {1}" xml:space="preserve"><value>攻撃 {0} 回: {1}</value></data>
   <data name="Attribute {0}" xml:space="preserve"><value>能力値 {0}</value></data>
+  <data name="Attributes are missing." xml:space="preserve"><value>能力値がありません。</value></data>
   <data name="Attributes (0–31; the game's maximum is 18)" xml:space="preserve"><value>能力値(0〜31。ゲームの上限は 18)</value></data>
   <data name="Award bits (marks for finishing and such; shown as symbols on the status screen)" xml:space="preserve"><value>称号のビット(クリアの印など。ステータス画面で記号になる)</value></data>
   <data name="Basic" xml:space="preserve"><value>基本</value></data>
@@ -184,6 +185,7 @@
   <data name="Equipping it lowers (improves) AC by this value." xml:space="preserve"><value>装備すると AC がこの値だけ下がる(良くなる)。</value></data>
   <data name="Evil" xml:space="preserve"><value>悪</value></data>
   <data name="Experience" xml:space="preserve"><value>経験値</value></data>
+  <data name="Extra fields are missing." xml:space="preserve"><value>Extra フィールドがありません。</value></data>
   <data name="Experience +50,000" xml:space="preserve"><value>経験値 +50,000</value></data>
   <data name="Experience is worth Lv {0} (the level should go up at the inn)" xml:space="preserve"><value>経験値は Lv {0} 相当(宿屋でレベルが上がる見込み)</value></data>
   <data name="Experience is worth Lv {0} / {2:N0} more to Lv {1}" xml:space="preserve"><value>経験値は Lv {0} 相当 / Lv {1} まであと {2:N0}</value></data>
@@ -261,6 +263,7 @@
   <data name="Mage blaster" xml:space="preserve"><value>メイジブラスター</value></data>
   <data name="Mage spell Lv" xml:space="preserve"><value>魔術師の呪文 Lv</value></data>
   <data name="Mage spell points Lv{0}" xml:space="preserve"><value>魔術師呪文の回数 Lv{0}</value></data>
+  <data name="Mage spell points are missing." xml:space="preserve"><value>魔術師呪文の回数がありません。</value></data>
   <data name="Match Experience to Level" xml:space="preserve"><value>経験値をレベルに合わせる</value></data>
   <data name="Match level" xml:space="preserve"><value>レベルに合わせる</value></data>
   <data name="Max" xml:space="preserve"><value>最高</value></data>
@@ -345,13 +348,16 @@
   <data name="Possession {0}: {1} (unidentified name {2})" xml:space="preserve"><value>持ち物 {0}: {1}(未鑑定名 {2})</value></data>
   <data name="Possession {0}: {1} is not equipment." xml:space="preserve"><value>持ち物 {0}: {1} は装備品ではありません。</value></data>
   <data name="Possession {0}: {1} is only for {2} alignment (equipping it curses)." xml:space="preserve"><value>持ち物 {0}: {1} は属性が {2} 専用です(装備すると呪われます)。</value></data>
+  <data name="Possession {0} is missing." xml:space="preserve"><value>持ち物 {0} がありません。</value></data>
   <data name="Possessions (empty rows are moved up)" xml:space="preserve"><value>持ち物(空けた欄は前に詰めます)</value></data>
+  <data name="Possessions are missing." xml:space="preserve"><value>持ち物がありません。</value></data>
   <data name="Possible traps" xml:space="preserve"><value>罠の候補</value></data>
   <data name="Price" xml:space="preserve"><value>価格</value></data>
   <data name="Priest" xml:space="preserve"><value>僧侶</value></data>
   <data name="Priest blaster" xml:space="preserve"><value>プリーストブラスター</value></data>
   <data name="Priest spell Lv" xml:space="preserve"><value>僧侶の呪文 Lv</value></data>
   <data name="Priest spell points Lv{0}" xml:space="preserve"><value>僧侶呪文の回数 Lv{0}</value></data>
+  <data name="Priest spell points are missing." xml:space="preserve"><value>僧侶呪文の回数がありません。</value></data>
   <data name="Protection (enemy classes) bits. OR of the possessions" xml:space="preserve"><value>防御の対象(敵の種類)ビット列。持ち物の OR</value></data>
   <data name="Protects against" xml:space="preserve"><value>防御</value></data>
   <data name="Protects against {0}" xml:space="preserve"><value>防御の対象 {0}</value></data>
@@ -402,6 +408,7 @@
   <data name="Saved. The original file was kept under this name:" xml:space="preserve"><value>保存しました。元のファイルは次の名前で残しました。</value></data>
   <data name="Saving throw {0} ({1})" xml:space="preserve"><value>セービングスロー {0}({1})</value></data>
   <data name="Saving throws (lower is better)" xml:space="preserve"><value>セービングスロー(小さいほど有利)</value></data>
+  <data name="Saving throws are missing." xml:space="preserve"><value>セービングスローがありません。</value></data>
   <data name="Scrying (#3)" xml:space="preserve"><value>水晶占い(#3)</value></data>
   <data name="Se&amp;ttings..." xml:space="preserve"><value>設定(&amp;T)...</value></data>
   <data name="Set Status to OK" xml:space="preserve"><value>状態を正常にする</value></data>
@@ -425,6 +432,7 @@
   <data name="Spell {0}  Changes after use into {1}  Special {2}" xml:space="preserve"><value>呪文 {0}  使ったあとの変化 {1}  特殊 {2}</value></data>
   <data name="Spell {0}  HP regained {1}  Changes into {2} ({3}%)  Special {4}" xml:space="preserve"><value>呪文 {0}  HP 回復 {1}  変化先 {2}({3}%)  特殊 {4}</value></data>
   <data name="Spells" xml:space="preserve"><value>呪文</value></data>
+  <data name="Spells are missing." xml:space="preserve"><value>呪文がありません。</value></data>
   <data name="Spells and breath" xml:space="preserve"><value>呪文・ブレス</value></data>
   <data name="Spells and chest traps (those that depend on the class).&#xA;Class: mage −3, bishop and samurai −2, ninja −2. Race: hobbit −3" xml:space="preserve"><value>呪文と宝箱の罠(職業別に効くもの)。
 職業: 魔術師 −3、司教・侍 −2、忍者 −2。種族: ホビット −3</value></data>

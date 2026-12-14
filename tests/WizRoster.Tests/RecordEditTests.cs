@@ -3,16 +3,15 @@ using WizRoster.Core.Model;
 
 namespace WizRoster.Tests;
 
-/// <summary>Editing and saving items and monsters. Checked on copies of the local real images (passes without doing anything if there are none).</summary>
+/// <summary>Editing and saving items and monsters. Checked on copies of local real images when available.</summary>
 public class RecordEditTests
 {
     private const string Pc98 = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
     private const string PcDos = @"PC\WIZDOS\WIZ1.DSK";
 
-    private static string? Copy(string path)
+    private static string Copy(string path)
     {
-        if (!File.Exists(path))
-            return null;
+        TestMedia.RequireFile(path);
         string temp = Path.Combine(Path.GetTempPath(), $"wizroster_{Guid.NewGuid():N}{Path.GetExtension(path)}");
         File.Copy(path, temp);
         File.SetAttributes(temp, FileAttributes.Normal); // so it can be deleted even if the original is read-only
@@ -26,12 +25,10 @@ public class RecordEditTests
         return Enumerable.Range(0, x.Length).Count(i => x[i] != y[i]);
     }
 
-    [Fact]
+    [MediaFact]
     public void EditItem_SavesOnlyTheChangedBytes()
     {
-        string? temp = Copy(Pc98);
-        if (temp == null)
-            return;
+        string temp = Copy(Pc98);
         try
         {
             var doc = RosterDocument.Open(temp);
@@ -59,12 +56,10 @@ public class RecordEditTests
         }
     }
 
-    [Fact]
+    [MediaFact]
     public void EditReward_SavesOnlyTheChangedBytes()
     {
-        string? temp = Copy(Pc98);
-        if (temp == null)
-            return;
+        string temp = Copy(Pc98);
         try
         {
             var doc = RosterDocument.Open(temp);
@@ -94,12 +89,10 @@ public class RecordEditTests
         }
     }
 
-    [Fact]
+    [MediaFact]
     public void EditReward_AddAndRemoveRows()
     {
-        string? temp = Copy(Pc98);
-        if (temp == null)
-            return;
+        string temp = Copy(Pc98);
         try
         {
             var doc = RosterDocument.Open(temp);
@@ -123,12 +116,10 @@ public class RecordEditTests
         }
     }
 
-    [Fact]
+    [MediaFact]
     public void EditMonster_AttacksAndRewards()
     {
-        string? temp = Copy(Pc98);
-        if (temp == null)
-            return;
+        string temp = Copy(Pc98);
         try
         {
             var doc = RosterDocument.Open(temp);
@@ -157,12 +148,10 @@ public class RecordEditTests
         }
     }
 
-    [Fact]
+    [MediaFact]
     public void Revert_RestoresTheSavedRecord()
     {
-        string? temp = Copy(Pc98);
-        if (temp == null)
-            return;
+        string temp = Copy(Pc98);
         try
         {
             var doc = RosterDocument.Open(temp);
@@ -183,12 +172,31 @@ public class RecordEditTests
         }
     }
 
-    [Fact]
+    [MediaFact]
+    public void FailedSave_KeepsRecordEditsDirty()
+    {
+        string temp = Copy(Pc98);
+        try
+        {
+            var doc = RosterDocument.Open(temp);
+            var item = doc.Scenario.Items[1];
+            doc.Scenario.SetItem(1, item with { Price = item.Price + 1 });
+            string missingPath = Path.Combine(Path.GetDirectoryName(temp)!, "missing", "image.fdi");
+
+            Assert.Throws<DirectoryNotFoundException>(() => doc.Save(missingPath, backup: false));
+            Assert.True(doc.IsScenarioDirty);
+            Assert.Equal(item.Price + 1, doc.Scenario.Items[1].Price);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
+    }
+
+    [MediaFact]
     public void RecordsWithoutNames_KeepNamesFromKrn_AndDoNotWriteThem()
     {
-        string? temp = Copy(PcDos);
-        if (temp == null)
-            return;
+        string temp = Copy(PcDos);
         try
         {
             var doc = RosterDocument.Open(temp);
@@ -208,12 +216,10 @@ public class RecordEditTests
         }
     }
 
-    [Fact]
+    [MediaFact]
     public void BoltacStockEdits_AreNotOverwrittenByRecordSave()
     {
-        string? temp = Copy(Pc98);
-        if (temp == null)
-            return;
+        string temp = Copy(Pc98);
         try
         {
             var doc = RosterDocument.Open(temp);

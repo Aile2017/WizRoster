@@ -12,11 +12,10 @@ public class NameTablesTests
     /// The ASCII ports prefer ASCII.KRN. Values not in the KRN (NO RACE) come from the table of contents,
     /// and UNALIGN of #1, whose alignment field in the table of contents is broken, gets the built-in name.
     /// </summary>
-    [Fact]
+    [MediaFact]
     public void Pc98_PrefersKrnThenTocThenDefault()
     {
-        if (!File.Exists(Pc98))
-            return;
+        TestMedia.RequireFile(Pc98);
         var n = RosterDocument.Open(Pc98).Scenario.Names;
 
         Assert.Equal(new[] { "NO RACE", "HUMAN", "ELF", "DWARF", "GNOME", "HOBBIT" }, n.Races);
@@ -29,11 +28,10 @@ public class NameTablesTests
     }
 
     /// <summary>The Apple II version, which has no ASCII.KRN, uses only the names in the table of contents.</summary>
-    [Fact]
+    [MediaFact]
     public void Apple_UsesTocNames()
     {
-        if (!File.Exists(Apple1))
-            return;
+        TestMedia.RequireFile(Apple1);
         var n = RosterDocument.Open(Apple1).Scenario.Names;
 
         Assert.Equal(new[] { "OK", "AFRAID", "ASLEEP", "P-LYZE", "STONED", "DEAD", "ASHES", "LOST" }, n.Statuses);
@@ -41,11 +39,10 @@ public class NameTablesTests
         Assert.Equal("SCENARIO.DATA", n.Source);
     }
 
-    [Fact]
+    [MediaFact]
     public void ItemClassUse_UsesDiskNames()
     {
-        if (!File.Exists(Apple1))
-            return;
+        TestMedia.RequireFile(Apple1);
         var s = RosterDocument.Open(Apple1).Scenario;
         Assert.Equal("FIGHTER, SAMURAI, LORD, NINJA", s.Items[1].ClassUseText(s.Names.Classes)); // LONG SWORD
     }

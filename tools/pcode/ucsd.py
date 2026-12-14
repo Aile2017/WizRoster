@@ -11,6 +11,9 @@ import struct
 
 BLOCK = 512
 APPLE_DSK_SIZE = 35 * 16 * 256
+D88_HEADER_SIZE = 0x2B0
+D88_TRACK_COUNT = 164
+D88_SECTOR_HEADER_SIZE = 16
 _PRODOS_TO_DOS = [0, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 15]
 
 
@@ -49,22 +52,33 @@ def _d88_volumes(d: bytes):
     """The volumes of each disk in a D88 file (PC-8801: sectors in track order, then by R; cylinder 0 = 32 sectors skipped)."""
     result = []
     pos = 0
-    while pos + 0x2B0 <= len(d):
+    while pos < len(d):
+        if len(d) - pos < D88_HEADER_SIZE:
+            raise ValueError(f'Truncated D88 header at byte {pos}')
         size = struct.unpack_from('<I', d, pos + 0x1C)[0]
-        if size < 0x2B0:
-            break
+        if size < D88_HEADER_SIZE:
+            raise ValueError(f'Invalid D88 disk size {size} at byte {pos}')
+        if size > len(d) - pos:
+            raise ValueError(f'D88 disk at byte {pos} extends past the end of the file')
         disk = d[pos:pos + size]
         tracks = []
-        for t in range(164):
+        for t in range(D88_TRACK_COUNT):
             off = struct.unpack_from('<I', disk, 0x20 + 4 * t)[0]
-            if not off or off >= len(disk):
+            if not off:
                 continue
+            if off < D88_HEADER_SIZE or off + D88_SECTOR_HEADER_SIZE > len(disk):
+                raise ValueError(f'Invalid D88 track {t} offset {off} at disk byte {pos}')
             n = struct.unpack_from('<H', disk, off + 4)[0]
             sectors, p = [], off
             for _ in range(n):
+                if p + D88_SECTOR_HEADER_SIZE > len(disk):
+                    raise ValueError(f'Truncated D88 sector header in track {t} at disk byte {pos}')
                 r, length = disk[p + 2], struct.unpack_from('<H', disk, p + 14)[0]
-                sectors.append((r, disk[p + 16:p + 16 + length]))
-                p += 16 + length
+                p += D88_SECTOR_HEADER_SIZE
+                if length > len(disk) - p:
+                    raise ValueError(f'D88 sector in track {t} extends past the end of the disk at byte {pos}')
+                sectors.append((r, disk[p:p + length]))
+                p += length
             sectors.sort(key=lambda s: s[0])
             tracks.append((t, b''.join(s for _, s in sectors)))
         result.append(b''.join(s for _, s in sorted(tracks))[32 * 256:])

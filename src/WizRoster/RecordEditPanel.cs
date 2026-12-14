@@ -13,6 +13,7 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
     private readonly List<Action<T>> _loaders = [];
     private readonly Label _warnings = new() { AutoSize = true, ForeColor = Color.Firebrick, Margin = new Padding(6, 4, 6, 4), MaximumSize = new Size(900, 0) };
     private readonly TabControl _pages = new() { Dock = DockStyle.Fill };
+    private readonly ToolTip _tips = new();
     private FlowLayoutPanel? _flow;
     private FlowLayoutPanel? _group;
     private T? _current;
@@ -119,13 +120,13 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
         var field = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(2, 0, 10, 2) };
         var text = Label(unconfirmed ? label + L.T(" (unconfirmed)") : label);
         if (tip != null)
-            new ToolTip().SetToolTip(text, tip);
+            _tips.SetToolTip(text, tip);
         field.Controls.Add(text);
         foreach (var c in controls)
         {
             field.Controls.Add(c);
             if (tip != null)
-                new ToolTip().SetToolTip(c, tip);
+                _tips.SetToolTip(c, tip);
         }
         _group!.Controls.Add(field);
         return field;
@@ -249,5 +250,12 @@ internal abstract class RecordEditPanel<T> : Panel where T : class
         var l = new Label { AutoSize = true, Margin = new Padding(3, 6, 10, 3), ForeColor = SystemColors.GrayText };
         _loaders.Add(d => l.Text = get(d));
         Field(label, false, null, l);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            _tips.Dispose();
+        base.Dispose(disposing);
     }
 }

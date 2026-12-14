@@ -4,7 +4,7 @@ namespace WizRoster.Tests;
 
 /// <summary>
 /// The Boltac's Trading Post stock counts (BOLTACXX of the items). Checks on the local real images that reading and writing change only the 2 bytes of the stock.
-/// Passes without doing anything if there is no image.
+/// Skipped when the required image is unavailable.
 /// </summary>
 public class BoltacStockTests : IDisposable
 {
@@ -12,14 +12,13 @@ public class BoltacStockTests : IDisposable
 
     public void Dispose() => Directory.Delete(_tempDir, recursive: true);
 
-    [Theory]
-    [InlineData(@"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")] // with names, 78 bytes
-    [InlineData(@"PC\WIZDOS\SAVE1.DSK")]                             // without names, 46 bytes
-    [InlineData(@"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi")]
+    [MediaTheory]
+    [MediaInlineData(@"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")] // with names, 78 bytes
+    [MediaInlineData(@"PC\WIZDOS\SAVE1.DSK")]                             // without names, 46 bytes
+    [MediaInlineData(@"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi")]
     public void Stock_MatchesItemTableAndRoundTrips(string source)
     {
-        if (!File.Exists(source))
-            return;
+        TestMedia.RequireFile(source);
         string path = Path.Combine(_tempDir, Path.GetFileName(source));
         File.Copy(source, path);
         File.SetAttributes(path, FileAttributes.Normal); // the originals may be read-only

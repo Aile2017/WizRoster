@@ -43,6 +43,8 @@ public sealed class UcsdDirectory
     /// <summary>Reads the 2048 bytes of the directory.</summary>
     public static UcsdDirectory? TryParse(ReadOnlySpan<byte> dir, int blockCount)
     {
+        if (dir.Length < 18)
+            return null;
         int firstBlock = BinaryPrimitives.ReadUInt16LittleEndian(dir);
         int lastBlock = BinaryPrimitives.ReadUInt16LittleEndian(dir[2..]);
         int kind = BinaryPrimitives.ReadUInt16LittleEndian(dir[4..]);
@@ -53,6 +55,8 @@ public sealed class UcsdDirectory
         if (firstBlock != 0 || lastBlock != 6 || (kind & 0x0F) != 0)
             return null;
         if (nameLen is < 1 or > 7 || numFiles > MaxEntries || volBlocks < 6)
+            return null;
+        if ((numFiles + 1) * EntrySize > dir.Length)
             return null;
         if (!IsPrintable(dir.Slice(7, nameLen)))
             return null;

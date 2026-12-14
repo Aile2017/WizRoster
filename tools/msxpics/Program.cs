@@ -37,9 +37,11 @@ internal static class Program
             return 2;
         }
         string targetPath = args[0], sourcePath = args[1], outputPath = args[2];
-        if (Path.GetFullPath(outputPath).Equals(Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
+        string fullOutputPath = Path.GetFullPath(outputPath);
+        if (fullOutputPath.Equals(Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase)
+            || fullOutputPath.Equals(Path.GetFullPath(sourcePath), StringComparison.OrdinalIgnoreCase))
         {
-            Console.Error.WriteLine("The output must be a different file from the original image.");
+            Console.Error.WriteLine("The output must be a different file from both input images.");
             return 2;
         }
 

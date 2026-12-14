@@ -4,19 +4,18 @@ using WizRoster.Core.Model;
 namespace WizRoster.Tests;
 
 /// <summary>
-/// Reading the monster table (ZENEMY, TENEMY). Checked on the local real images (passes without doing anything if there are none).
+/// Reading the monster table (ZENEMY, TENEMY). Checked on the local real images and skipped when they are unavailable.
 /// The versions with names (Apple II, PC-98) have 158 bytes; the version without (PC-DOS) has 94 bytes and the names at 13000 + 4n in ASCII.KRN.
 /// </summary>
 public class MonsterTests
 {
-    [Theory]
-    [InlineData(@"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")]
-    [InlineData(@"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi")]
-    [InlineData(@"PC\WIZDOS\SAVE1.DSK")]
+    [MediaTheory]
+    [MediaInlineData(@"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")]
+    [MediaInlineData(@"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi")]
+    [MediaInlineData(@"PC\WIZDOS\SAVE1.DSK")]
     public void Wizardry1_Monsters(string path)
     {
-        if (!File.Exists(path))
-            return;
+        TestMedia.RequireFile(path);
         var monsters = RosterDocument.Open(path).Scenario.Monsters;
         Assert.Equal(101, monsters.Count);
 

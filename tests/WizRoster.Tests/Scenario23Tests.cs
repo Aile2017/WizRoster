@@ -3,7 +3,7 @@ using WizRoster.Core.Model;
 
 namespace WizRoster.Tests;
 
-/// <summary>#2 and #3, and how the spell name tables are found (reading only). Passes without doing anything if there are no images.</summary>
+/// <summary>#2 and #3, and how the spell name tables are found on local real images (reading only).</summary>
 public class Scenario23Tests
 {
     private const string Apple = @"Apple II\";
@@ -11,15 +11,14 @@ public class Scenario23Tests
     private const string Pc98 = @"NEC PC-9801\";
 
     /// <summary>The spell name tables can be read from SCENARIO.DATA (on Apple II #3 the tables are in another place than on #1).</summary>
-    [Theory]
-    [InlineData(Apple + "APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")]
-    [InlineData(Apple + "APL2_Wizardry II - Knight of Diamonds (User Disk).dsk")]
-    [InlineData(Apple + "APL2_Wizardry III - Legacy of Llylgamyn (User Disk).dsk")]
-    [InlineData(Pc98 + "PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi")]
+    [MediaTheory]
+    [MediaInlineData(Apple + "APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")]
+    [MediaInlineData(Apple + "APL2_Wizardry II - Knight of Diamonds (User Disk).dsk")]
+    [MediaInlineData(Apple + "APL2_Wizardry III - Legacy of Llylgamyn (User Disk).dsk")]
+    [MediaInlineData(Pc98 + "PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi")]
     public void SpellTable_IsFoundInScenarioData(string path)
     {
-        if (!File.Exists(path))
-            return;
+        TestMedia.RequireFile(path);
         var s = RosterDocument.Open(path).Scenario;
         Assert.Equal("SCENARIO.DATA", s.SpellNameSource);
         Assert.Equal(21, s.MageSpells.Count);
@@ -32,12 +31,11 @@ public class Scenario23Tests
     }
 
     /// <summary>#3 possessions are "1000 + item number" (6502 in SAVE3 is a fighter's full equipment).</summary>
-    [Fact]
+    [MediaFact]
     public void Wiz3_ResolvesItemNumbersPlus1000()
     {
         string path = Dos + "SAVE3.DSK";
-        if (!File.Exists(path))
-            return;
+        TestMedia.RequireFile(path);
         var doc = RosterDocument.Open(path);
         var s = doc.Scenario;
         var c = doc.Characters[14];
@@ -64,12 +62,11 @@ public class Scenario23Tests
         Assert.Equal(0, s.NormalizeItemNumbers(plain));
     }
 
-    [Fact]
+    [MediaFact]
     public void Wiz2_PcDosCharactersHaveNoWarnings()
     {
         string path = Dos + "SAVE2.DSK";
-        if (!File.Exists(path))
-            return;
+        TestMedia.RequireFile(path);
         var doc = RosterDocument.Open(path);
         Assert.Equal(130, doc.Scenario.Items.Count);
         Assert.Equal(0, doc.Scenario.ItemNumberBase);

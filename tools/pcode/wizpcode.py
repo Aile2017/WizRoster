@@ -119,7 +119,13 @@ def cmd_saves(code):
 
 
 def main(argv):
-    if len(argv) < 3:
+    required_args = {
+        'segments': 3,
+        'disasm': 5,
+        'saves': 3,
+        'field': 4,
+    }
+    if len(argv) < 2 or argv[1] not in required_args or len(argv) != required_args[argv[1]]:
         print(__doc__)
         return 1
     command, image = argv[1], argv[2]

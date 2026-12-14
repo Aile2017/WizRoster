@@ -41,17 +41,16 @@ public class SavingThrowTests
         return s;
     }
 
-    [Theory]
-    [InlineData(@"PC\WIZDOS\SAVE2.DSK", "CALEB")]
-    [InlineData(@"PC\WIZDOS\SAVE2.DSK", "BOREE")]
-    [InlineData(@"PC\WIZDOS\SAVE2.DSK", "ODDLER")]
-    [InlineData(@"PC\WIZDOS\SAVE2.DSK", "NAUTUS")]
-    [InlineData(@"PC\WIZDOS\SAVE2.DSK", "ZIL")]
-    [InlineData(@"PC\WIZDOS\SAVE2.DSK", "GUYDOMAN")]
+    [MediaTheory]
+    [MediaInlineData(@"PC\WIZDOS\SAVE2.DSK", "CALEB")]
+    [MediaInlineData(@"PC\WIZDOS\SAVE2.DSK", "BOREE")]
+    [MediaInlineData(@"PC\WIZDOS\SAVE2.DSK", "ODDLER")]
+    [MediaInlineData(@"PC\WIZDOS\SAVE2.DSK", "NAUTUS")]
+    [MediaInlineData(@"PC\WIZDOS\SAVE2.DSK", "ZIL")]
+    [MediaInlineData(@"PC\WIZDOS\SAVE2.DSK", "GUYDOMAN")]
     public void Formula_MatchesRealCharacters(string path, string name)
     {
-        if (!File.Exists(path))
-            return;
+        TestMedia.RequireFile(path);
         var c = RosterDocument.Open(path).Characters.First(x => x.Name == name);
         Assert.Equal(Expected(c), Enumerable.Range(0, 5).Select(c.GetSavingThrow).ToArray());
     }

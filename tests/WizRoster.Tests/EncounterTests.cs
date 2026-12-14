@@ -5,22 +5,21 @@ using WizRoster.Core.Scenario;
 namespace WizRoster.Tests;
 
 /// <summary>
-/// The maze encounter data and the reward tables (docs/analysis/09-encounters-and-rewards.md). Checked on the local real images (passes without doing anything if there are none).
+/// The maze encounter data and the reward tables (docs/analysis/09-encounters-and-rewards.md). Checked on the local real images when available.
 /// </summary>
 public class EncounterTests
 {
     private const string Pc98 = @"NEC PC-9801\";
     private const string Apple1 = @"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk";
 
-    [Theory]
-    [InlineData(Pc98 + "PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi", 10, 24)]
-    [InlineData(Pc98 + "PC98_Wizardry II - Knight of Diamonds.fdi", 6, 24)]
-    [InlineData(Pc98 + "PC98_Wizardry III - Legacy of Llylgamyn.fdi", 6, 24)]
-    [InlineData(Apple1, 10, 24)]
+    [MediaTheory]
+    [MediaInlineData(Pc98 + "PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi", 10, 24)]
+    [MediaInlineData(Pc98 + "PC98_Wizardry II - Knight of Diamonds.fdi", 6, 24)]
+    [MediaInlineData(Pc98 + "PC98_Wizardry III - Legacy of Llylgamyn.fdi", 6, 24)]
+    [MediaInlineData(Apple1, 10, 24)]
     public void ReadsMazeLevelsAndRewards(string path, int levels, int rewards)
     {
-        if (!File.Exists(path))
-            return;
+        TestMedia.RequireFile(path);
         var s = RosterDocument.Open(path).Scenario;
         Assert.Equal(levels, s.MazeLevels.Count);
         Assert.Equal(rewards, s.Rewards.Count);
@@ -29,12 +28,11 @@ public class EncounterTests
             Assert.Equal(1.0, Enumerable.Range(0, 300).Sum(level.WanderingChance), 6);
     }
 
-    [Fact]
+    [MediaFact]
     public void Scenario1_KnownEncountersAndRewards()
     {
         string path = Pc98 + "PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
-        if (!File.Exists(path))
-            return;
+        TestMedia.RequireFile(path);
         var s = RosterDocument.Open(path).Scenario;
 
         // BUBBLY SLIME is only on level 1. 3/4 × 1/4 in the first range of level 1 (numbers 0–3); not in the second range (1–5)
@@ -57,11 +55,10 @@ public class EncounterTests
         Assert.Equal([(94, 1.0)], s.Rewards[20].Entries[0].ItemChances(s.Items.Count));
     }
 
-    [Fact]
+    [MediaFact]
     public void AppleScenario1_OldItemFormula_ShiftsByTwo()
     {
-        if (!File.Exists(Apple1))
-            return;
+        TestMedia.RequireFile(Apple1);
         var s = RosterDocument.Open(Apple1).Scenario;
         var items = s.Rewards[10].Entries[1].ItemChances(s.Items.Count, oldFormula: true);
         Assert.Equal(Enumerable.Range(3, 15), items.Select(x => x.Item));
@@ -73,11 +70,10 @@ public class MazeTests
 {
     private const string Pc98 = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
 
-    [Fact]
+    [MediaFact]
     public void Scenario1_Level1_KnownSquares()
     {
-        if (!File.Exists(Pc98))
-            return;
+        TestMedia.RequireFile(Pc98);
         var s = RosterDocument.Open(Pc98).Scenario;
         var l1 = s.MazeLevels[0];
         Assert.Equal("Stairs up to the castle", MazeInfo.SpecialText(s, l1, l1.SpecialAt(0, 0)));
@@ -89,11 +85,10 @@ public class MazeTests
         Assert.Equal(Wall.Wall, l1.WallAt(0, 0, Direction.South));
     }
 
-    [Fact]
+    [MediaFact]
     public void Walls_MatchFromBothSides()
     {
-        if (!File.Exists(Pc98))
-            return;
+        TestMedia.RequireFile(Pc98);
         // The east wall of a square and the west wall of the square east of it are almost always the same (one-way walls and so on differ)
         foreach (var level in RosterDocument.Open(Pc98).Scenario.MazeLevels)
         {
@@ -116,13 +111,12 @@ public class MazeTests
 /// <summary>The maze messages (docs/analysis/10-maze.md 2.2).</summary>
 public class MazeMessageTests
 {
-    [Theory]
-    [InlineData(@"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi", "ASCII.KRN")]
-    [InlineData(@"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk", "SCENARIO.MESGS")]
+    [MediaTheory]
+    [MediaInlineData(@"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi", "ASCII.KRN")]
+    [MediaInlineData(@"Apple II\APL2_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk", "SCENARIO.MESGS")]
     public void Scenario1_ReadsMessages(string path, string source)
     {
-        if (!File.Exists(path))
-            return;
+        TestMedia.RequireFile(path);
         var doc = RosterDocument.Open(path);
         Assert.NotNull(doc.MazeMessages);
         Assert.Equal(source, doc.MazeMessages!.Source);
@@ -137,12 +131,11 @@ public class MazeMessageTests
 
 public class EncryptedMessageTests
 {
-    [Fact]
+    [MediaFact]
     public void AppleScenario2_DecryptsMessages()
     {
         const string path = @"Apple II\APL2_Wizardry II - Knight of Diamonds (User Disk).dsk";
-        if (!File.Exists(path))
-            return;
+        TestMedia.RequireFile(path);
         var messages = RosterDocument.Open(path).MazeMessages!;
         Assert.Equal(["\"THE ARMOR YOU SEEK", "    TO BRING TO THE FRAY.", " LIES FOUR STEPS AHEAD,", "    BUT THREE STEPS AWAY.\""],
             messages.Get(0));
@@ -151,12 +144,11 @@ public class EncryptedMessageTests
 
 public class JapaneseMessageTests
 {
-    [Fact]
+    [MediaFact]
     public void Pc98Scenario1_ReadsKanjiAndKana()
     {
         const string path = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
-        if (!File.Exists(path))
-            return;
+        TestMedia.RequireFile(path);
         var messages = RosterDocument.Open(path).MazeMessages!;
         Assert.Equal([MazeMessages.Kanji, MazeMessages.Kana, MazeMessages.English], messages.Languages);
         Assert.StartsWith(" この部屋からは", messages.Get(3, MazeMessages.Kanji)[0]);
@@ -167,12 +159,11 @@ public class JapaneseMessageTests
 
 public class ItemSourceTests
 {
-    [Fact]
+    [MediaFact]
     public void Scenario1_FindsBattlesAndSquares()
     {
         const string path = @"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi";
-        if (!File.Exists(path))
-            return;
+        TestMedia.RequireFile(path);
         var s = RosterDocument.Open(path).Scenario;
         // LONG SWORD is one of 15 kinds from the 10% row of reward table 10 (random mod 100 ≤ 10, so 11%)
         Assert.Equal(0.11 / 15, EncounterInfo.ItemChance(s, s.Rewards[10], 1, false), 6);

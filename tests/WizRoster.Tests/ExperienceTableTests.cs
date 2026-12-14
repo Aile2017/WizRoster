@@ -10,11 +10,10 @@ public class ExperienceTableTests
 
     private const int Fighter = 0, Thief = 3, Lord = 6, Ninja = 7;
 
-    [Fact]
+    [MediaFact]
     public void Apple1_TableValuesAndLevels()
     {
-        if (!File.Exists(Apple1))
-            return;
+        TestMedia.RequireFile(Apple1);
         var t = RosterDocument.Open(Apple1).Scenario.Experience;
         Assert.NotNull(t);
 
@@ -37,9 +36,11 @@ public class ExperienceTableTests
     }
 
     /// <summary>A character whose level alone was changed gets a warning, and a normally raised character does not.</summary>
-    [Fact]
+    [MediaFact]
     public void Rules_WarnWhenLevelExceedsExperience()
     {
+        if (!File.Exists(Apple1) && !File.Exists(Dos2))
+            TestMedia.RequireFile(Apple1);
         if (File.Exists(Apple1))
         {
             var doc = RosterDocument.Open(Apple1);
@@ -58,27 +59,25 @@ public class ExperienceTableTests
         }
     }
 
-    [Fact]
+    [MediaFact]
     public void Describe_ShowsPendingLevelUp()
     {
-        if (!File.Exists(Dos2))
-            return;
+        TestMedia.RequireFile(Dos2);
         var t = RosterDocument.Open(Dos2).Scenario.Experience!;
         Assert.Equal("Experience is worth Lv 3 (the level should go up at the inn)", t.Describe(Fighter, 1, 1724));
     }
 
-    [Theory]
-    [InlineData(@"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi")]
-    [InlineData(@"NEC PC-9801\PC98_Wizardry III - Legacy of Llylgamyn.fdi")]
-    [InlineData(@"PC\WIZDOS\SAVE1.DSK")]
-    [InlineData(@"PC\WIZDOS\SAVE3.DSK")]
-    [InlineData(@"Apple II\APL2_Wizardry III - Legacy of Llylgamyn (User Disk).dsk")]
-    [InlineData(@"NEC PC-8801\PC88_Wizardry I - Proving Grounds of the Mad Overlord.d88")]
-    [InlineData(@"MSX\MSX_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")]
+    [MediaTheory]
+    [MediaInlineData(@"NEC PC-9801\PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi")]
+    [MediaInlineData(@"NEC PC-9801\PC98_Wizardry III - Legacy of Llylgamyn.fdi")]
+    [MediaInlineData(@"PC\WIZDOS\SAVE1.DSK")]
+    [MediaInlineData(@"PC\WIZDOS\SAVE3.DSK")]
+    [MediaInlineData(@"Apple II\APL2_Wizardry III - Legacy of Llylgamyn (User Disk).dsk")]
+    [MediaInlineData(@"NEC PC-8801\PC88_Wizardry I - Proving Grounds of the Mad Overlord.d88")]
+    [MediaInlineData(@"MSX\MSX_Wizardry I - Proving Grounds of the Mad Overlord (User Disk).dsk")]
     public void Table_IsReadableOnAllPlatforms(string path)
     {
-        if (!File.Exists(path))
-            return;
+        TestMedia.RequireFile(path);
         var t = RosterDocument.Open(path).Scenario.Experience;
         Assert.NotNull(t);
         Assert.True(t!.RequiredExperience(Fighter, 2) > 0);

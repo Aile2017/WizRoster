@@ -43,6 +43,38 @@ public class ValueRangeTests
         Assert.Contains("Name", ex.Message);
     }
 
+    [Fact]
+    public void Json_NullCollectionsAreReportedAsInvalidData()
+    {
+        var dto = ValidDto();
+        dto.Attributes = null!;
+        dto.SavingThrows = null!;
+        dto.MageSpellPoints = null!;
+        dto.PriestSpellPoints = null!;
+        dto.Items = null!;
+        dto.Spells = null!;
+        dto.Extra = null!;
+
+        var ex = Assert.Throws<InvalidDataException>(() => CharacterFile.FromDto(dto));
+        Assert.Contains("Attributes are missing.", ex.Message);
+        Assert.Contains("Saving throws are missing.", ex.Message);
+        Assert.Contains("Mage spell points are missing.", ex.Message);
+        Assert.Contains("Priest spell points are missing.", ex.Message);
+        Assert.Contains("Possessions are missing.", ex.Message);
+        Assert.Contains("Spells are missing.", ex.Message);
+        Assert.Contains("Extra fields are missing.", ex.Message);
+    }
+
+    [Fact]
+    public void Json_NullPossessionIsReportedAsInvalidData()
+    {
+        var dto = ValidDto();
+        dto.Items.Add(null!);
+
+        var ex = Assert.Throws<InvalidDataException>(() => CharacterFile.FromDto(dto));
+        Assert.Contains("Possession 1 is missing.", ex.Message);
+    }
+
     /// <summary>Extra may only hold the positions shown in "Other". Other positions, such as the name, cannot be overwritten.</summary>
     [Fact]
     public void Json_ExtraOnlyAllowsKnownOffsets()
@@ -61,11 +93,10 @@ public class ValueRangeTests
         Assert.Equal(0xFFFF, CharacterFile.FromDto(dto).Word(190));
     }
 
-    [Fact]
+    [MediaFact]
     public void Rules_WarnAboutOutOfRangeDataOnDisk()
     {
-        if (!File.Exists(Pc98))
-            return;
+        TestMedia.RequireFile(Pc98);
         var scenario = RosterDocument.Open(Pc98).Scenario;
 
         var c = Character.CreateNew("TEST");

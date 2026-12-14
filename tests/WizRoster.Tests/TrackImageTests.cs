@@ -65,15 +65,14 @@ public class TrackImageTests : IDisposable
         Assert.False(TrackImage.HasDummyNinthSectors(new byte[TrackImage.Pc320Size]));
     }
 
-    [Theory]
-    [InlineData("PC_Wizardry I - Proving Grounds of the Mad Overlord.img", 1, "PROVING GROUNDS OF THE MAD OVERLORD!")]
-    [InlineData("PC_Wizardry II - Knight of Diamonds.img", 2, "THE KNIGHT OF DIAMONDS")]
-    [InlineData("PC_Wizardry III - Legacy of Llylgamyn.img", 3, "THE LEGACY OF LLYLGAMYN")]
-    public void MasterImages_OpenAndSaveOnlyTheCharacter(string name, int scenario, string title)
+    [MediaTheory]
+    [MediaInlineData(Pc + "PC_Wizardry I - Proving Grounds of the Mad Overlord.img", 1, "PROVING GROUNDS OF THE MAD OVERLORD!")]
+    [MediaInlineData(Pc + "PC_Wizardry II - Knight of Diamonds.img", 2, "THE KNIGHT OF DIAMONDS")]
+    [MediaInlineData(Pc + "PC_Wizardry III - Legacy of Llylgamyn.img", 3, "THE LEGACY OF LLYLGAMYN")]
+    public void MasterImages_OpenAndSaveOnlyTheCharacter(string source, int scenario, string title)
     {
-        string source = Pc + name;
-        if (!File.Exists(source))
-            return;
+        TestMedia.RequireFile(source);
+        string name = Path.GetFileName(source);
         string path = Path.Combine(_tempDir, name);
         File.Copy(source, path);
         File.SetAttributes(path, FileAttributes.Normal); // the originals may be read-only

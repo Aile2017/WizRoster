@@ -69,10 +69,13 @@ public sealed class RosterDocument
     /// <paramref name="diskIndex"/> is not given, the disk with the characters is chosen.
     /// </summary>
     public static RosterDocument Open(string path, int? diskIndex = null)
+        => Open(path, File.ReadAllBytes(path), diskIndex);
+
+    private static RosterDocument Open(string path, byte[] bytes, int? diskIndex)
     {
         Exception? lastError = null;
         var found = new List<(ImageLoader.OpenResult Opened, ScenarioFile Scenario, Character[] Characters)>();
-        foreach (var opened in ImageLoader.OpenCandidates(File.ReadAllBytes(path)))
+        foreach (var opened in ImageLoader.OpenCandidates(bytes))
         {
             if (found.Any(f => f.Opened.Image.DiskIndex == opened.Image.DiskIndex))
                 continue; // This disk already has a candidate that could be read
@@ -178,37 +181,58 @@ public sealed class RosterDocument
 
         var recordPatches = Scenario.RecordPatches();
         Scenario.WriteRecordEdits();
+        byte[] finalBytes = (byte[])Image.FileBytes.Clone();
+        if (allDisks && recordPatches.Count > 0)
+            ApplyRecordPatchesToOtherDisks(path, finalBytes, recordPatches);
 
         string? backupPath = null;
         if (backup && File.Exists(path))
-        {
-            backupPath = $"{path}.bak_{DateTime.Now:yyyyMMdd_HHmmss}";
-            File.Copy(path, backupPath, overwrite: false);
-        }
+            backupPath = WriteBackup(path);
 
         string temp = path + ".tmp";
-        File.WriteAllBytes(temp, Image.FileBytes);
+        File.WriteAllBytes(temp, finalBytes);
         File.Move(temp, path, overwrite: true);
+
+        finalBytes.CopyTo(Image.FileBytes, 0);
 
         for (int i = 0; i < Characters.Length; i++)
             Characters[i].Raw.CopyTo(_saved[i].Raw, 0);
         BoltacStock.CopyTo(_savedStock, 0);
+        Scenario.MarkRecordEditsSaved();
         FilePath = path;
-
-        if (allDisks && recordPatches.Count > 0)
-            ApplyRecordPatchesToOtherDisks(path, recordPatches);
         return backupPath;
     }
 
     /// <summary>Writes the item and monster changes to the other disks in the same file (except write-protected ones).</summary>
-    private void ApplyRecordPatchesToOtherDisks(string path, IReadOnlyList<RecordPatch> patches)
+    private void ApplyRecordPatchesToOtherDisks(string path, byte[] fileBytes, IReadOnlyList<RecordPatch> patches)
     {
         foreach (var disk in Disks.Where(d => d.Index != Image.DiskIndex && !d.IsWriteProtected))
         {
-            var other = Open(path, disk.Index);
+            var other = Open(path, fileBytes, disk.Index);
             other.Scenario.ApplyRecordPatches(patches);
             other.Scenario.WriteRecordEdits();
-            File.WriteAllBytes(path, other.Image.FileBytes);
+        }
+    }
+
+    private static string WriteBackup(string path)
+    {
+        string prefix = $"{path}.bak_{DateTime.Now:yyyyMMdd_HHmmss}";
+        using var source = File.OpenRead(path);
+        for (int suffix = 1; ; suffix++)
+        {
+            string backupPath = suffix == 1 ? prefix : $"{prefix}_{suffix}";
+            FileStream destination;
+            try
+            {
+                destination = new FileStream(backupPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            }
+            catch (IOException) when (File.Exists(backupPath))
+            {
+                continue;
+            }
+            using (destination)
+                source.CopyTo(destination);
+            return backupPath;
         }
     }
 }

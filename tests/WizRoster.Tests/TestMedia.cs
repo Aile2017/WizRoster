@@ -7,7 +7,7 @@ namespace WizRoster.Tests;
 /// When media_org (untouched copies of the images) is there too, it is used instead, because the images in media
 /// may have been changed by playing or editing (the tests expect the original contents).
 /// Paths in the tests are relative to that folder, so the working folder is set to it at startup.
-/// The environment variable WIZROSTER_MEDIA can point elsewhere. Without media each test returns quietly.
+/// The environment variable WIZROSTER_MEDIA can point elsewhere. Tests that need unavailable media are skipped.
 /// </summary>
 internal static class TestMedia
 {
@@ -43,4 +43,51 @@ internal static class TestMedia
         }
         return null;
     }
+
+    public static void RequireFile(string path)
+    {
+        Assert.True(File.Exists(path), $"Test media not available: {path}");
+    }
+}
+
+internal sealed class MediaFactAttribute : FactAttribute
+{
+    public MediaFactAttribute()
+    {
+        if (TestMedia.Root == null)
+            Skip = "Test media is not available.";
+    }
+}
+
+internal sealed class MediaTheoryAttribute : TheoryAttribute
+{
+    public MediaTheoryAttribute()
+    {
+        if (TestMedia.Root == null)
+            Skip = "Test media is not available.";
+    }
+}
+
+internal sealed class MediaInlineDataAttribute : Xunit.Sdk.DataAttribute
+{
+    private readonly object[] _data;
+
+    public MediaInlineDataAttribute(params object[] data)
+    {
+        _data = data;
+
+        if (TestMedia.Root == null)
+        {
+            Skip = "Test media is not available.";
+            return;
+        }
+        if (data.FirstOrDefault() is string path &&
+            !File.Exists(Path.IsPathRooted(path) ? path : Path.Combine(TestMedia.Root, path)))
+        {
+            Skip = $"Test media not available: {path}";
+        }
+    }
+
+    public override IEnumerable<object[]> GetData(System.Reflection.MethodInfo testMethod)
+        => [_data];
 }
