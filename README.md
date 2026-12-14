@@ -34,6 +34,8 @@ File locations come from the p-System directory and data locations from the `SCE
 
 ## Screenshots
 
+The screenshots show the editor with a game disk open. The game data and pictures in them (such as the monster picture) are shown here only to illustrate the tool, and their copyright belongs to their owners.
+
 Item list (MURAMASA BLADE selected):
 
 ![Item list](docs/images/items.png)
@@ -77,4 +79,4 @@ See [docs/spec/02-design.md](docs/spec/02-design.md) for how to build a single-f
 
 ## License
 
-[MIT License](LICENSE). Wizardry is a trademark of its owners; this project is not affiliated with them, and no game data is included.
+[MIT License](LICENSE). Wizardry is a trademark of its owners; this project is not affiliated with them, and no game data is included. The copyright of the game data and pictures that appear in the screenshots belongs to their owners.

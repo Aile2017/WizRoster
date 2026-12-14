@@ -34,6 +34,8 @@ UCSD p-System 版 Wizardry #1〜#3 のキャラクタ編集ツール(Windows / C
 
 ## 画面
 
+ゲームのディスクを開いたところの画面例。写っているゲームのデータと絵(モンスターの絵など)は、このツールの説明のために引用したもので、著作権は各権利者にある。
+
 アイテム一覧(MURAMASA BLADE を選んだところ):
 
 ![アイテム一覧](docs/images/items.ja.png)
@@ -77,4 +79,4 @@ dotnet run --project src/WizRoster -- <イメージのパス>
 
 ## ライセンス
 
-[MIT License](LICENSE)。Wizardry は各権利者の商標で、このプロジェクトは権利者とは関係ない。ゲームのデータは含まない。
+[MIT License](LICENSE)。Wizardry は各権利者の商標で、このプロジェクトは権利者とは関係ない。ゲームのデータは含まない。画面例に写っているゲームのデータと絵の著作権は各権利者にある。
