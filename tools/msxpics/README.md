@@ -26,7 +26,7 @@ dotnet run --project tools/msxpics -- status <PC-98/PC-88 image> <MSX2 disk> <un
 
 `restore` copies `400.MONSTERS` and `200.MONSTERS` from an untouched image of the same platform and scenario (such as the one in `media_org`). Before an image changes, a backup `name.bak_date-time` is kept; nothing is written if the image already has the wanted pictures. Read-only images stay read-only.
 
-`switch-pictures.ps1` does this for #1–#3 at once, with the images in `media` and the untouched ones in `media_org`:
+`switch-pictures.ps1` does this for #1–#3 at once, with the images in `media` and the untouched ones in `media_org` (neither is in the repository; see [03-local-files.md](../../docs/spec/03-local-files.md) for the files needed):
 
 ```
 tools\msxpics\switch-pictures.ps1 msx        # MSX2 pictures

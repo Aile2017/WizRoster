@@ -26,7 +26,7 @@ dotnet run --project tools/msxpics -- status <PC-98/PC-88 のイメージ> <MSX2
 
 `restore` は、同じ機種・同じシナリオの手を加えていないイメージ(`media_org` にあるものなど)から `400.MONSTERS`・`200.MONSTERS` を写す。イメージを書き換える前に、バックアップ「名前.bak_日時」を残す。すでに目的の絵になっていれば何も書かない。読み取り専用のイメージは読み取り専用のまま。
 
-`switch-pictures.ps1` は、`media` のイメージと `media_org` の手を加えていないイメージを使って、#1〜#3 をまとめて切り替える:
+`switch-pictures.ps1` は、`media` のイメージと `media_org` の手を加えていないイメージを使って、#1〜#3 をまとめて切り替える(どちらもリポジトリには含まれない。必要なファイルは [03-local-files.md](../../docs/spec/03-local-files.ja.md) を参照):
 
 ```
 tools\msxpics\switch-pictures.ps1 msx        # MSX2 の絵にする

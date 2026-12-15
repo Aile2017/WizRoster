@@ -78,19 +78,11 @@ UI (WizRoster): `MainForm` (menus, tabs, status bar), `CharacterEditor` (editing
 dotnet test
 ```
 
-If you have real images locally they are used; otherwise the tests pass without doing anything.
-Images go in `media/` at the repository root, one folder per platform (not tracked by git). The test code uses paths relative to `media/`, and the working directory is set to `media/` at startup (`tests/WizRoster.Tests/TestMedia.cs`).
-When `media_org/` (untouched copies of the images in the same layout) is also there, the tests use it instead of `media/`, because the images in `media/` may have been changed by playing or editing.
-The location of `media/` can be changed with the environment variable `WIZROSTER_MEDIA`. The main images can also be changed one by one with the environment variables below.
-
-| Folder | Contents |
-|---|---|
-| `media/Apple II/` | `APL2_Wizardry I - Proving Grounds of the Mad Overlord (Game Disk).dsk`, etc. |
-| `media/PC/WIZDOS/` | `WIZn.DSK`, `SAVEn.DSK` |
-| `media/MSX/` | `MSX_Wizardry I - Proving Grounds of the Mad Overlord (Game Disk).dsk`, etc. |
-| `media/NEC PC-8801/` | `PC88_Wizardry I - Proving Grounds of the Mad Overlord.d88`, etc. |
-| `media/NEC PC-8801/_bak/` | The original PC-8801 #1–#3 images, before their pictures were replaced with the MSX pictures (used by `MonsterPictureTests`) |
-| `media/NEC PC-9801/` | `PC98_Wizardry I - Proving Grounds of the Mad Overlord.fdi`, etc. |
+If you have real images locally they are used; with no image folder, the tests that need them are skipped.
+Images go in `media_org/` or `media/` at the repository root, one folder per platform (not tracked by git). **The files needed, their names and what happens when some are missing are in [03-local-files.md](03-local-files.md).**
+The test code uses paths relative to that folder, and the working directory is set to it at startup (`tests/WizRoster.Tests/TestMedia.cs`).
+`media_org/` (untouched copies) is used before `media/`, because the images in `media/` may have been changed by playing or editing.
+The environment variable `WIZROSTER_MEDIA` points to another folder. The main images can also be changed one by one with the environment variables below.
 
 | Environment variable | Points to |
 |---|---|
@@ -138,6 +130,6 @@ git push origin v1.0.0
 ```
 
 "Run workflow" on the Actions page only builds the zips and keeps them as artifacts of the run.
-The disk images are not on GitHub, so the tests that need them return early there.
+The disk images are not on GitHub, so the tests that need them are skipped there.
 
 Where the environment variable `Platform=x64` is set, the output of `dotnet build` may be split between `bin\x64\Debug\…` and `bin\Debug\…`.

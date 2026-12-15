@@ -73,7 +73,7 @@ See [docs/spec/02-design.md](docs/spec/02-design.md) for how to build a single-f
 
 - `src/WizRoster.Core`: reading and writing disk images, scenarios and characters (no UI dependency)
 - `src/WizRoster`: the WinForms UI
-- `tests/WizRoster.Tests`: xUnit tests (they use real images if you have them locally)
+- `tests/WizRoster.Tests`: xUnit tests (they use real images if you have them locally; see [docs/spec/03-local-files.md](docs/spec/03-local-files.md) for the files a clone does not contain)
 - `tools/pcode`: Python scripts for examining the game's p-code
 - `tools/msxpics`: a tool that copies the MSX2 monster pictures into PC-98 and PC-8801 images
 

@@ -34,6 +34,7 @@ How certainty is marked (common to all documents):
 |---|---|
 | [01-features.md](spec/01-features.md) | Screens and features, input checks, warnings, saving, export and import formats |
 | [02-design.md](spec/02-design.md) | Structure (projects and main classes), processing flow, tests, building and distribution |
+| [03-local-files.md](spec/03-local-files.md) | Files that are not in the repository (disk images and others): what the tests and tools need, where to put it, and what happens without it |
 
 ## Research scripts
 

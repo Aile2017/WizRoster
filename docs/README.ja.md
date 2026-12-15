@@ -34,6 +34,7 @@ UCSD p-System 版 Wizardry #1〜#3(PC-98・PC-DOS・MSX2・Apple II・PC-8801)�
 |---|---|
 | [01-features.md](spec/01-features.ja.md) | 画面と機能、入力チェック、警告、保存、書き出し・読み込みの形式 |
 | [02-design.md](spec/02-design.ja.md) | 構成(プロジェクト・主なクラス)、処理の流れ、テスト、ビルドと配布 |
+| [03-local-files.md](spec/03-local-files.ja.md) | リポジトリに含まれないファイル(ディスクイメージなど): テストとツールに必要なもの、置き場所、ないときの動作 |
 
 ## 調査用のスクリプト
 
